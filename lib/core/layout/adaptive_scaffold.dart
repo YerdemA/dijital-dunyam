@@ -63,12 +63,11 @@ class AdaptiveScaffold extends StatelessWidget {
             return switch (sizeClass) {
               WindowSizeClass.compact => _buildCompact(context, destinations),
               WindowSizeClass.medium ||
-              WindowSizeClass.expanded =>
-                _buildWithRail(
-                  context,
-                  destinations,
-                  extended: sizeClass == WindowSizeClass.expanded,
-                ),
+              WindowSizeClass.expanded => _buildWithRail(
+                context,
+                destinations,
+                extended: sizeClass == WindowSizeClass.expanded,
+              ),
             };
           },
         ),

@@ -12,32 +12,131 @@ Future<void> showQuickAddSheet(BuildContext context) {
   );
 }
 
-/// Placeholder until Faz 1 adds the real actions (note, event, routine...).
+/// Quick add: one tap per item type. Forms are wired in their module phases;
+/// until then a "Yakında" snackbar is shown.
 class QuickAddSheet extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final options = <_QuickAddOption>[
+      _QuickAddOption(
+        Icons.sticky_note_2_outlined,
+        l10n.quickAddNote,
+        colors.notes,
+      ),
+      _QuickAddOption(
+        Icons.event_outlined,
+        l10n.quickAddEvent,
+        colors.calendar,
+      ),
+      _QuickAddOption(
+        Icons.check_circle_outline,
+        l10n.quickAddRoutine,
+        colors.routines,
+      ),
+      _QuickAddOption(
+        Icons.bookmark_add_outlined,
+        l10n.quickAddListItem,
+        colors.lists,
+      ),
+      _QuickAddOption(
+        Icons.cake_outlined,
+        l10n.quickAddBirthday,
+        colors.birthdays,
+      ),
+      _QuickAddOption(
+        Icons.table_chart_outlined,
+        l10n.quickAddTable,
+        colors.tables,
+      ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
+        AppSpacing.lg,
         0,
+        AppSpacing.lg,
         AppSpacing.xl,
-        AppSpacing.xxl,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.quickAddTitle, style: context.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            context.l10n.quickAddComingSoon,
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Text(
+              l10n.quickAddTitle,
+              style: context.textTheme.titleLarge,
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            children: [
+              for (final option in options)
+                FractionallySizedBox(
+                  widthFactor: 1 / 3,
+                  child: _QuickAddTile(option: option),
+                ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickAddOption {
+  const new(this.icon, this.label, this.color);
+
+  final IconData icon;
+  final String label;
+  final Color color;
+}
+
+class _QuickAddTile extends StatelessWidget {
+  const new({required this.option});
+
+  final _QuickAddOption option;
+
+  void _onTap(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(context);
+    final text = context.l10n.comingSoon;
+    Navigator.of(context).pop();
+    messenger.showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: InkWell(
+        borderRadius: AppRadius.mdAll,
+        onTap: () => _onTap(context),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  backgroundColor: option.color.withValues(alpha: 0.15),
+                  foregroundColor: option.color,
+                  child: Icon(option.icon),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  option.label,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.labelLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,38 +1,163 @@
 {
   "@@locale": "tr",
-
   "appTitle": "Dijital Dünyam",
-  "@appTitle": { "description": "App name (task switcher title)." },
-
+  "@appTitle": {
+    "description": "App name (task switcher title)."
+  },
   "navToday": "Bugün",
-  "@navToday": { "description": "Bottom/rail navigation label for the Today tab." },
+  "@navToday": {
+    "description": "Bottom/rail navigation label for the Today tab."
+  },
   "navCalendar": "Takvim",
-  "@navCalendar": { "description": "Navigation label for the Calendar tab." },
+  "@navCalendar": {
+    "description": "Navigation label for the Calendar tab."
+  },
   "navRoutines": "Rutinler",
-  "@navRoutines": { "description": "Navigation label for the Routines tab." },
+  "@navRoutines": {
+    "description": "Navigation label for the Routines tab."
+  },
   "navLibrary": "Kütüphane",
-  "@navLibrary": { "description": "Navigation label for the Library tab." },
-
+  "@navLibrary": {
+    "description": "Navigation label for the Library tab."
+  },
   "settingsTitle": "Ayarlar",
-  "@settingsTitle": { "description": "Settings screen title and profile button tooltip." },
-
+  "@settingsTitle": {
+    "description": "Settings screen title and profile button tooltip."
+  },
   "quickAddLabel": "Ekle",
-  "@quickAddLabel": { "description": "Label of the central quick-add (+) button." },
+  "@quickAddLabel": {
+    "description": "Label of the central quick-add (+) button."
+  },
   "quickAddTitle": "Hızlı ekle",
-  "@quickAddTitle": { "description": "Title of the quick-add bottom sheet." },
-  "quickAddComingSoon": "Not, etkinlik, rutin ve daha fazlası yakında buradan eklenebilecek.",
-  "@quickAddComingSoon": { "description": "Placeholder text inside the quick-add sheet until Faz 1." },
-
+  "@quickAddTitle": {
+    "description": "Title of the quick-add bottom sheet."
+  },
   "emptyTodayMessage": "Bugün için henüz bir şey yok.",
-  "@emptyTodayMessage": { "description": "Empty state on the Today tab." },
+  "@emptyTodayMessage": {
+    "description": "Empty state on the Today tab."
+  },
   "emptyCalendarMessage": "Takviminde henüz etkinlik yok.",
-  "@emptyCalendarMessage": { "description": "Empty state on the Calendar tab." },
+  "@emptyCalendarMessage": {
+    "description": "Empty state on the Calendar tab."
+  },
   "emptyRoutinesMessage": "Henüz bir rutin oluşturmadın.",
-  "@emptyRoutinesMessage": { "description": "Empty state on the Routines tab." },
+  "@emptyRoutinesMessage": {
+    "description": "Empty state on the Routines tab."
+  },
   "emptyLibraryMessage": "Notların, listelerin ve tabloların burada toplanacak.",
-  "@emptyLibraryMessage": { "description": "Empty state on the Library tab." },
-  "emptySettingsMessage": "Ayarlar yakında burada olacak.",
-  "@emptySettingsMessage": { "description": "Placeholder on the Settings screen." },
+  "@emptyLibraryMessage": {
+    "description": "Empty state on the Library tab."
+  },
   "emptyAddFirst": "İlkini ekle",
-  "@emptyAddFirst": { "description": "Primary action on empty states." }
+  "@emptyAddFirst": {
+    "description": "Primary action on empty states."
+  },
+  "quickAddNote": "Not",
+  "@quickAddNote": {
+    "description": "Quick-add option: note."
+  },
+  "quickAddEvent": "Etkinlik",
+  "@quickAddEvent": {
+    "description": "Quick-add option: calendar event."
+  },
+  "quickAddRoutine": "Rutin",
+  "@quickAddRoutine": {
+    "description": "Quick-add option: routine."
+  },
+  "quickAddListItem": "Liste öğesi",
+  "@quickAddListItem": {
+    "description": "Quick-add option: list item (book, film...)."
+  },
+  "quickAddBirthday": "Doğum günü",
+  "@quickAddBirthday": {
+    "description": "Quick-add option: birthday."
+  },
+  "quickAddTable": "Tablo",
+  "@quickAddTable": {
+    "description": "Quick-add option: table (class/workout schedule)."
+  },
+  "comingSoon": "Yakında",
+  "@comingSoon": {
+    "description": "Snackbar for features that are not available yet."
+  },
+  "notificationsSectionTitle": "Bildirimler",
+  "@notificationsSectionTitle": {
+    "description": "Settings section header."
+  },
+  "notificationsTileTitle": "Bildirim izni",
+  "@notificationsTileTitle": {
+    "description": "Settings tile title for notification permission."
+  },
+  "notificationsGranted": "Açık",
+  "@notificationsGranted": {
+    "description": "Notification permission is granted."
+  },
+  "notificationsDenied": "Kapalı — hatırlatmalar gösterilemez",
+  "@notificationsDenied": {
+    "description": "Notification permission is denied."
+  },
+  "grantPermission": "İzin ver",
+  "@grantPermission": {
+    "description": "Button that requests a permission."
+  },
+  "exactAlarmTitle": "Tam zamanında hatırlatma",
+  "@exactAlarmTitle": {
+    "description": "Settings tile title for Android exact alarms."
+  },
+  "exactAlarmGranted": "Hatırlatmalar tam dakikasında gelir.",
+  "@exactAlarmGranted": {
+    "description": "Exact alarms allowed."
+  },
+  "exactAlarmDenied": "İzin yok; hatırlatmalar birkaç dakika gecikebilir.",
+  "@exactAlarmDenied": {
+    "description": "Exact alarms not allowed."
+  },
+  "windowsNotificationInfo": "Windows'ta hatırlatmalar önceden sisteme planlanır, uygulama kapalıyken de gelir. Önümüzdeki 14 günün hatırlatmaları uygulamayı her açtığında güncellenir; uygulamayı uzun süre açmazsan daha ileri tarihli hatırlatmalar eksik kalabilir.",
+  "@windowsNotificationInfo": {
+    "description": "Honest explanation of the Windows notification limitation (no background tasks)."
+  },
+  "testNotificationAction": "Test bildirimi gönder (1 dk sonra)",
+  "@testNotificationAction": {
+    "description": "Button scheduling a test notification one minute later."
+  },
+  "testNotificationScheduled": "Test bildirimi 1 dakika sonra gelecek.",
+  "@testNotificationScheduled": {
+    "description": "Snackbar after scheduling the test notification."
+  },
+  "testNotificationTitle": "Test bildirimi",
+  "@testNotificationTitle": {
+    "description": "Title of the test notification."
+  },
+  "testNotificationBody": "Hatırlatmalar çalışıyor.",
+  "@testNotificationBody": {
+    "description": "Body of the test notification."
+  },
+  "permissionSheetTitle": "Hatırlatmaları kaçırma",
+  "@permissionSheetTitle": {
+    "description": "Title of the notification permission explanation sheet."
+  },
+  "permissionSheetBody": "Etkinlik, rutin ve doğum günü hatırlatmalarını zamanında gösterebilmek için bildirim iznine ihtiyacımız var.",
+  "@permissionSheetBody": {
+    "description": "Why the app needs notification permission."
+  },
+  "permissionSheetLater": "Şimdi değil",
+  "@permissionSheetLater": {
+    "description": "Dismiss the permission sheet."
+  },
+  "permissionDenied": "Bildirim izni verilmedi. Ayarlar'dan açabilirsin.",
+  "@permissionDenied": {
+    "description": "Snackbar when notification permission is denied."
+  },
+  "notificationChannelName": "Hatırlatmalar",
+  "@notificationChannelName": {
+    "description": "Android notification channel name."
+  },
+  "notificationChannelDescription": "Etkinlik, rutin ve doğum günü hatırlatmaları",
+  "@notificationChannelDescription": {
+    "description": "Android notification channel description."
+  },
+  "reminderDefaultTitle": "Hatırlatma",
+  "@reminderDefaultTitle": {
+    "description": "Fallback notification title."
+  }
 }

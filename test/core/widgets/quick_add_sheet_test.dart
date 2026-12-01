@@ -1,0 +1,44 @@
+import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
+import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
+import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  final l10n = AppLocalizationsTr();
+
+  testWidgets('shows the six item types and "Yakında" on tap', (tester) async {
+    await tester.pumpAppAt(const Size(400, 800));
+    await tester.tap(find.byKey(AdaptiveScaffold.fabKey));
+    await tester.pumpAndSettle();
+
+    for (final label in [
+      l10n.quickAddNote,
+      l10n.quickAddEvent,
+      l10n.quickAddRoutine,
+      l10n.quickAddListItem,
+      l10n.quickAddBirthday,
+      l10n.quickAddTable,
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+
+    await tester.tap(find.text(l10n.quickAddNote));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickAddSheet), findsNothing);
+    expect(find.text(l10n.comingSoon), findsOneWidget);
+  });
+
+  testWidgets('option tiles are at least 48 dp tall', (tester) async {
+    await tester.pumpAppAt(const Size(400, 800));
+    await tester.tap(find.byKey(AdaptiveScaffold.fabKey));
+    await tester.pumpAndSettle();
+    final tile = find.ancestor(
+      of: find.text(l10n.quickAddNote),
+      matching: find.byType(InkWell),
+    );
+    expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+  });
+}

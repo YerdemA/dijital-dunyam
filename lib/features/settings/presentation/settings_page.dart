@@ -1,18 +1,150 @@
+import 'package:dijital_dunyam/core/database/database_providers.dart';
+import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
-import 'package:dijital_dunyam/core/widgets/empty_state.dart';
+import 'package:dijital_dunyam/core/notifications/notification_permission_controller.dart';
+import 'package:dijital_dunyam/core/notifications/presentation/notification_permission_sheet.dart';
+import 'package:dijital_dunyam/core/platform/app_platform.dart';
+import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
+import 'package:dijital_dunyam/core/theme/app_tokens.dart';
+import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends ConsumerWidget {
   const new({super.key});
+
+  static const ValueKey<String> testButtonKey = ValueKey(
+    'testNotificationButton',
+  );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: Scrollbar(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          children: [
+            _SectionHeader(l10n.notificationsSectionTitle),
+            const _NotificationSettings(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.settingsTitle)),
-      body: EmptyState(
-        icon: Icons.settings_outlined,
-        message: context.l10n.emptySettingsMessage,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.sm,
       ),
+      child: Text(
+        text,
+        style: context.textTheme.titleSmall?.copyWith(
+          color: context.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationSettings extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final permission = ref.watch(notificationPermissionControllerProvider);
+    final controller = ref.read(
+      notificationPermissionControllerProvider.notifier,
+    );
+    final state = permission.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.notifications_outlined),
+          title: Text(l10n.notificationsTileTitle),
+          subtitle: state == null
+              ? null
+              : Text(
+                  state.notificationsGranted
+                      ? l10n.notificationsGranted
+                      : l10n.notificationsDenied,
+                ),
+          trailing: state == null || state.notificationsGranted
+              ? null
+              : TextButton(
+                  onPressed: () => ensureNotificationPermission(context, ref),
+                  child: Text(l10n.grantPermission),
+                ),
+        ),
+        if (state?.exactAlarms != null)
+          ListTile(
+            leading: const Icon(Icons.alarm_outlined),
+            title: Text(l10n.exactAlarmTitle),
+            subtitle: Text(
+              state!.exactAlarms!
+                  ? l10n.exactAlarmGranted
+                  : l10n.exactAlarmDenied,
+            ),
+            trailing: state.exactAlarms!
+                ? null
+                : TextButton(
+                    onPressed: controller.requestExactAlarms,
+                    child: Text(l10n.grantPermission),
+                  ),
+          ),
+        if (AppPlatform.isWindows)
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            subtitle: Text(l10n.windowsNotificationInfo),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.tonalIcon(
+              key: SettingsPage.testButtonKey,
+              onPressed: () => _sendTestNotification(context, ref),
+              icon: const Icon(Icons.send_outlined),
+              label: Text(l10n.testNotificationAction),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _sendTestNotification(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ensureNotificationPermission(context, ref);
+    await ref
+        .read(reminderRepositoryProvider)
+        .create(
+          sourceType: ReminderSourceType.standalone,
+          fireAt: nowUtc().add(const Duration(minutes: 1)),
+          title: l10n.testNotificationTitle,
+          body: l10n.testNotificationBody,
+        );
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.testNotificationScheduled)),
     );
   }
 }

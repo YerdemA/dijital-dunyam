@@ -10,9 +10,11 @@ abstract final class AppTypography {
 
   /// Applies app-wide tweaks on top of the Material 3 type scale.
   static TextTheme apply(TextTheme base) {
-    // The token is intentionally null until a font family is chosen.
-    // ignore: avoid_redundant_argument_values
-    return base.apply(fontFamily: fontFamily).copyWith(
+    return base
+        // The token is intentionally null until a font family is chosen.
+        // ignore: avoid_redundant_argument_values
+        .apply(fontFamily: fontFamily)
+        .copyWith(
           titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w600),
           titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         );

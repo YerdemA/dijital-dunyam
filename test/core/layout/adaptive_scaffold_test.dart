@@ -83,7 +83,7 @@ void main() {
       await tester.pumpAppAt(compact);
       await tester.tap(find.byTooltip(l10n.settingsTitle));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.emptySettingsMessage), findsOneWidget);
+      expect(find.text(l10n.notificationsSectionTitle), findsOneWidget);
     });
   });
 
