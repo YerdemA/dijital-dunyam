@@ -100,7 +100,9 @@ test/                       # lib/ yapısını aynalar
 - `flutter analyze` hatasız ve uyarısız olmalıdır. Kod üretimi sonrası `dart run build_runner build --delete-conflicting-outputs` çalıştırılır.
 - Repository'ler, tekrar kuralı/tarih hesaplamaları ve bildirim planlama mantığı için birim testi zorunludur.
 - Bir özellik "bitti" sayılmadan önce şu adımlar tamamlanır: `flutter analyze` temiz → `flutter test` yeşil → Windows'ta (`flutter run -d windows`) ve mümkünse Android'de denenir.
-- Üretilen dosyaların (`*.g.dart`, `*.freezed.dart`) commit'lenip commit'lenmeyeceğine Faz 0'da karar verilir ve karar buraya yazılır.
+- **Üretilen dosyalar commit'lenmez (Faz 0 kararı, 2026-12-01):** `*.g.dart`, `*.freezed.dart` ve `lib/core/l10n/generated/` `.gitignore`'dadır; CI ve klon sonrası `flutter gen-l10n` + `build_runner build` ile üretilir. İstisna: Drift şema anlık görüntüleri (`drift_schemas/*.json`) migration testleri için **commit'lenir**.
+- Tema: ham renkler yalnızca `lib/core/theme/app_palette.dart` içinde; boşluk/radius/boyut/süre tokenları `app_tokens.dart` içinde. Ekranlar `context.colors`, `context.colorScheme`, `AppSpacing` vb. kullanır.
+- Windows'ta `windows/runner/*.cpp` dosyalarına ASCII dışı karakter yazılmaz (MSVC `/utf-8` olmadan derler); `ü` gibi kaçış kullanılır.
 - Gizli anahtarlar (Supabase URL/anon key dahil) koda yazılmaz. `--dart-define-from-file=env.json` kullanılır ve `env.json` dosyası `.gitignore`'a eklenir.
 
 ## Sık kullanılan komutlar

@@ -1,0 +1,33 @@
+import 'package:flutter/foundation.dart';
+
+/// Single source of truth for platform capabilities.
+///
+/// Shared code must NOT use `dart:io` `Platform` checks; ask this class
+/// instead. It relies on [defaultTargetPlatform] and [kIsWeb], so it compiles
+/// on every target (including web) and can be overridden in tests via
+/// `debugDefaultTargetPlatformOverride`.
+abstract final class AppPlatform {
+  static bool get isWeb => kIsWeb;
+
+  static bool get isAndroid => _is(TargetPlatform.android);
+  static bool get isIOS => _is(TargetPlatform.iOS);
+  static bool get isWindows => _is(TargetPlatform.windows);
+  static bool get isMacOS => _is(TargetPlatform.macOS);
+  static bool get isLinux => _is(TargetPlatform.linux);
+
+  static bool get isMobile => isAndroid || isIOS;
+  static bool get isDesktop => isWindows || isMacOS || isLinux;
+
+  /// Native window control (min size, title...) via window_manager.
+  static bool get supportsWindowManagement => isDesktop;
+
+  /// Periodic background work via workmanager (Android/iOS only). On desktop,
+  /// notifications are rescheduled on app start and on data changes.
+  static bool get supportsBackgroundTasks => isMobile;
+
+  /// Haptic feedback is meaningful only on phones.
+  static bool get supportsHaptics => isMobile;
+
+  static bool _is(TargetPlatform platform) =>
+      !kIsWeb && defaultTargetPlatform == platform;
+}

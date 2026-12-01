@@ -1,17 +1,28 @@
-# dijital_dunyam
+# Dijital Dünyam
 
-A new Flutter project.
+Offline-first personal organizer (notes, lists, calendar, birthdays, routines,
+tables). Flutter — MVP targets: **Android + Windows**.
 
-## Getting Started
+- Project rules: [`CLAUDE.md`](CLAUDE.md)
+- Product plan: [`docs/PLAN.md`](docs/PLAN.md)
+- Current status: [`DURUM.md`](DURUM.md)
 
-This project is a starting point for a Flutter application.
+## Getting started
 
-A few resources to get you started if this is your first Flutter project:
+Requires Flutter 3.47.x (stable). Generated files (`*.g.dart`,
+`*.freezed.dart`, localizations) are **not committed**; generate them after
+cloning:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d windows
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Checks
+
+```bash
+flutter analyze --fatal-infos
+flutter test
+```

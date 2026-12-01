@@ -1,0 +1,38 @@
+{
+  "@@locale": "tr",
+
+  "appTitle": "Dijital Dünyam",
+  "@appTitle": { "description": "App name (task switcher title)." },
+
+  "navToday": "Bugün",
+  "@navToday": { "description": "Bottom/rail navigation label for the Today tab." },
+  "navCalendar": "Takvim",
+  "@navCalendar": { "description": "Navigation label for the Calendar tab." },
+  "navRoutines": "Rutinler",
+  "@navRoutines": { "description": "Navigation label for the Routines tab." },
+  "navLibrary": "Kütüphane",
+  "@navLibrary": { "description": "Navigation label for the Library tab." },
+
+  "settingsTitle": "Ayarlar",
+  "@settingsTitle": { "description": "Settings screen title and profile button tooltip." },
+
+  "quickAddLabel": "Ekle",
+  "@quickAddLabel": { "description": "Label of the central quick-add (+) button." },
+  "quickAddTitle": "Hızlı ekle",
+  "@quickAddTitle": { "description": "Title of the quick-add bottom sheet." },
+  "quickAddComingSoon": "Not, etkinlik, rutin ve daha fazlası yakında buradan eklenebilecek.",
+  "@quickAddComingSoon": { "description": "Placeholder text inside the quick-add sheet until Faz 1." },
+
+  "emptyTodayMessage": "Bugün için henüz bir şey yok.",
+  "@emptyTodayMessage": { "description": "Empty state on the Today tab." },
+  "emptyCalendarMessage": "Takviminde henüz etkinlik yok.",
+  "@emptyCalendarMessage": { "description": "Empty state on the Calendar tab." },
+  "emptyRoutinesMessage": "Henüz bir rutin oluşturmadın.",
+  "@emptyRoutinesMessage": { "description": "Empty state on the Routines tab." },
+  "emptyLibraryMessage": "Notların, listelerin ve tabloların burada toplanacak.",
+  "@emptyLibraryMessage": { "description": "Empty state on the Library tab." },
+  "emptySettingsMessage": "Ayarlar yakında burada olacak.",
+  "@emptySettingsMessage": { "description": "Placeholder on the Settings screen." },
+  "emptyAddFirst": "İlkini ekle",
+  "@emptyAddFirst": { "description": "Primary action on empty states." }
+}
