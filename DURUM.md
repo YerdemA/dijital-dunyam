@@ -2,7 +2,7 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 1 — Çekirdek (kod tamam; Android cihaz doğrulaması açık)
+**Aktif faz:** Faz 1 — Çekirdek (kod tamam, Windows doğrulandı; Android cihaz doğrulaması açık)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
@@ -18,6 +18,7 @@
   - Android: manifest'e `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, eklenti receiver'ları; `compileSdk = 37`, core library desugaring; `android/gradle.properties` içinde `kotlin.incremental=false` (aşağıdaki risk).
   - Testler: 47 test yeşil (planner, id, sync servisi, Drift repository, şema doğrulama, ayarlar/izin akışı, "+" sheet, önceki iskelet testleri). `flutter analyze --fatal-infos` temiz.
   - **Windows doğrulaması (gerçek, geçici smoke giriş noktasıyla; dosya silindi):** zamanlanmış toast uygulama açıkken ✓ ve **uygulama kapalıyken ✓** geldi (Windows bildirim geçmişinden doğrulandı). Uygulama açılışında senkronizasyon çalışıyor (`Notification sync: ...` logu).
+  - **Kullanıcı doğrulaması (Windows):** Gerçek uygulamada Ayarlar → "Test bildirimi gönder" ile planlanan bildirim 23:52'de (yerel saat) geldi. Windows için Faz 1 bitiş kriteri ✓.
   - **Android:** `flutter build apk --debug` ✓. Cihazda çalıştırılmadı (bağlı cihaz yok).
 
 ## Şu an yapılan
