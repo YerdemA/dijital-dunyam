@@ -3,9 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
 /// Desktop window size constraints.
+///
+/// The initial size/position is NOT set here: the native runner
+/// (`windows/runner/main.cpp`, 1280×720 logical at origin 10,10, DPI-aware)
+/// already creates the window so that its title bar is always on screen.
+/// Resizing + centering from Dart pushed the caption above the top of
+/// smaller/scaled screens (window taller than the work area).
 abstract final class AppWindow {
-  static const Size initialSize = Size(1280, 800);
-
   /// Kept below the 600 px breakpoint on purpose so the compact layout
   /// (bottom NavigationBar) is reachable by narrowing the window.
   static const Size minimumSize = Size(360, 560);
@@ -14,8 +18,6 @@ abstract final class AppWindow {
 /// Configures the native window on desktop; no-op elsewhere.
 ///
 /// Uses the window_manager 0.6 native API (not the deprecated `legacy.dart`).
-/// The window title comes from the native runner
-/// (`windows/runner/main.cpp`), so no user-facing text is set here.
 // TODO(macos): verify window_manager setup when the macOS target is added.
 void setUpWindow() {
   if (!AppPlatform.supportsWindowManagement) return;
@@ -23,12 +25,7 @@ void setUpWindow() {
   final window = WindowManager.instance.getCurrent();
   if (window == null) return;
 
-  // The native API works in physical pixels on Windows; our tokens are
-  // logical pixels, so scale by the current display's pixel ratio.
-  final views = WidgetsBinding.instance.platformDispatcher.views;
-  final ratio = views.isEmpty ? 1.0 : views.first.devicePixelRatio;
-  window
-    ..minimumSize = (AppWindow.minimumSize * ratio).toNative()
-    ..setSize((AppWindow.initialSize * ratio).toNative(), false)
-    ..center();
+  // The native API already works in logical (DPI-independent) pixels on
+  // Windows — verified at 125 % scaling — so tokens are passed as-is.
+  window.minimumSize = AppWindow.minimumSize.toNative();
 }

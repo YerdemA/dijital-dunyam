@@ -13,7 +13,8 @@
   - Tema: `lib/core/theme/` — `app_palette.dart` (tek renk kaynağı, geçici nötr palet), `app_colors.dart` (ThemeExtension: modül renkleri, açık/koyu), `app_tokens.dart` (AppSpacing/AppRadius/AppSizes/AppMotion), `app_typography.dart`, `app_theme.dart`, `theme_context.dart`.
   - l10n: `l10n.yaml`, `lib/core/l10n/app_tr.arb`, çıktı `lib/core/l10n/generated/` (commit'lenmez), `context.l10n`.
   - Navigasyon: `core/router/app_router.dart` (riverpod_generator, `StatefulShellRoute.indexedStack`: `/today`, `/calendar`, `/routines`, `/library` + `/settings`). `core/layout/adaptive_scaffold.dart`: <600 NavigationBar + orta FAB; 600–1199 rail; ≥1200 genişletilmiş rail + "Ekle" FAB. Ctrl+N hızlı ekleme sheet'i, Esc kapatır.
-  - Pencere: `core/platform/window_setup.dart` — min 360×560, açılış 1280×800 (mantıksal px; window_manager 0.6 native API fiziksel px kullandığı için DPI ile çarpılıyor). `AppPlatform` `dart:io` kullanmıyor.
+  - Pencere: `core/platform/window_setup.dart` — yalnızca min 360×560 (window_manager 0.6 native API mantıksal px kullanır). Açılış boyutu/konumu native runner'da (`windows/runner/main.cpp`: 1280×720, origin 10,10). `AppPlatform` `dart:io` kullanmıyor.
+  - Düzeltme (aynı gün): Dart'tan `setSize(1280×800)` + `center()` + gereksiz DPI çarpımı, pencereyi 125% ölçekli ekranda çalışma alanından taşırıp başlık çubuğunu (küçült/büyüt/kapat) ekranın üstüne itiyordu. Boyutlandırma runner'a bırakıldı.
   - CI: `.github/workflows/ci.yml` (Flutter 3.47.6; gen-l10n → build_runner → analyze --fatal-infos → test).
   - Testler: 17 test (`test/core/...`): breakpoint'ler, bar↔rail geçişi, sekme değişimi, ayarlar, "+"/Ctrl+N/Esc, açık/koyu tema, AppPlatform.
   - Doğrulama: `flutter analyze --fatal-infos` temiz, `flutter test` yeşil, `flutter run -d windows` açıldı (başlık ve min boyut Win32 API ile kontrol edildi).
@@ -51,9 +52,9 @@
 ## Bilinen sorunlar / riskler
 
 - Windows'ta zamanlanmış bildirim desteği ve arka planda yeniden planlama, Faz 1'de doğrulanmalı.
-- window_manager 0.6 yeni nativeapi tabanlı; boyutlar fiziksel px. Çoklu monitör / DPI değişiminde davranış ileride gözlenmeli.
+- window_manager 0.6 yeni nativeapi tabanlı; boyutlar mantıksal px (125%'te doğrulandı). Çoklu monitör / DPI değişiminde davranış ileride gözlenmeli.
 - Ortam: `flutter doctor` Android lisanslarının kabul edilmediğini (`flutter doctor --android-licenses`) ve 3 ayrı `adb` bulunduğunu bildiriyor; Android'de cihaz algılama sorunu olursa ilk buraya bak.
-- Windows açılış boyutu 1280×800 mantıksal; küçük/ölçekli ekranlarda pencere çalışma alanına sığacak şekilde OS tarafından kırpılıyor (125% DPI'da gözlendi), sorun değil.
+- Pencere açılışta ortalanmıyor (runner sol üstte açar). Ortalama/son boyutu hatırlama istenirse çalışma alanına göre sınırlandırarak yapılmalı (Faz 5 cilası).
 
 ## Geçmiş
 
