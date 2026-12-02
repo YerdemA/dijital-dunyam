@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
+import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
@@ -205,4 +207,27 @@ class FakeCoverStore implements CoverStore {
 
   @override
   ImageProvider? image(String fileName) => null;
+}
+
+/// [ImageExporter] that keeps what it was given.
+class FakeImageExporter implements ImageExporter {
+  new({this.savesToFile = false});
+
+  @override
+  final bool savesToFile;
+
+  /// Next result of [export].
+  ImageExportResult result = ImageExportResult.shared;
+
+  final List<({Uint8List png, String fileName})> exports = [];
+
+  @override
+  Future<ImageExportResult> export(
+    Uint8List png, {
+    required String fileName,
+    required String dialogTitle,
+  }) async {
+    exports.add((png: png, fileName: fileName));
+    return result;
+  }
 }

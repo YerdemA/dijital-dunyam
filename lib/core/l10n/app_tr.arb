@@ -1718,5 +1718,25 @@
         "type": "String"
       }
     }
+  },
+  "tableShareTitle": "Görsel olarak paylaş",
+  "@tableShareTitle": {
+    "description": "Table menu item / image preview title."
+  },
+  "tableShareAction": "Paylaş",
+  "@tableShareAction": {
+    "description": "Share the table image (phone)."
+  },
+  "tableSaveAction": "PNG olarak kaydet",
+  "@tableSaveAction": {
+    "description": "Save the table image (desktop)."
+  },
+  "tableImageSaved": "Görsel kaydedildi.",
+  "@tableImageSaved": {
+    "description": "Snackbar after saving the image."
+  },
+  "tableImageFailed": "Görsel oluşturulamadı.",
+  "@tableImageFailed": {
+    "description": "Snackbar when the image export fails."
   }
 }

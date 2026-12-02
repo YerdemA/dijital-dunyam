@@ -1,5 +1,6 @@
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
+import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/widgets/text_input_dialog.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
@@ -8,14 +9,17 @@ import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_cell_dialog.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_share_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/new_grid_flow.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_snapshot.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_table.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -406,5 +410,110 @@ void main() {
       'ZZ',
       'AAA',
     ]);
+  });
+
+  group('image export', () {
+    Future<(TestDeps, Grid)> openShare(
+      WidgetTester tester, {
+      FakeImageExporter? exporter,
+    }) async {
+      final deps = TestDeps(exporter: exporter);
+      final repo = DriftGridRepository(deps.db);
+      final g = (await tester.runAsync(() async {
+        final g = await repo.createGrid(
+          name: '9/A Ders',
+          kind: GridKind.lessons,
+          rows: [for (var n = 1; n <= 8; n++) '$n. ders'],
+          columns: GridTemplates.dayNames(l10n).take(5).toList(),
+        );
+        await repo.setCell(g.id, g.rows[2].id, g.columns[4].id, text: 'Kimya');
+        return g;
+      }))!;
+      await tester.pumpAppAt(phone, deps: deps);
+      await tester.tap(find.text(l10n.navLibrary));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LibraryPage.cardKey('tables')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('9/A Ders'));
+      await tester.pumpAndSettle();
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.shareKey);
+      return (deps, g);
+    }
+
+    testWidgets('the preview holds every cell; "Paylaş" sends a PNG', (
+      tester,
+    ) async {
+      final (deps, g) = await openShare(tester);
+      expect(find.byType(GridSharePage), findsOneWidget);
+      final preview = find.byKey(GridSharePage.previewKey);
+      for (final text in ['Cuma', '8. ders', 'Kimya', '9/A Ders']) {
+        expect(
+          find.descendant(of: preview, matching: find.text(text)),
+          findsOneWidget,
+        );
+      }
+      // 100 %: header column + 5 days wide, header row + 8 lessons tall.
+      final grid = tester.getSize(
+        find.descendant(of: preview, matching: find.byType(GridCorner)),
+      );
+      expect(
+        grid,
+        const Size(AppSizes.gridHeaderWidth, AppSizes.gridHeaderHeight),
+      );
+      expect(find.text(l10n.tableShareAction), findsOneWidget);
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(GridSharePage.exportKey));
+        // toImage / toByteData need real async.
+        for (var i = 0; i < 50 && deps.exporter.exports.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+      });
+      await tester.pumpAndSettle();
+      final export = deps.exporter.exports.single;
+      expect(export.fileName, '9-A Ders.png');
+      expect(export.png.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+      // Width in the PNG header (big endian at byte 16).
+      final width = ByteData.sublistView(export.png).getUint32(16);
+      const logical =
+          AppSizes.gridHeaderWidth +
+          5 * AppSizes.gridCellWidth +
+          2 * AppSpacing.lg;
+      expect(width, (logical * GridImage.pixelRatio).round());
+      expect(find.text(l10n.tableImageSaved), findsNothing);
+    });
+
+    testWidgets('desktop: "PNG olarak kaydet" confirms the save', (
+      tester,
+    ) async {
+      final exporter = FakeImageExporter(savesToFile: true)
+        ..result = ImageExportResult.saved;
+      final (deps, _) = await openShare(tester, exporter: exporter);
+      expect(find.text(l10n.tableSaveAction), findsOneWidget);
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(GridSharePage.exportKey));
+        for (var i = 0; i < 50 && deps.exporter.exports.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(deps.exporter.exports, hasLength(1));
+      expect(find.text(l10n.tableImageSaved), findsOneWidget);
+    });
+  });
+
+  test('file names avoid characters Windows forbids', () {
+    expect(GridSharePage.fileName('9/A: Ders?'), '9-A- Ders-.png');
+    expect(GridSharePage.fileName('Spor. '), 'Spor.png');
+    expect(GridSharePage.fileName('///'), '---.png');
+  });
+
+  test('pixel ratio keeps big tables within the limit', () {
+    expect(GridImage.ratioFor(const Size(640, 520)), GridImage.pixelRatio);
+    final big = GridImage.ratioFor(const Size(5700, 2900));
+    expect(5700 * big, closeTo(GridImage.maxSide, 0.001));
   });
 }

@@ -2,32 +2,28 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 4 — Rutinler + Tablolar (plan onaylandı 2026-12-02; Adım 4/5 ✓, sıradaki Adım 5)
+**Aktif faz:** Faz 4 — Rutinler + Tablolar ✓ tamamlandı (2026-12-03). Sıradaki: Faz 5 — Bugün, arama, ilk açılış (plan onayı bekliyor)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 4 / Adım 4: Tablolar verisi + düzenleyici ✓.**
-  - Şema v6: `grids` (ad, tür, satır/sütun listeleri JSON `{id, label}`) + `grid_cells` (gridId, rowId, columnId, içerik, renk; benzersiz konum indeksi). `from5To6` + migration testi (v5→v6 rutinleri korur).
-  - Domain ve repository:
-    - `features/tables/domain/grid.dart`: `Grid`, `GridLine`, `GridCell`, `GridKind` (lessons / sport / blank), `GridCellColor`, `GridAxis`, `GridLimits` (50 satır/sütun, 200 karakter).
-    - `DriftGridRepository`: oluştur / yeniden adlandır / sil / geri al; satır-sütun ekle (konuma), adlandır, sil; silinen satırın hücreleri gizlenir, geri alınca döner; hücre yaz (boşsa temizlenir). Son satır/sütun silinemez.
-  - Ekranlar:
-    - `tables_page.dart` (`/library/tables`): liste ("8 satır · 5 sütun"), boş durum, sağ tık / uzun basma → sil (Geri al'lı), Ctrl+N.
-    - `new_grid_flow.dart`: şablon seçimi. Ders programı (Pazartesi–Cuma × "1. ders"…"8. ders"), Spor programı (7 gün × 4 hareket), Boş tablo (A–C × 1–3). Oluşturup düzenleyiciyi açar. Kısa ekranda kaydırılabilir.
-    - `grid_editor_page.dart` (`/library/tables/:id`, tam ekran):
-      - `two_dimensional_scrollables` (flutter.dev) `TableView`; başlık satırı ve sütunu sabit, iki yönde kaydırma.
-      - Hücreye dokun → metin + renk penceresi (Kaydet / Vazgeç / Temizle).
-      - Başlığa dokun → adlandır, önce/sonra ekle, sil (Geri al'lı).
-      - Sondaki "+" ile satır/sütun ekleme. Yeni etiket bir sonraki ders/hareket ya da gün olur ("Cuma"dan sonra "Cumartesi").
-      - Zoom: düğmeler, Ctrl + / − / 0, iki parmakla pinch (%60–200, sistem yazı boyutuyla çarpılır). Başlığa dokununca tablo adı değişir; menüden silinir.
-    - Kütüphane kartı "N tablo" sayıyor; hızlı ekle "Tablo" bağlandı (artık "Yakında" yok).
-  - Ortak `core/widgets/text_input_dialog.dart`.
-  - Testler: 347 yeşil (+28), analyze temiz.
-  - Android emülatörde: şablon seçimi, ders programı, hücreye "Matematik" (mavi), başlık menüsü, %60 zoom'da 5 günün telefona sığması.
-  - Windows: Tablolar boş durumu koyu temada doğru. Başlangıç sayfası geçici değiştirilip geri alındı; gerçek DB v6'ya taşındı (yalnızca boş tablolar).
-  - Emülatör test DB'sinde "Ders programı" tablosu kaldı.
-  - Not: tables_pages_test'te bir test başarısız olunca sonraki test takılıyor (başarılı çalışmada sorun yok); sebebi araştırılmadı.
+- 2026-12-03 — **Faz 4 / Adım 5: tabloyu görsel olarak paylaşma + doğrulama ✓. Faz 4 tamamlandı.**
+  - `core/sharing/image_exporter.dart`: `ImageExporter` arayüzü + `PlatformImageExporter`.
+    - Android/iOS: `share_plus` paylaşım menüsü.
+    - Masaüstü: `file_selector` "Farklı kaydet" penceresi, `.png` uzantısı eklenir.
+    - `imageExporterProvider`; testlerde `FakeImageExporter` (`TestDeps.exporter`).
+  - `features/tables/presentation/widgets/grid_snapshot.dart`:
+    - `GridSnapshot`: tablonun tamamı %100'de, kaydırmasız, başlığıyla. Sistem yazı boyutundan bağımsız.
+    - `GridImage.capture`: `RepaintBoundary.toImage`, 3× piksel oranı; uzun kenar en çok 6000 px.
+  - `grid_share_page.dart`: düzenleyici menüsü → "Görsel olarak paylaş". Önizleme ekrana sığdırılır; düğme telefonda "Paylaş", masaüstünde "PNG olarak kaydet" ("Görsel kaydedildi."). Dosya adı tablo adından, Windows'un yasakladığı karakterler `-` olur.
+  - Paketler: `share_plus` 13.3.1, `file_selector` 1.1.0 (ikisi de Android/iOS/macOS/Windows destekli).
+  - Testler: 351 yeşil (+4: önizleme tüm hücreleri içeriyor, PNG imzası ve genişliği, masaüstü kaydetme mesajı, dosya adı, piksel oranı sınırı); analyze temiz.
+  - Android emülatörde (5×8 ders programı, 40 dolu hücre test DB'sine SQL ile yazıldı):
+    - Düzenleyicide %100'de 3 gün sığıyor, yazılar okunaklı; %60'ta 5 gün sığıyor.
+    - Önizleme tamam; "Paylaş" Android paylaşım menüsünü görselle açıyor.
+    - Görsel 2016×1680 px, yazılar keskin.
+  - Windows: yeni eklentilerle derlenip açılıyor. Kaydet penceresi denenmedi (masaüstüne tıklama yapılmıyor, gerçek DB'ye veri yazılmıyor); kullanıcı deneyecek.
+  - **Faz 4 bitti sayılır:** bildirimden "Tamamlandı" seriyi artırıyor (Adım 2–3, emülatör) ✓; ders programı telefonda ve görselde okunaklı ✓.
 
 ## Şu an yapılan
 
@@ -35,12 +31,15 @@
 
 ## Sonraki adım
 
+- **Faz 5 — Bugün, arama, ilk açılış** (PLAN.md): Bugün paneli, global arama, tanıtım, boş durumlar. Bitti sayılır: yeni kullanıcı 2 dakikada bir rutin ve bir etkinlik ekleyebiliyor. Önce adım planı çıkarılıp onay alınacak.
+- Kullanıcının deneyebilecekleri (Windows): rutin bildirim düğmeleri; tabloyu "PNG olarak kaydet".
+
 **Faz 4 planı — Rutinler + Tablolar (onaylandı 2026-12-02).** Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Her adım ayrı commit:
 1. ~~**Rutin verisi + seri:**~~ ✓ (2026-12-02) şema v5 (`routines`: ad, ikon, renk, sıklık her gün / haftanın günleri / her N günde bir, başlangıç günü, saatler (dakika listesi, boş olabilir), hatırlatma açık/kapalı; `routine_logs`: rutin, gün, saat (null = saatsiz), tamamlanma, erteleme). Repository, rutin günü / seri / haftalık ilerleme hesabı + birim testleri, migration testi.
 2. ~~**Bildirimler + eylemler:**~~ ✓ (2026-12-02) `RoutineReminderSource` (tamamlanan saat iptal, erteleme kayıttan gelir). Android: "Tamamlandı" / "10 dk ertele" arka plan işleyicisi (DB'ye yazar + senkron). Windows: uygulama açıkken eylemler; kapalıyken bildirim uygulamayı açar (sınırlama Ayarlar'da yazılır). Emülatörde bildirimden "Tamamlandı" → seri artıyor.
 3. ~~**Rutinler ekranı + form:**~~ ✓ (2026-12-03) bugünün rutinleri (saat sırası, tek dokunuşla işaretleme, seri, son 7 gün); bugün olmayanlar ayrı başlıkta; form (ad, ikon, renk, sıklık, saatler, hatırlatma); Geri al'lı silme; hızlı ekle "Rutin", Ctrl+N, geniş düzen.
 4. ~~**Tablolar verisi + düzenleyici:**~~ ✓ (2026-12-03) şema v6 (`grids`, `grid_cells`); şablonlar Ders (Pzt–Cum × 8), Spor (7 gün), Boş (3×3); hücre metni + rengi; satır/sütun ekle-sil-yeniden adlandır; yatay kaydırma + zoom, başlıklar sabit; Kütüphane kartı + hızlı ekle "Tablo".
-5. **Görsel paylaşma + doğrulama:** PNG (Android paylaş, Windows "PNG olarak kaydet"; paket desteği o adımda kontrol edilir); analyze + test; emülatör + Windows; 5×8 ders programının telefonda okunaklılığı.
+5. ~~**Görsel paylaşma + doğrulama:**~~ ✓ (2026-12-03) PNG (Android paylaş, Windows "PNG olarak kaydet"; paket desteği o adımda kontrol edilir); analyze + test; emülatör + Windows; 5×8 ders programının telefonda okunaklılığı.
 
 **Faz 4 kararları (2026-12-02):** seri = o günün tüm saatleri tamamlandıysa gün sayılır, rutin olmayan günler seriyi bozmaz, bugün henüz bitmediyse bozulmaz; ders hatırlatıcısı MVP'de yok; Windows'ta eylemler yalnızca uygulama açıkken, kapalıyken bildirim uygulamayı açar; saatsiz rutin serbest (bildirimsiz, günde bir).
 
@@ -84,6 +83,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 4 / Adım 4: şema v6 (`grids`, `grid_cells`), Tablolar listesi, şablonlar (Ders / Spor / Boş), sabit başlıklı düzenleyici (hücre metni + rengi, satır/sütun işlemleri, zoom), Kütüphane kartı, hızlı ekle "Tablo"; 347 test.
 - 2026-12-03 — Faz 4 / Adım 3: Rutinler ekranı (bugünün rutinleri, işaretleme, seri, son 7 gün), rutin formu, hızlı ekle "Rutin", ortak `ColorSwatchButton`; 319 test; emülatör + Windows.
 - 2026-12-02 — Faz 4 / Adım 2: RoutineReminderSource, bildirim düğmeleri (Tamamlandı / 10 dk ertele; Android arka plan işleyicisi + ActionBroadcastReceiver, Windows açıkken), emülatörde doğrulandı; 311 test.
 - 2026-12-02 — Faz 4 / Adım 1: şema v5 (routines, routine_logs), DriftRoutineRepository, RoutineSchedule (rutin günü, seri, haftalık durum); 300 test.

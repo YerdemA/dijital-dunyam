@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
+import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
@@ -21,7 +22,9 @@ class TestDeps {
     InMemorySettingsRepository? settings,
     AppDatabase? db,
     FakeCoverStore? covers,
-  }) : db = db ?? inMemoryDatabase(),
+    FakeImageExporter? exporter,
+  }) : exporter = exporter ?? FakeImageExporter(),
+       db = db ?? inMemoryDatabase(),
        covers = covers ?? FakeCoverStore(),
        scheduler = scheduler ?? FakeNotificationScheduler(),
        reminders = reminders ?? InMemoryReminderRepository(),
@@ -35,6 +38,9 @@ class TestDeps {
   final AppDatabase db;
 
   final FakeCoverStore covers;
+
+  /// Records exported images instead of sharing / saving them.
+  final FakeImageExporter exporter;
 }
 
 /// Fresh in-memory database; streams close synchronously so widget tests
@@ -60,6 +66,7 @@ extension PumpApp on WidgetTester {
         reminderRepositoryProvider.overrideWithValue(d.reminders),
         notificationSchedulerProvider.overrideWithValue(d.scheduler),
         settingsRepositoryProvider.overrideWithValue(d.settings),
+        imageExporterProvider.overrideWithValue(d.exporter),
       ],
     );
     // Same startup order as main(): stored appearance first.

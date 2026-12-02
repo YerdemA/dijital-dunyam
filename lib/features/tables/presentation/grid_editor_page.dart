@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/features/tables/data/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_cell_dialog.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_share_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_table.dart';
 import 'package:flutter/gestures.dart';
@@ -16,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum _GridMenu { rename, addRow, addColumn, delete }
+enum _GridMenu { share, rename, addRow, addColumn, delete }
 
 enum _LineAction { rename, insertBefore, insertAfter, delete }
 
@@ -29,6 +30,7 @@ class GridEditorPage extends ConsumerStatefulWidget {
 
   static const ValueKey<String> titleKey = ValueKey('gridEditor.title');
   static const ValueKey<String> menuKey = ValueKey('gridEditor.menu');
+  static const ValueKey<String> shareKey = ValueKey('gridEditor.share');
   static const ValueKey<String> renameKey = ValueKey('gridEditor.rename');
   static const ValueKey<String> deleteKey = ValueKey('gridEditor.delete');
   static const ValueKey<String> menuAddRowKey = ValueKey('gridEditor.addRow');
@@ -368,12 +370,21 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                 key: GridEditorPage.menuKey,
                 tooltip: l10n.tableMenu,
                 onSelected: (choice) => switch (choice) {
+                  _GridMenu.share => showGridSharePage(context, grid.id),
                   _GridMenu.rename => _rename(grid),
                   _GridMenu.addRow => _addLine(grid, GridAxis.row),
                   _GridMenu.addColumn => _addLine(grid, GridAxis.column),
                   _GridMenu.delete => _delete(grid),
                 },
                 itemBuilder: (context) => [
+                  PopupMenuItem(
+                    key: GridEditorPage.shareKey,
+                    value: _GridMenu.share,
+                    child: ListTile(
+                      leading: const Icon(Icons.image_outlined),
+                      title: Text(l10n.tableShareTitle),
+                    ),
+                  ),
                   PopupMenuItem(
                     key: GridEditorPage.renameKey,
                     value: _GridMenu.rename,
