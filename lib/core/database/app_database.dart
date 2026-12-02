@@ -1,7 +1,12 @@
 import 'package:dijital_dunyam/core/database/app_database.steps.dart';
+import 'package:dijital_dunyam/core/database/database_location.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/reminders/data/reminders_table.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
+import 'package:dijital_dunyam/features/lists/data/lists_tables.dart';
+import 'package:dijital_dunyam/features/lists/domain/collection.dart';
+import 'package:dijital_dunyam/features/notes/data/notes_tables.dart';
+import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/settings/data/app_settings_table.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -13,14 +18,24 @@ part 'app_database.g.dart';
 /// Schema changes: bump [schemaVersion], run
 /// `dart run drift_dev make-migrations`, add the step to [migration] and
 /// commit the new file in `drift_schemas/`. Never skip a migration.
-@DriftDatabase(tables: [Reminders, AppSettings])
+@DriftDatabase(
+  tables: [
+    Reminders,
+    AppSettings,
+    Notes,
+    Tags,
+    NoteTags,
+    Collections,
+    CollectionItems,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _open());
 
   static const String fileName = 'dijital_dunyam';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -29,6 +44,15 @@ class AppDatabase extends _$AppDatabase {
       // v2: device-local key-value settings (theme style and mode).
       from1To2: (m, schema) async {
         await m.createTable(schema.appSettings);
+      },
+      // v3: notes (+ tags) and lists (collections + items).
+      from2To3: (m, schema) async {
+        await m.createTable(schema.notes);
+        await m.createTable(schema.tags);
+        await m.createTable(schema.noteTags);
+        await m.createTable(schema.collections);
+        await m.createTable(schema.collectionItems);
+        await m.createIndex(schema.collectionItemsCollection);
       },
     ),
     beforeOpen: (details) async {
@@ -39,6 +63,10 @@ class AppDatabase extends _$AppDatabase {
   static QueryExecutor _open() => driftDatabase(
     name: fileName,
     // The Android background refresh (workmanager) opens the same DB.
-    native: const DriftNativeOptions(shareAcrossIsolates: true),
+    native: DriftNativeOptions(
+      shareAcrossIsolates: true,
+      // App support directory, not the user's Documents folder.
+      databasePath: () => resolveDatabasePath(fileName),
+    ),
   );
 }

@@ -2,19 +2,18 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1/5 ✓, sıradaki Adım 2)
+**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1–2/5 ✓, sıradaki Adım 3)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 2 / Adım 1: seçilebilir tema stilleri ✓.**
-  - Tema: `AppThemeStyle` (calm/warm/luxe, `core/theme/app_theme_style.dart`); stil başına palet `AppPalette.calm/warm/luxe` (`StylePalette`, `ModuleAccents`); `AppShapes` ThemeExtension (stil başına sm/md/lg radius, `context.shapes`; `AppRadius` artık yalnızca `full`); `AppTheme.of(style, brightness)` (önbellekli); fontlar gömülü değişken TTF: Inter / Nunito / Manrope (`assets/fonts/*`, OFL lisansları `LicenseRegistry`'e kayıtlı, `font_licenses.dart`). Türkçe karakterler (₺ dahil) üç fontta da var.
-  - Ayarlar: `features/settings/` — `AppearanceSettings` (freezed; `AppThemeMode` system/light/dark), `SettingsRepository` + `DriftSettingsRepository` (anahtar-değer, bilinmeyen değer → varsayılan), `AppearanceController` (Lüks seçilince mod Koyu, diğerleri Sistem; kayıt hatası uygulamayı bozmaz), `AppearanceSection` (önizleme kartları + SegmentedButton). `main()` tercihi `runApp` öncesi okur (`UncontrolledProviderScope`).
-  - DB: `app_settings` tablosu (SyncColumns yok, cihaza özel), `schemaVersion` 2, `stepByStep` migration; `drift_schema_v2.json`, `app_database.steps.dart`, `test/drift/app_database/{migration_test.dart,generated/}` (veri bütünlüğü testi dolduruldu). CLAUDE.md istisna satırı güncellendi (make-migrations çıktıları commit'lenir).
-  - Testler: 76 yeşil (stil × parlaklık tema testleri, repository, controller, Görünüm widget testleri: 320 px, 1280 px, 1.6× yazı boyutu). `flutter analyze --fatal-infos` temiz.
-  - Doğrulama: Android emülatörde üç stil, Lüks → koyu, yeniden kurulumdan sonra tercih korunuyor ✓. Windows'ta uygulama açıldı; gerçek v1 DB v2'ye geçti (`user_version 2`, mevcut hatırlatıcı korundu, `app_settings` oluştu) ✓.
-  - Ölçüm notu: değişken fontlarda `fontWeight` `wght` eksenini sürüyor (test motoru, Android emülatör ve Windows'ta genişlik ölçümüyle doğrulandı); açık `fontVariations` gerekmiyor.
-  - Gözlemler: (1) Soğuk açılıştan hemen sonra ilk dokunuş yine tepki vermedi (emülatörde 2. kez görüldü, debug). Release'te ölçülmeli; tekrarlarsa incelenmeli. (2) Lüks koyu temada seçili SegmentedButton etiketinin kontrastı düşük görünüyor; Adım 5 cilasında bakılacak.
+- 2026-12-02 — **Faz 2 / Adım 2: veri katmanı ✓.**
+  - DB konumu: `core/database/database_location{,_io,_stub}.dart` — `resolveDatabasePath` uygulama destek klasörünü kullanır; Belgeler'deki eski dosya (+ `-wal/-shm/-journal`) ilk açılışta bir kez taşınır, hata olursa geri alınır ve eski yol kullanılır. Windows'ta doğrulandı: `%APPDATA%\com.yerdema\dijital_dunyam\dijital_dunyam.sqlite`, hatırlatıcı korundu. `path_provider` + `path` doğrudan bağımlılık.
+  - Arama: `core/utils/search_text.dart` (`SearchText`: Türkçe küçük harf + ASCII'ye katlama, tüm terimler AND, `LIKE` kaçışı). Kayıtlar `searchText` sütununu saklar.
+  - Şema v3 (`from2To3`): `notes` (başlık, gövde, `NoteKind` text/checklist, checklist JSON, `NoteColor`, sabit, searchText), `tags` (+ `nameKey`), `note_tags` (noteId+tagId benzersiz, yumuşak silinen bağlantı yeniden canlanır), `collections` (ad, `CollectionTemplate`), `collection_items` (alt başlık, `ItemStatus`, puan 1–5 + DB CHECK, not, `coverFile` = yalnızca dosya adı, `finishedAt`, searchText, collectionId indeksi). `drift_schema_v3.json` + steps + `generated/schema_v3.dart`; v2→v3 veri bütünlüğü testi.
+  - Repository'ler: `NoteRepository`/`DriftNoteRepository` (sabitler üstte → güncellenme; etiket filtresi; etiket aynı normalize adla tekilleşir, silinmiş etiket yeniden oluşturulunca bağlantılarıyla döner), `CollectionRepository`/`DriftCollectionRepository` (özetlerde öğe/biten sayısı tek sorguda; liste silinince öğeleri de gizlenir; `done` olunca `finishedAt` damgalanır, çıkınca temizlenir). Provider'lar: `noteRepositoryProvider`, `collectionRepositoryProvider`.
+  - Karar (onaylandı): puan aralığı **1–5** (0 yerine `null` = puansız); not renkleri 9 sabit ad (`NoteColor`), UI'da stile göre çözülecek.
+  - Testler: 127 yeşil, `flutter analyze --fatal-infos` temiz. Windows'ta gerçek DB v2→v3 geçti (`user_version 3`, 7 tablo).
 
 ## Şu an yapılan
 
@@ -24,7 +23,7 @@
 
 **Faz 2 planı (onaylı, 2026-12-02) — her adım ayrı commit:**
 1. ~~Tema stilleri + Görünüm ayarları~~ ✓ (2026-12-02).
-2. **Önce:** Windows'ta DB dosyası `Belgeler\dijital_dunyam.sqlite` içinde (drift_flutter varsayılanı = documents klasörü). Gerçek veri gelmeden uygulama destek klasörüne taşı (`DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory)`, `path_provider`), eski dosya varsa bir kez taşı + test. Sonra veri katmanı, `schemaVersion` 3 (tek migration + test): `notes` (başlık, içerik, tür metin/checklist, checklist JSON, renk, sabit, `searchText`), `tags`, `note_tags`, `collections` (ad, şablon), `collection_items` (başlık, alt başlık, durum, puan 0–5, not, kapak yolu, bitirme tarihi). Türkçe-duyarlı `searchText`. Repository'ler + testler.
+2. ~~Veri katmanı (DB konumu, şema v3, repository'ler)~~ ✓ (2026-12-02).
 3. Notlar UI: Kütüphane hub kartları (Notlar, Listeler, Tablolar/Kişiler "Yakında"); liste/ızgara, sabitlenenler üstte, etiket filtresi, arama; otomatik kaydeden editör (boş yeni not atılır), renk, etiket, checklist; geri al snackbar'lı silme.
 4. Listeler UI + kapaklar: kapaklı ızgara, durum filtresi, şablona göre durum etiketleri, öğe formu; kapak `image_picker` + `path_provider` ile uygulama klasörüne kopyalanır (platform soyutlaması arkasında), yoksa baş harf + renk kapağı.
 5. "+" sheet bağlantıları, ≥1200 px iki panel, Ctrl+N / Ctrl+F / Esc, sağ tık; analyze + test + Windows + Android emülatör doğrulaması.
@@ -42,7 +41,7 @@
 - [ ] Flutter 3.50'ye ne zaman geçilecek? (window_manager 0.7.x ve very_good_analysis 11.1 bunu bekliyor; geçişte CI'daki `flutter-version` de güncellenmeli)
 - [ ] `USE_EXACT_ALARM` kullanılsın mı? Takvim uygulaması olarak uygun olabilir ama Play incelemesine tabi. Şu an yalnızca `SCHEDULE_EXACT_ALARM` + izin yoksa yaklaşık saat. (Faz 6 / mağaza öncesi)
 - [ ] Windows bildirim AUMID'i `Yerdema.DijitalDunyam` ve GUID `4a7699c2-…` olarak sabitlendi (tahmin). Değişirse Windows onu yeni uygulama sayar; MSIX'e geçerken (Faz 6) gözden geçir.
-- [ ] Tahminle ilerlenen (onay bekliyor): varsayılan stil **Sakin**; fontlar Inter / Nunito / Manrope; Lüks seçilince mod Koyu'ya geçer (sonra değiştirilebilir); palet renkleri `app_palette.dart`'ta.
+- [x] ~~Tahminle ilerlenenler~~ → **Onaylandı** (2026-12-02): liste puanı 1–5 (puansız = boş); varsayılan stil Sakin; fontlar Inter / Nunito / Manrope; Lüks seçilince mod Koyu; palet `app_palette.dart`.
 - [x] ~~Görsel yön~~ → **Üçü de seçilebilir tema stili** (Sakin / Sıcak / Lüks), her biri açık + koyu (2026-12-02).
 - [x] ~~Notlarda Markdown?~~ → **Düz metin** + checklist not türü; zengin metin sonra (2026-12-02).
 - [x] ~~Liste kapakları?~~ → **Kullanıcı cihazdan seçer**, seçmezse baş harf + renk kapağı; API'den otomatik kapak sonra (2026-12-02).
@@ -62,6 +61,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 2 / Adım 1: seçilebilir tema stilleri (Sakin/Sıcak/Lüks × açık/koyu), Görünüm ayarları, `app_settings` + şema v2; 76 test, Android + Windows doğrulandı.
 - 2026-12-02 — Faz 1 Android doğrulaması (Pixel_6 emülatör): izin akışı, test bildirimi, tam saatli alarm, yeniden başlatma sonrası bildirim, açık/koyu tema — hepsi ✓.
 - 2026-12-02 — Faz 1 — Çekirdek: Drift (schemaVersion 1, SyncColumns), reminders repository, NotificationScheduler + kayan pencere planlayıcı/senkronizasyon, izin akışı, Ayarlar > Bildirimler, Android workmanager + boot; 47 test; Windows'ta gerçek bildirim doğrulandı.
 - 2026-12-01 — Faz 0 — Temel kurulum: proje, paketler, tema tokenları, l10n, adaptif iskelet (bar/rail), Windows pencere ayarı (başlık çubuğu düzeltmesi dahil), CI, 17 test.
