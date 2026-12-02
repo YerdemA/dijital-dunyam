@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/notifications/background/background_refresh.dart';
 import 'package:dijital_dunyam/core/platform/window_setup.dart';
 import 'package:dijital_dunyam/core/theme/font_licenses.dart';
+import 'package:dijital_dunyam/core/utils/time_zones.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter/widgets.dart';
@@ -19,6 +20,8 @@ Future<void> main() async {
   await container.read(appearanceControllerProvider.notifier).load();
   // Cover images are shown synchronously, so their folder is resolved now.
   await container.read(coverStoreProvider).init();
+  // Calendar wall times need the zone database and the device zone.
+  await TimeZones.init();
 
   runApp(
     UncontrolledProviderScope(

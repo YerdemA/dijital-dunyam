@@ -1,10 +1,9 @@
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
+import 'package:dijital_dunyam/core/utils/time_zones.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Localized strings the OS shows outside the app UI.
@@ -60,16 +59,9 @@ class LocalNotificationScheduler implements NotificationScheduler {
   Future<void> initialize() => _init ??= _initialize();
 
   Future<void> _initialize() async {
-    tzdata.initializeTimeZones();
-    try {
-      final zone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(zone.identifier));
-    } on Object catch (e) {
-      // Scheduling converts absolute UTC instants, so the result stays
-      // correct even if the local zone cannot be resolved.
-      debugPrint('Local timezone unavailable, using UTC: $e');
-      tz.setLocalLocation(tz.UTC);
-    }
+    // Scheduling converts absolute UTC instants, so the result stays
+    // correct even if the local zone cannot be resolved (UTC fallback).
+    await TimeZones.init();
 
     await _plugin.initialize(
       settings: InitializationSettings(

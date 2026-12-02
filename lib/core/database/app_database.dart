@@ -3,6 +3,9 @@ import 'package:dijital_dunyam/core/database/database_location.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/reminders/data/reminders_table.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
+import 'package:dijital_dunyam/features/birthdays/data/people_table.dart';
+import 'package:dijital_dunyam/features/calendar/data/events_table.dart';
+import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_tables.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_tables.dart';
@@ -27,6 +30,8 @@ part 'app_database.g.dart';
     NoteTags,
     Collections,
     CollectionItems,
+    Events,
+    People,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'dijital_dunyam';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +58,13 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.collections);
         await m.createTable(schema.collectionItems);
         await m.createIndex(schema.collectionItemsCollection);
+      },
+      // v4: calendar events and birthdays (people). Their reminders live in
+      // the existing reminders table.
+      from3To4: (m, schema) async {
+        await m.createTable(schema.events);
+        await m.createIndex(schema.eventsStart);
+        await m.createTable(schema.people);
       },
     ),
     beforeOpen: (details) async {

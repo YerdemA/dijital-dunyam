@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -113,6 +114,42 @@ void main() {
           ]);
           expect(await newDb.select(newDb.notes).get(), isEmpty);
           expect(await newDb.select(newDb.collectionItems).get(), isEmpty);
+        },
+      );
+    },
+  );
+
+  test(
+    'migration from v3 to v4 keeps notes and adds calendar tables',
+    () async {
+      const note = (
+        id: '0b8c9d3e-3333-4c2a-9a55-000000000001',
+        at: '2026-12-02T09:00:00.000Z',
+      );
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 3,
+        newVersion: 4,
+        createOld: v3.DatabaseAtV3.new,
+        createNew: v4.DatabaseAtV4.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.notes,
+            v3.NotesCompanion.insert(
+              id: note.id,
+              createdAt: note.at,
+              updatedAt: note.at,
+              title: const Value('Alışveriş'),
+            ),
+          );
+        },
+        validateItems: (newDb) async {
+          final notes = await newDb.select(newDb.notes).get();
+          expect(notes.single.id, note.id);
+          expect(notes.single.title, 'Alışveriş');
+          expect(await newDb.select(newDb.events).get(), isEmpty);
+          expect(await newDb.select(newDb.people).get(), isEmpty);
         },
       );
     },
