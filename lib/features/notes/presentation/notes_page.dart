@@ -6,6 +6,7 @@ import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/empty_state.dart';
+import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_providers.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
@@ -35,16 +36,28 @@ class NotesPage extends ConsumerStatefulWidget {
 
 class _NotesPageState extends ConsumerState<NotesPage> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
 
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
   void _openNote(String id) => unawaited(context.push(AppRoutes.note(id)));
 
   void _newNote() => unawaited(context.push(AppRoutes.newNote));
+
+  /// Esc: clear the search first, then go back.
+  void _escape() {
+    if (_search.text.isNotEmpty) {
+      _search.clear();
+      ref.read(notesFilterProvider.notifier).setQuery('');
+      return;
+    }
+    Navigator.of(context).maybePop();
+  }
 
   Future<void> _openMenu(Note note, Offset? position) async {
     final l10n = context.l10n;
@@ -132,100 +145,114 @@ class _NotesPageState extends ConsumerState<NotesPage> {
     final notes = ref.watch(filteredNotesProvider);
     final isFiltered = filter.query.trim().isNotEmpty || filter.tagId != null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.libraryNotesTitle),
-        actions: [
-          IconButton(
-            key: NotesPage.newNoteKey,
-            tooltip: l10n.newNote,
-            icon: const Icon(Icons.edit_square),
-            onPressed: _newNote,
-          ),
-          IconButton(
-            tooltip: l10n.notesManageTags,
-            icon: const Icon(Icons.label_outline),
-            onPressed: () => showTagManageSheet(context),
-          ),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.sm,
+    return PageShortcuts(
+      onNew: _newNote,
+      onSearch: _searchFocus.requestFocus,
+      onEscape: _escape,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.libraryNotesTitle),
+          actions: [
+            IconButton(
+              key: NotesPage.newNoteKey,
+              tooltip: l10n.newNote,
+              icon: const Icon(Icons.edit_square),
+              onPressed: _newNote,
             ),
-            child: SearchBar(
-              key: NotesPage.searchKey,
-              controller: _search,
-              hintText: l10n.notesSearchHint,
-              leading: const Icon(Icons.search),
-              elevation: const WidgetStatePropertyAll(0),
-              trailing: [
-                if (filter.query.isNotEmpty)
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .deleteButtonTooltip,
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      _search.clear();
-                      ref.read(notesFilterProvider.notifier).setQuery('');
-                    },
+            IconButton(
+              tooltip: l10n.notesManageTags,
+              icon: const Icon(Icons.label_outline),
+              onPressed: () => showTagManageSheet(context),
+            ),
+          ],
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSizes.searchBarMaxWidth,
                   ),
-              ],
-              onChanged: ref.read(notesFilterProvider.notifier).setQuery,
-            ),
-          ),
-          if (tags.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  for (final tag in <Tag?>[null, ...tags])
-                    ChoiceChip(
-                      key: NotesPage.tagChipKey(tag?.id),
-                      label: Text(tag?.name ?? l10n.notesAllTags),
-                      selected: filter.tagId == tag?.id,
-                      onSelected: (_) => ref
-                          .read(notesFilterProvider.notifier)
-                          .setTag(tag?.id),
-                    ),
-                ],
+                  child: SearchBar(
+                    key: NotesPage.searchKey,
+                    controller: _search,
+                    focusNode: _searchFocus,
+                    hintText: l10n.notesSearchHint,
+                    leading: const Icon(Icons.search),
+                    elevation: const WidgetStatePropertyAll(0),
+                    trailing: [
+                      if (filter.query.isNotEmpty)
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .deleteButtonTooltip,
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _search.clear();
+                            ref.read(notesFilterProvider.notifier).setQuery('');
+                          },
+                        ),
+                    ],
+                    onChanged: ref.read(notesFilterProvider.notifier).setQuery,
+                  ),
+                ),
               ),
             ),
-          Expanded(
-            child: switch (notes) {
-              AsyncData(value: final list) when list.isEmpty =>
-                isFiltered
-                    ? EmptyState(
-                        icon: Icons.search_off,
-                        message: l10n.notesNoResults,
-                        accentColor: context.colors.notes,
-                      )
-                    : EmptyState(
-                        icon: Icons.sticky_note_2_outlined,
-                        message: l10n.notesEmptyMessage,
-                        accentColor: context.colors.notes,
-                        actionLabel: l10n.emptyAddFirst,
-                        onAction: _newNote,
+            if (tags.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final tag in <Tag?>[null, ...tags])
+                      ChoiceChip(
+                        key: NotesPage.tagChipKey(tag?.id),
+                        label: Text(tag?.name ?? l10n.notesAllTags),
+                        selected: filter.tagId == tag?.id,
+                        onSelected: (_) => ref
+                            .read(notesFilterProvider.notifier)
+                            .setTag(tag?.id),
                       ),
-              AsyncData(value: final list) => _NotesGrid(
-                notes: list,
-                tagNames: {for (final t in tags) t.id: t.name},
-                onOpen: _openNote,
-                onMenu: _openMenu,
+                  ],
+                ),
               ),
-              AsyncError(:final error) => Center(child: Text('$error')),
-              _ => const SizedBox.shrink(),
-            },
-          ),
-        ],
+            Expanded(
+              child: switch (notes) {
+                AsyncData(value: final list) when list.isEmpty =>
+                  isFiltered
+                      ? EmptyState(
+                          icon: Icons.search_off,
+                          message: l10n.notesNoResults,
+                          accentColor: context.colors.notes,
+                        )
+                      : EmptyState(
+                          icon: Icons.sticky_note_2_outlined,
+                          message: l10n.notesEmptyMessage,
+                          accentColor: context.colors.notes,
+                          actionLabel: l10n.emptyAddFirst,
+                          onAction: _newNote,
+                        ),
+                AsyncData(value: final list) => _NotesGrid(
+                  notes: list,
+                  tagNames: {for (final t in tags) t.id: t.name},
+                  onOpen: _openNote,
+                  onMenu: _openMenu,
+                ),
+                AsyncError(:final error) => Center(child: Text('$error')),
+                _ => const SizedBox.shrink(),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/layout/breakpoints.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
@@ -308,58 +309,63 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_close(explicit: false));
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(_original == null ? l10n.newItem : l10n.editItem),
-          actions: [
-            TextButton(
-              key: ItemFormPage.saveKey,
-              onPressed: () => _close(explicit: true),
-              child: Text(l10n.save),
-            ),
-            if (_original != null)
-              PopupMenuButton<void>(
-                key: ItemFormPage.menuKey,
-                tooltip: l10n.moreActions,
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    onTap: () => unawaited(_delete()),
-                    child: ListTile(
-                      leading: const Icon(Icons.delete_outline),
-                      title: Text(l10n.itemDelete),
-                    ),
-                  ),
-                ],
+      child: PageShortcuts(
+        // A new item focuses its title field instead.
+        autofocus: widget.itemId != null,
+        onEscape: () => _close(explicit: false),
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(_original == null ? l10n.newItem : l10n.editItem),
+            actions: [
+              TextButton(
+                key: ItemFormPage.saveKey,
+                onPressed: () => _close(explicit: true),
+                child: Text(l10n.save),
               ),
-          ],
-        ),
-        body: Scrollbar(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSizes.editorMaxWidth,
+              if (_original != null)
+                PopupMenuButton<void>(
+                  key: ItemFormPage.menuKey,
+                  tooltip: l10n.moreActions,
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      onTap: () => unawaited(_delete()),
+                      child: ListTile(
+                        leading: const Icon(Icons.delete_outline),
+                        title: Text(l10n.itemDelete),
+                      ),
+                    ),
+                  ],
                 ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) =>
-                      constraints.maxWidth >= Breakpoints.medium
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: AppSpacing.xl,
-                          children: [
-                            cover,
-                            Expanded(child: fields),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: AppSpacing.xl,
-                          children: [
-                            Center(child: cover),
-                            fields,
-                          ],
-                        ),
+            ],
+          ),
+          body: Scrollbar(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSizes.editorMaxWidth,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) =>
+                        constraints.maxWidth >= Breakpoints.medium
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: AppSpacing.xl,
+                            children: [
+                              cover,
+                              Expanded(child: fields),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSpacing.xl,
+                            children: [
+                              Center(child: cover),
+                              fields,
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),

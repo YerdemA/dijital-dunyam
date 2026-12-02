@@ -72,6 +72,10 @@
   "@quickAddTable": {
     "description": "Quick-add option: table (class/workout schedule)."
   },
+  "quickAddPickList": "Hangi listeye eklensin?",
+  "@quickAddPickList": {
+    "description": "Title of the sheet that picks the list for a new list item (quick add)."
+  },
   "comingSoon": "Yakında",
   "@comingSoon": {
     "description": "Snackbar for features that are not available yet."

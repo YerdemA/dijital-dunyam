@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/layout/breakpoints.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/empty_state.dart';
+import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
+import 'package:dijital_dunyam/features/lists/presentation/collection_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/list_labels.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/lists/presentation/widgets/collection_dialog.dart';
@@ -18,29 +21,44 @@ import 'package:go_router/go_router.dart';
 enum _ListMenuAction { edit, delete }
 
 /// All lists (books, films...) with their progress.
-class ListsPage extends ConsumerWidget {
+///
+/// From [Breakpoints.expanded] on, a list-detail layout: lists on the left,
+/// the selected list's items on the right.
+class ListsPage extends ConsumerStatefulWidget {
   const new({super.key});
 
   static const ValueKey<String> newListKey = ValueKey('lists.new');
   static ValueKey<String> tileKey(String id) => ValueKey('lists.tile.$id');
 
-  Future<void> _create(BuildContext context, WidgetRef ref) async {
-    final result = await showCollectionDialog(context);
-    if (result == null || !context.mounted) return;
-    final collection = await ref
-        .read(collectionRepositoryProvider)
-        .createCollection(name: result.name, template: result.template);
-    if (context.mounted) {
-      unawaited(context.push(AppRoutes.collection(collection.id)));
+  @override
+  ConsumerState<ListsPage> createState() => _ListsPageState();
+}
+
+class _ListsPageState extends ConsumerState<ListsPage> {
+  /// Selected list of the two-pane layout.
+  String? _selectedId;
+
+  bool get _isTwoPane =>
+      MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+
+  void _open(String id) {
+    if (_isTwoPane) {
+      setState(() => _selectedId = id);
+    } else {
+      unawaited(context.push(AppRoutes.collection(id)));
     }
   }
 
-  Future<void> _openMenu(
-    BuildContext context,
-    WidgetRef ref,
-    Collection collection,
-    Offset? position,
-  ) async {
+  Future<void> _create() async {
+    final result = await showCollectionDialog(context);
+    if (result == null || !mounted) return;
+    final collection = await ref
+        .read(collectionRepositoryProvider)
+        .createCollection(name: result.name, template: result.template);
+    if (mounted) _open(collection.id);
+  }
+
+  Future<void> _openMenu(Collection collection, Offset? position) async {
     final l10n = context.l10n;
     final entries = <(_ListMenuAction, IconData, String)>[
       (_ListMenuAction.edit, Icons.edit_outlined, l10n.editList),
@@ -87,7 +105,7 @@ class ListsPage extends ConsumerWidget {
         ),
       );
     }
-    if (action == null || !context.mounted) return;
+    if (action == null || !mounted) return;
 
     final repo = ref.read(collectionRepositoryProvider);
     switch (action) {
@@ -111,64 +129,112 @@ class ListsPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final summaries = ref.watch(collectionSummariesProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.libraryListsTitle),
-        actions: [
-          IconButton(
-            key: newListKey,
-            tooltip: l10n.newList,
-            icon: const Icon(Icons.playlist_add),
-            onPressed: () => _create(context, ref),
-          ),
-        ],
-      ),
-      body: switch (summaries) {
-        AsyncData(value: final list) when list.isEmpty => EmptyState(
-          icon: Icons.collections_bookmark_outlined,
-          message: l10n.listsEmptyMessage,
-          accentColor: context.colors.lists,
-          actionLabel: l10n.emptyAddFirst,
-          onAction: () => _create(context, ref),
-        ),
-        AsyncData(value: final list) => Scrollbar(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.xxxl * 2,
+    return PageShortcuts(
+      onNew: _create,
+      onEscape: () => Navigator.of(context).maybePop(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.libraryListsTitle),
+          actions: [
+            IconButton(
+              key: ListsPage.newListKey,
+              tooltip: l10n.newList,
+              icon: const Icon(Icons.playlist_add),
+              onPressed: _create,
             ),
-            itemCount: list.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, i) {
-              final summary = list[i];
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppSizes.editorMaxWidth,
-                  ),
-                  child: _CollectionTile(
-                    key: tileKey(summary.collection.id),
-                    summary: summary,
-                    onTap: () => context.push(
-                      AppRoutes.collection(summary.collection.id),
-                    ),
-                    onMenu: (position) =>
-                        _openMenu(context, ref, summary.collection, position),
-                  ),
-                ),
-              );
-            },
+          ],
+        ),
+        body: switch (summaries) {
+          AsyncData(value: final list) when list.isEmpty => EmptyState(
+            icon: Icons.collections_bookmark_outlined,
+            message: l10n.listsEmptyMessage,
+            accentColor: context.colors.lists,
+            actionLabel: l10n.emptyAddFirst,
+            onAction: _create,
+          ),
+          AsyncData(value: final list) when _isTwoPane => _twoPane(list),
+          AsyncData(value: final list) => _listView(
+            list,
+            maxWidth: AppSizes.editorMaxWidth,
+          ),
+          AsyncError(:final error) => Center(child: Text('$error')),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+    );
+  }
+
+  Widget _listView(
+    List<CollectionSummary> list, {
+    required double maxWidth,
+    String? selectedId,
+  }) {
+    return Scrollbar(
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xxxl * 2,
+        ),
+        itemCount: list.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        itemBuilder: (context, i) {
+          final summary = list[i];
+          final id = summary.collection.id;
+          return Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: _CollectionTile(
+                key: ListsPage.tileKey(id),
+                summary: summary,
+                selected: id == selectedId,
+                onTap: () => _open(id),
+                onMenu: (position) => _openMenu(summary.collection, position),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _twoPane(List<CollectionSummary> list) {
+    // Keep the selection valid (first list by default, or after a delete).
+    final selected =
+        list
+            .where((s) => s.collection.id == _selectedId)
+            .firstOrNull
+            ?.collection
+            .id ??
+        list.first.collection.id;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: AppSizes.listPaneWidth,
+          child: _listView(
+            list,
+            maxWidth: AppSizes.listPaneWidth,
+            selectedId: selected,
           ),
         ),
-        AsyncError(:final error) => Center(child: Text('$error')),
-        _ => const SizedBox.shrink(),
-      },
+        const VerticalDivider(
+          width: AppSizes.hairline,
+          thickness: AppSizes.hairline,
+        ),
+        Expanded(
+          child: CollectionPage(
+            key: ValueKey(selected),
+            collectionId: selected,
+            embedded: true,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -178,10 +244,12 @@ class _CollectionTile extends StatelessWidget {
     required this.summary,
     required this.onTap,
     required this.onMenu,
+    this.selected = false,
     super.key,
   });
 
   final CollectionSummary summary;
+  final bool selected;
   final VoidCallback onTap;
   final Future<void> Function(Offset? position) onMenu;
 
@@ -193,6 +261,7 @@ class _CollectionTile extends StatelessWidget {
     final total = summary.itemCount;
     return Card(
       margin: EdgeInsets.zero,
+      color: selected ? context.colorScheme.secondaryContainer : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

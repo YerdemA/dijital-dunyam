@@ -1,25 +1,34 @@
-import 'dart:async';
-
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/lists/presentation/new_list_item_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Opens the quick-add sheet (entry point of the central "+" button).
-Future<void> showQuickAddSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+/// Opens the quick-add sheet (entry point of the central "+" button) and
+/// runs the chosen option with [context] once the sheet is closed.
+Future<void> showQuickAddSheet(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final comingSoon = context.l10n.comingSoon;
+  final option = await showModalBottomSheet<QuickAddOption>(
     context: context,
     // Above the navigation bar, not inside the tab.
     useRootNavigator: true,
     useSafeArea: true,
     builder: (_) => const QuickAddSheet(),
   );
+  if (option == null || !context.mounted) return;
+  final run = option.run;
+  if (run == null) {
+    messenger.showSnackBar(SnackBar(content: Text(comingSoon)));
+    return;
+  }
+  await run(context);
 }
 
-/// Quick add: one tap per item type. Forms are wired in their module phases;
-/// until then a "Yakında" snackbar is shown.
+/// Quick add: one tap per item type. Pops the chosen [QuickAddOption];
+/// types whose forms are not built yet show "Yakında".
 class QuickAddSheet extends StatelessWidget {
   const new({super.key});
 
@@ -27,34 +36,31 @@ class QuickAddSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
-    final options = <_QuickAddOption>[
-      _QuickAddOption(
+    final options = <QuickAddOption>[
+      QuickAddOption(
         Icons.sticky_note_2_outlined,
         l10n.quickAddNote,
         colors.notes,
-        route: AppRoutes.newNote,
+        run: (context) => GoRouter.of(context).push(AppRoutes.newNote),
       ),
-      _QuickAddOption(
-        Icons.event_outlined,
-        l10n.quickAddEvent,
-        colors.calendar,
-      ),
-      _QuickAddOption(
+      QuickAddOption(Icons.event_outlined, l10n.quickAddEvent, colors.calendar),
+      QuickAddOption(
         Icons.check_circle_outline,
         l10n.quickAddRoutine,
         colors.routines,
       ),
-      _QuickAddOption(
+      QuickAddOption(
         Icons.bookmark_add_outlined,
         l10n.quickAddListItem,
         colors.lists,
+        run: startNewListItem,
       ),
-      _QuickAddOption(
+      QuickAddOption(
         Icons.cake_outlined,
         l10n.quickAddBirthday,
         colors.birthdays,
       ),
-      _QuickAddOption(
+      QuickAddOption(
         Icons.table_chart_outlined,
         l10n.quickAddTable,
         colors.tables,
@@ -95,35 +101,23 @@ class QuickAddSheet extends StatelessWidget {
   }
 }
 
-class _QuickAddOption {
-  const new(this.icon, this.label, this.color, {this.route});
+/// One quick-add item type.
+class QuickAddOption {
+  const new(this.icon, this.label, this.color, {this.run});
 
   final IconData icon;
   final String label;
   final Color color;
 
-  /// Where the option leads; `null` = not available yet ("Yakında").
-  final String? route;
+  /// What choosing it does (with the context that opened the sheet);
+  /// `null` = not available yet ("Yakında").
+  final Future<void> Function(BuildContext context)? run;
 }
 
 class _QuickAddTile extends StatelessWidget {
   const new({required this.option});
 
-  final _QuickAddOption option;
-
-  void _onTap(BuildContext context) {
-    final route = option.route;
-    if (route != null) {
-      final router = GoRouter.of(context);
-      Navigator.of(context).pop();
-      unawaited(router.push(route));
-      return;
-    }
-    final messenger = ScaffoldMessenger.of(context);
-    final text = context.l10n.comingSoon;
-    Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(text)));
-  }
+  final QuickAddOption option;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +125,7 @@ class _QuickAddTile extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xs),
       child: InkWell(
         borderRadius: context.shapes.mdAll,
-        onTap: () => _onTap(context),
+        onTap: () => Navigator.of(context).pop(option),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
           child: Padding(

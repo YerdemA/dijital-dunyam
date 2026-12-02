@@ -6,6 +6,7 @@ import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/empty_state.dart';
+import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
@@ -18,9 +19,13 @@ import 'package:go_router/go_router.dart';
 
 /// The items of one list as a cover grid.
 class CollectionPage extends ConsumerStatefulWidget {
-  const new({required this.collectionId, super.key});
+  const new({required this.collectionId, this.embedded = false, super.key});
 
   final String collectionId;
+
+  /// Shown as the detail pane of the two-pane lists layout: no back button
+  /// and no autofocus (the lists pane owns the page shortcuts).
+  final bool embedded;
 
   static const ValueKey<String> searchKey = ValueKey('collection.search');
   static const ValueKey<String> newItemKey = ValueKey('collection.new');
@@ -34,16 +39,28 @@ class CollectionPage extends ConsumerStatefulWidget {
 
 class _CollectionPageState extends ConsumerState<CollectionPage> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
 
   String get _id => widget.collectionId;
 
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
   void _newItem() => unawaited(context.push(AppRoutes.newItem(_id)));
+
+  /// Esc: clear the search first, then go back (not when embedded).
+  void _escape() {
+    if (_search.text.isNotEmpty) {
+      _search.clear();
+      ref.read(itemsFilterProvider(_id).notifier).setQuery('');
+      return;
+    }
+    if (!widget.embedded) Navigator.of(context).maybePop();
+  }
 
   Future<void> _openMenu(
     Collection collection,
@@ -132,107 +149,128 @@ class _CollectionPageState extends ConsumerState<CollectionPage> {
     final c = collection.value;
     if (c == null) {
       // Loading, or the list was deleted (e.g. from another window).
-      return Scaffold(appBar: AppBar());
+      return Scaffold(
+        appBar: AppBar(automaticallyImplyLeading: !widget.embedded),
+      );
     }
     final isFiltered = filter.query.trim().isNotEmpty || filter.status != null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(c.name),
-        actions: [
-          IconButton(
-            key: CollectionPage.newItemKey,
-            tooltip: l10n.newItem,
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: _newItem,
-          ),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.sm,
+    return PageShortcuts(
+      autofocus: !widget.embedded,
+      onNew: _newItem,
+      onSearch: _searchFocus.requestFocus,
+      onEscape: _escape,
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: !widget.embedded,
+          title: Text(c.name),
+          actions: [
+            IconButton(
+              key: CollectionPage.newItemKey,
+              tooltip: l10n.newItem,
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: _newItem,
             ),
-            child: SearchBar(
-              key: CollectionPage.searchKey,
-              controller: _search,
-              hintText: l10n.itemsSearchHint,
-              leading: const Icon(Icons.search),
-              elevation: const WidgetStatePropertyAll(0),
-              trailing: [
-                if (filter.query.isNotEmpty)
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .deleteButtonTooltip,
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      _search.clear();
-                      filterNotifier.setQuery('');
-                    },
+          ],
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSizes.searchBarMaxWidth,
                   ),
-              ],
-              onChanged: filterNotifier.setQuery,
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Row(
-              spacing: AppSpacing.sm,
-              children: [
-                for (final status in <ItemStatus?>[null, ...ItemStatus.values])
-                  ChoiceChip(
-                    key: CollectionPage.statusChipKey(status),
-                    label: Text(
-                      status == null
-                          ? l10n.itemsAllStatuses
-                          : c.template.statusLabel(l10n, status),
-                    ),
-                    selected: filter.status == status,
-                    onSelected: (_) => filterNotifier.setStatus(status),
+                  child: SearchBar(
+                    key: CollectionPage.searchKey,
+                    controller: _search,
+                    focusNode: _searchFocus,
+                    hintText: l10n.itemsSearchHint,
+                    leading: const Icon(Icons.search),
+                    elevation: const WidgetStatePropertyAll(0),
+                    trailing: [
+                      if (filter.query.isNotEmpty)
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .deleteButtonTooltip,
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _search.clear();
+                            filterNotifier.setQuery('');
+                          },
+                        ),
+                    ],
+                    onChanged: filterNotifier.setQuery,
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-          Expanded(
-            child: switch (items) {
-              AsyncData(value: final list) when list.isEmpty =>
-                isFiltered
-                    ? EmptyState(
-                        icon: Icons.search_off,
-                        message: l10n.itemsNoResults,
-                        accentColor: context.colors.lists,
-                      )
-                    : EmptyState(
-                        icon: c.template.icon,
-                        message: l10n.itemsEmptyMessage,
-                        accentColor: context.colors.lists,
-                        actionLabel: l10n.emptyAddFirst,
-                        onAction: _newItem,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final status in <ItemStatus?>[
+                    null,
+                    ...ItemStatus.values,
+                  ])
+                    ChoiceChip(
+                      key: CollectionPage.statusChipKey(status),
+                      label: Text(
+                        status == null
+                            ? l10n.itemsAllStatuses
+                            : c.template.statusLabel(l10n, status),
                       ),
-              AsyncData(value: final list) => _CoverGrid(
-                items: [
-                  for (final item in list)
-                    ItemCard(
-                      key: CollectionPage.cardKey(item.id),
-                      item: item,
-                      template: c.template,
-                      onTap: () => context.push(AppRoutes.item(_id, item.id)),
-                      onMenu: (position) =>
-                          unawaited(_openMenu(c, item, position)),
+                      selected: filter.status == status,
+                      onSelected: (_) => filterNotifier.setStatus(status),
                     ),
                 ],
               ),
-              AsyncError(:final error) => Center(child: Text('$error')),
-              _ => const SizedBox.shrink(),
-            },
-          ),
-        ],
+            ),
+            Expanded(
+              child: switch (items) {
+                AsyncData(value: final list) when list.isEmpty =>
+                  isFiltered
+                      ? EmptyState(
+                          icon: Icons.search_off,
+                          message: l10n.itemsNoResults,
+                          accentColor: context.colors.lists,
+                        )
+                      : EmptyState(
+                          icon: c.template.icon,
+                          message: l10n.itemsEmptyMessage,
+                          accentColor: context.colors.lists,
+                          actionLabel: l10n.emptyAddFirst,
+                          onAction: _newItem,
+                        ),
+                AsyncData(value: final list) => _CoverGrid(
+                  items: [
+                    for (final item in list)
+                      ItemCard(
+                        key: CollectionPage.cardKey(item.id),
+                        item: item,
+                        template: c.template,
+                        onTap: () => context.push(AppRoutes.item(_id, item.id)),
+                        onMenu: (position) =>
+                            unawaited(_openMenu(c, item, position)),
+                      ),
+                  ],
+                ),
+                AsyncError(:final error) => Center(child: Text('$error')),
+                _ => const SizedBox.shrink(),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

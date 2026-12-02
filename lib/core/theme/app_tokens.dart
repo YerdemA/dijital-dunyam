@@ -52,6 +52,12 @@ abstract final class AppSizes {
   /// Max width of single-column content (editors, forms) on wide windows.
   static const double editorMaxWidth = 760;
 
+  /// Search bars stop growing here on wide windows.
+  static const double searchBarMaxWidth = 560;
+
+  /// Left pane (list of lists) of the two-pane layout on wide windows.
+  static const double listPaneWidth = 360;
+
   /// List cover grid: a card is never narrower than this (fewer columns).
   static const double coverCardMinWidth = 140;
 

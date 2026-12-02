@@ -2,42 +2,38 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1–4/5 ✓, sıradaki Adım 5)
+**Aktif faz:** Faz 2 — Notlar + Listeler ✓ (2026-12-02; 5/5 adım bitti). Sıradaki: Faz 3 planı
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 2 / Adım 4: Listeler UI + kapaklar ✓.**
-  - Hub'daki Listeler kartı canlı liste sayısını gösteriyor ve `/library/lists` adresini açıyor.
-  - `lists_page.dart`: liste kartlarında şablon ikonu, "x / y tamamlandı" ilerlemesi ve ilerleme çubuğu var. Oluşturma `collection_dialog.dart` ile yapılıyor: ad + tür (Kitap/Film/Dizi/Oyun/Özel). Uzun basınca alt sayfa, sağ tıklayınca menü açılıyor: düzenle veya sil + geri al.
-  - `collection_page.dart` (`/library/lists/:id`):
-    - Türkçe-duyarlı arama.
-    - Şablona göre durum çipleri (ör. Okunacak/Okuyorum/Okudum/Yarım bıraktım).
-    - Kapaklı ızgara (`AppSizes.coverCardMinWidth` 140).
-    - `item_card.dart`: durum rozeti, başlık, alt başlık ve yıldızlar.
-    - Uzun bas / sağ tık menüsü: durumu hızlı değiştir veya sil + geri al.
-  - `item_form_page.dart` (`/library/lists/:id/items/:itemId|new`, tam ekran):
-    - Alanlar: kapak, başlık (zorunlu), şablona göre alt başlık etiketi, durum, 1–5 yıldız (`rating_stars.dart`, aynı yıldıza basınca puan temizlenir), not.
-    - Kaydetme: "Kaydet" ile ya da geri tuşuyla otomatik. Başlıksız yeni öğe atılır. Bitmiş öğede bitiş tarihi gösterilir.
-  - Kapaklar:
-    - `CoverStore` arayüzü (`cover_store.dart`, koşullu export; `_io` ve `_stub` uygulamaları). `image_picker` 1.2.4 kullanılıyor; Android'de izinsiz sistem fotoğraf seçicisi açılıyor.
-    - Seçilen görsel 900×1350 / %85 kaliteyle `<appSupport>/covers/<uuid>.<ext>` olarak kaydediliyor; DB'de yalnızca dosya adı tutuluyor.
-    - Kapak değiştirilip ya da kaldırılıp kaydedilince eski dosya siliniyor. Formdan vazgeçilince seçilip kullanılmayan dosya siliniyor.
-    - Kapak yoksa `InitialsCover` gösteriliyor: başlıktan renk ve Türkçe büyük harfle baş harfler.
-  - Repository'ye `getCollection` / `getItem` eklendi: tek seferlik okuma, form yüklemesinde kullanılıyor. Drift stream'iyle `.first` widget testinde takılıyordu.
-  - İkon taşıyan ChoiceChip'lerde onay işareti kapatıldı (`showCheckmark: false`), çünkü ikonu örtüyordu.
-  - Testler:
-    - Toplam 187, hepsi yeşil.
-    - `cover_store_test.dart` (geçici klasör, kopyalama, uzantı, silme, klasör dışına çıkamama, baş harfler).
-    - `lists_pages_test.dart` (oluşturma, öğe ekleme, kapak akışları, filtre ve arama, menüler, geri al, 320/1280 px, 3 stil × 2 mod).
-    - `FakeCoverStore` + `TestDeps.covers`.
+- 2026-12-02 — **Faz 2 / Adım 5: bağlantılar + masaüstü cilası ✓ (Faz 2 tamam).**
+  - Hızlı ekle → **Liste öğesi** (`features/lists/presentation/new_list_item_flow.dart`):
+    - Liste yoksa önce liste oluşturma penceresi açılır, ardından yeni öğe formu.
+    - Tek liste varsa doğrudan o listenin formu açılır.
+    - Birden fazla liste varsa "Hangi listeye eklensin?" sayfası açılır.
+    - `showQuickAddSheet` artık seçilen `QuickAddOption`'ı döndürüyor ve seçenek, sayfayı açan context'te çalışıyor. Böylece liste seçici hızlı ekle sayfasının üstüne binmiyor.
+  - **Klavye kısayolları:** ortak `PageShortcuts` bileşeni (`core/widgets/page_shortcuts.dart`).
+    - Ctrl+N: sekmelerde hızlı ekle, Notlar'da yeni not, Listeler'de yeni liste, liste içinde yeni öğe.
+    - Ctrl+F: Notlar ve liste içinde aramaya odaklanır.
+    - Esc: önce aramayı temizler, sonra geri gider. Not editörü ve öğe formunda kapatır (geçerliyse kaydeder). Diyalog ve menüleri Flutter zaten kapatıyor.
+    - Yeni not ve yeni öğede otomatik odak metin alanında kalır (`autofocus: false`).
+  - **İki panel (pencere ≥1200 px):**
+    - Listeler sayfasında solda listeler (`AppSizes.listPaneWidth` 360), sağda seçili listenin içeriği gösterilir (`CollectionPage(embedded: true)`: geri düğmesi ve otomatik odak yok).
+    - Varsayılan seçim ilk liste. Yeni oluşturulan liste seçilir; seçili liste silinirse seçim ilk listeye döner.
+    - Daha dar pencerede eskisi gibi tam sayfa açılır.
+  - **Arama çubuğu:** geniş pencerede en fazla `AppSizes.searchBarMaxWidth` 560 px, sola hizalı (Notlar + liste içeriği).
+  - Repository'ye `getCollections()` eklendi (tek seferlik okuma).
+  - Sağ tık menüleri Adım 3–4'te zaten vardı: not kartı, liste kartı, öğe kartı.
+  - **Testler:**
+    - 200 test yeşil.
+    - Yeni `test/features/desktop_polish_test.dart` (13 test): hızlı ekle için 4 senaryo, iki panel için 3, kısayollar için 5, arama genişliği için 1.
     - `flutter analyze --fatal-infos` temiz.
-  - Doğrulama:
-    - Android emülatörde liste oluştur → öğe ekle → durum ve puan → gerçek fotoğraf seçiciyle kapak → ızgarada kapaklı kart ✓.
-    - Windows'ta uygulama açıldı ✓ (yalnızca PrintWindow ile görüntü alındı, giriş otomasyonu yapılmadı).
-  - Açık konular:
-    - Kalıcı silmede (Faz 6 temizliği) yetim kapak dosyaları kalabilir.
-    - Geniş ekranda arama çubuğu tam genişlikte (Adım 5).
+  - **Doğrulama:**
+    - Android emülatörde hızlı ekle → Liste öğesi, tek liste olduğu için doğrudan "Yeni öğe" formunu açtı ✓.
+    - Windows'ta Listeler sayfası geniş pencerede açıldı ✓. Bunun için başlangıç rotası geçici olarak değiştirildi ve sonra geri alındı.
+    - Windows'taki yerel DB'de liste yok; iki panel görünümü yalnızca 1400 px widget testleriyle doğrulandı. Kullanıcının yerel verisine test verisi yazılmadı.
+  - **Karar (tahminle):** iki panel yalnızca Listeler'de. Notlar masonry ızgara olduğu için editör tam sayfa kalıyor (en fazla 760 px). İstenirse Notlar için de sağ panel editörü sonra eklenebilir; "Bekleyen kararlar"a yazıldı.
 
 ## Şu an yapılan
 
@@ -45,18 +41,18 @@
 
 ## Sonraki adım
 
-**Faz 2 planı (onaylı, 2026-12-02) — her adım ayrı commit:**
-1. ~~Tema stilleri + Görünüm ayarları~~ ✓ (2026-12-02).
-2. ~~Veri katmanı (DB konumu, şema v3, repository'ler)~~ ✓ (2026-12-02).
-3. ~~Notlar UI~~ ✓ (2026-12-02).
-4. ~~Listeler UI + kapaklar~~ ✓ (2026-12-02).
-5. "+" sheet bağlantıları (Not bağlandı; Liste öğesi kaldı), geniş ekranda arama çubuğu genişliği, ≥1200 px iki panel, Ctrl+N / Ctrl+F / Esc, sağ tık; analyze + test + Windows + Android emülatör doğrulaması.
+- **Faz 3 planı:** `docs/PLAN.md`'deki sıradaki modül için plan çıkar ve onay al.
+- Faz 2 sonrası küçük işler (istenirse):
+  - Lüks koyu temada SegmentedButton seçili etiket kontrastı.
+  - Soğuk açılıştan sonraki ilk dokunuşun yutulması (debug'da görüldü).
+  - Kalıcı silmede yetim kapak dosyalarının temizliği (Faz 6).
 
 **Faz 2 dışı açık maddeler:**
 - Mümkünse gerçek Android telefonda test bildirimi (üretici pil optimizasyonları).
 
 ## Bekleyen kararlar
 
+- [ ] Geniş pencerede Notlar için de iki panel (ızgara | editör) istenir mi? Şu an yalnızca Listeler iki panelli (tahminle karar, 2026-12-02).
 - [ ] Mağaza adı ve paket adı: varsayılan `Dijital Dünyam` / `com.yerdema.dijitaldunyam` (kodda bu varsayılan uygulandı)
 - [ ] Ders programından otomatik ders hatırlatıcısı MVP'de olacak mı? (Faz 4'ten önce)
 - [ ] Doğum günlerini rehberden içe aktarma (yalnızca Android) olacak mı?
@@ -84,6 +80,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 2 / Adım 4: Listeler UI + kapaklar (kapaklı ızgara, durum filtresi, öğe formu, `CoverStore` + image_picker, baş harf kapağı); 187 test; Android + Windows doğrulandı.
 - 2026-12-02 — Faz 2 / Adım 3: Notlar UI (hub, masonry ızgara, etiketler, otomatik kaydeden editör, checklist, renkler, geri al); 160 test; Android + Windows doğrulandı.
 - 2026-12-02 — Faz 2 / Adım 2: DB dosyası uygulama destek klasörüne taşındı, Türkçe arama anahtarı, şema v3 (notes/tags/collections), not + liste repository'leri; 127 test; GitHub remote + CI yeşil.
 - 2026-12-02 — Faz 2 / Adım 1: seçilebilir tema stilleri (Sakin/Sıcak/Lüks × açık/koyu), Görünüm ayarları, `app_settings` + şema v2; 76 test, Android + Windows doğrulandı.

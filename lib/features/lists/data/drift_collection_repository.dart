@@ -52,6 +52,19 @@ class DriftCollectionRepository implements CollectionRepository {
           .map((row) => row == null ? null : _toCollection(row));
 
   @override
+  Future<List<Collection>> getCollections() async {
+    final rows =
+        await (_db.select(_collections)
+              ..where((c) => c.deletedAt.isNull())
+              ..orderBy([
+                (c) => OrderingTerm.asc(c.createdAt),
+                (c) => OrderingTerm.asc(c.id),
+              ]))
+            .get();
+    return [for (final row in rows) _toCollection(row)];
+  }
+
+  @override
   Future<Collection?> getCollection(String id) async {
     final row = await (_db.select(
       _collections,

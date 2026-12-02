@@ -6,6 +6,9 @@ abstract interface class CollectionRepository {
   /// In creation order (stable), with item counts.
   Stream<List<CollectionSummary>> watchCollections();
 
+  /// One-shot list of live lists, in creation order.
+  Future<List<Collection>> getCollections();
+
   Stream<Collection?> watchCollection(String id);
 
   Future<Collection?> getCollection(String id);

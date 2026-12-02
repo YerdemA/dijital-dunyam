@@ -1,9 +1,9 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/layout/breakpoints.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
+import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 /// Adaptive app shell around the tab branches.
@@ -50,27 +50,21 @@ class AdaptiveScaffold extends StatelessWidget {
       ),
     ];
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
-            showQuickAddSheet(context),
-      },
-      child: Focus(
-        autofocus: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final sizeClass = WindowSizeClass.fromWidth(constraints.maxWidth);
-            return switch (sizeClass) {
-              WindowSizeClass.compact => _buildCompact(context, destinations),
-              WindowSizeClass.medium ||
-              WindowSizeClass.expanded => _buildWithRail(
-                context,
-                destinations,
-                extended: sizeClass == WindowSizeClass.expanded,
-              ),
-            };
-          },
-        ),
+    return PageShortcuts(
+      onNew: () => showQuickAddSheet(context),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final sizeClass = WindowSizeClass.fromWidth(constraints.maxWidth);
+          return switch (sizeClass) {
+            WindowSizeClass.compact => _buildCompact(context, destinations),
+            WindowSizeClass.medium ||
+            WindowSizeClass.expanded => _buildWithRail(
+              context,
+              destinations,
+              extended: sizeClass == WindowSizeClass.expanded,
+            ),
+          };
+        },
       ),
     );
   }

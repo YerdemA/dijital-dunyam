@@ -60,7 +60,8 @@ void main() {
         await seed?.call(repo, books);
       },
     );
-    await tester.tap(find.text('Kitaplarım'));
+    // Narrow: opens the list; wide (two-pane): selects it.
+    await tester.tap(find.byKey(ListsPage.tileKey(books.id)));
     await tester.pumpAndSettle();
     return (deps, repo, books);
   }
@@ -287,7 +288,8 @@ void main() {
   ) async {
     await openLists(
       tester,
-      size: const Size(1280, 800),
+      // Desktop menu, single pane (two-pane is tested separately).
+      size: const Size(1000, 800),
       seed: (repo) => repo.createCollection(
         name: 'Diziler',
         template: CollectionTemplate.series,

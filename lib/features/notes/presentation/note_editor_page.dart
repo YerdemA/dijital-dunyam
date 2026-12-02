@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_providers.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
@@ -242,117 +243,125 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     final background = note.color.background(context);
     _requestPendingFocus();
 
-    return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
+    return PageShortcuts(
+      // A new note focuses its text field instead.
+      autofocus: widget.noteId != null,
+      onEscape: () => Navigator.of(context).maybePop(),
+      child: Scaffold(
         backgroundColor: background,
-        actions: [
-          IconButton(
-            key: NoteEditorPage.pinKey,
-            tooltip: note.isPinned ? l10n.noteUnpin : l10n.notePin,
-            isSelected: note.isPinned,
-            icon: const Icon(Icons.push_pin_outlined),
-            selectedIcon: const Icon(Icons.push_pin),
-            onPressed: _togglePin,
-          ),
-          IconButton(
-            key: NoteEditorPage.colorKey,
-            tooltip: l10n.noteColor,
-            icon: const Icon(Icons.palette_outlined),
-            onPressed: _pickColor,
-          ),
-          IconButton(
-            key: NoteEditorPage.tagsKey,
-            tooltip: l10n.noteTags,
-            icon: const Icon(Icons.label_outline),
-            onPressed: _pickTags,
-          ),
-          PopupMenuButton<_EditorMenu>(
-            key: NoteEditorPage.menuKey,
-            tooltip: l10n.moreActions,
-            onSelected: (value) => switch (value) {
-              _EditorMenu.convert => _convert(),
-              _EditorMenu.delete => unawaited(_delete()),
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: _EditorMenu.convert,
-                child: ListTile(
-                  leading: Icon(
-                    note.kind == NoteKind.text ? Icons.checklist : Icons.notes,
-                  ),
-                  title: Text(
-                    note.kind == NoteKind.text
-                        ? l10n.noteToChecklist
-                        : l10n.noteToText,
-                  ),
-                ),
-              ),
-              PopupMenuItem(
-                value: _EditorMenu.delete,
-                child: ListTile(
-                  leading: const Icon(Icons.delete_outline),
-                  title: Text(l10n.noteDelete),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: Scrollbar(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            0,
-            AppSpacing.lg,
-            AppSpacing.xxl,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSizes.editorMaxWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    key: NoteEditorPage.titleKey,
-                    controller: _title,
-                    autofocus: widget.noteId == null,
-                    maxLines: null,
-                    textCapitalization: TextCapitalization.sentences,
-                    style: context.textTheme.titleLarge,
-                    decoration: _plain(l10n.noteTitleHint),
-                    onChanged: (v) =>
-                        session.update((n) => n.copyWith(title: v)),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  if (note.kind == NoteKind.text)
-                    TextField(
-                      key: NoteEditorPage.bodyKey,
-                      controller: _body,
-                      maxLines: null,
-                      minLines: 6,
-                      keyboardType: TextInputType.multiline,
-                      textCapitalization: TextCapitalization.sentences,
-                      style: context.textTheme.bodyLarge,
-                      decoration: _plain(l10n.noteBodyHint),
-                      onChanged: (v) =>
-                          session.update((n) => n.copyWith(body: v)),
-                    )
-                  else
-                    _buildChecklist(note),
-                  if (note.tagIds.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    _TagChips(
-                      tagIds: note.tagIds,
-                      onRemove: (id) => session.update(
-                        (n) => n.copyWith(tagIds: n.tagIds.toSet()..remove(id)),
-                        immediate: true,
-                      ),
+        appBar: AppBar(
+          backgroundColor: background,
+          actions: [
+            IconButton(
+              key: NoteEditorPage.pinKey,
+              tooltip: note.isPinned ? l10n.noteUnpin : l10n.notePin,
+              isSelected: note.isPinned,
+              icon: const Icon(Icons.push_pin_outlined),
+              selectedIcon: const Icon(Icons.push_pin),
+              onPressed: _togglePin,
+            ),
+            IconButton(
+              key: NoteEditorPage.colorKey,
+              tooltip: l10n.noteColor,
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: _pickColor,
+            ),
+            IconButton(
+              key: NoteEditorPage.tagsKey,
+              tooltip: l10n.noteTags,
+              icon: const Icon(Icons.label_outline),
+              onPressed: _pickTags,
+            ),
+            PopupMenuButton<_EditorMenu>(
+              key: NoteEditorPage.menuKey,
+              tooltip: l10n.moreActions,
+              onSelected: (value) => switch (value) {
+                _EditorMenu.convert => _convert(),
+                _EditorMenu.delete => unawaited(_delete()),
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: _EditorMenu.convert,
+                  child: ListTile(
+                    leading: Icon(
+                      note.kind == NoteKind.text
+                          ? Icons.checklist
+                          : Icons.notes,
                     ),
+                    title: Text(
+                      note.kind == NoteKind.text
+                          ? l10n.noteToChecklist
+                          : l10n.noteToText,
+                    ),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _EditorMenu.delete,
+                  child: ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: Text(l10n.noteDelete),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        body: Scrollbar(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xxl,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.editorMaxWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      key: NoteEditorPage.titleKey,
+                      controller: _title,
+                      autofocus: widget.noteId == null,
+                      maxLines: null,
+                      textCapitalization: TextCapitalization.sentences,
+                      style: context.textTheme.titleLarge,
+                      decoration: _plain(l10n.noteTitleHint),
+                      onChanged: (v) =>
+                          session.update((n) => n.copyWith(title: v)),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (note.kind == NoteKind.text)
+                      TextField(
+                        key: NoteEditorPage.bodyKey,
+                        controller: _body,
+                        maxLines: null,
+                        minLines: 6,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: context.textTheme.bodyLarge,
+                        decoration: _plain(l10n.noteBodyHint),
+                        onChanged: (v) =>
+                            session.update((n) => n.copyWith(body: v)),
+                      )
+                    else
+                      _buildChecklist(note),
+                    if (note.tagIds.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      _TagChips(
+                        tagIds: note.tagIds,
+                        onRemove: (id) => session.update(
+                          (n) =>
+                              n.copyWith(tagIds: n.tagIds.toSet()..remove(id)),
+                          immediate: true,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

@@ -81,6 +81,10 @@ void main() {
       expect(summaries[0].doneCount, 1);
       expect(summaries[1].itemCount, 0);
       expect(summaries[1].doneCount, 0);
+      expect(await repo.getCollections(), [
+        summaries[0].collection,
+        summaries[1].collection,
+      ]);
     });
 
     test('update renames; delete hides list and its items; restore', () async {
@@ -96,6 +100,7 @@ void main() {
       expect(await repo.watchItem(item.id).first, isNull);
       expect(await repo.getItem(item.id), isNull);
       expect(await repo.getCollection(b.id), isNull);
+      expect(await repo.getCollections(), isEmpty);
       expect(await itemTitles(b.id), isEmpty);
 
       await repo.restoreCollection(b.id);
