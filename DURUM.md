@@ -2,20 +2,18 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 3 — Takvim + Doğum günleri ✓ (2026-12-02). Sıradaki: Faz 4 — Rutinler + Tablolar (plan onayı bekleniyor)
+**Aktif faz:** Faz 4 — Rutinler + Tablolar (plan onaylandı 2026-12-02; Adım 1/5 ✓, sıradaki Adım 2)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 3 / Adım 5: Bağlantılar + doğrulama ✓ → Faz 3 bitti.**
-  - `core/widgets/quick_add_sheet.dart`: hızlı ekle menüsünde "Etkinlik" bugünün tarihiyle yeni etkinlik formunu, "Doğum günü" yeni kişi formunu açıyor. "Yakında" yalnızca Rutin ve Tablo'da kaldı. Ctrl+N (kabukta hızlı ekle, Takvim/Kişiler'de kendi formu) zaten çalışıyordu.
-  - Testler: 277 yeşil (+2 hızlı ekle testi), analyze temiz.
-  - Android emülatörde (root ile saat ileri alınarak, sonra otomatik saate geri dönüldü):
-    - `dumpsys alarm`: Kosu her gün 18:50 (9 Aralık yok, yani EXDATE çalışıyor), Deniz'in doğum günü 3 Aralık 09:00, Toplantı 19:50.
-    - Saat 3 Aralık 08:59:30'a alındı → 09:00'da "Doğum günü: Deniz / Bugün" geldi. Toplantı'nın vakti geçmiş olduğu için o da hemen geldi.
-    - Saat 18:49:30'a alındı → 18:50'de "Kosu / 19:00 başlıyor" geldi (tekrarlayan etkinlik doğru günde).
-  - Windows: uygulama açıldı, senkronizasyon hatasız (gerçek DB'ye test verisi yazılmadı). Gerçek toast Faz 1'de aynı zamanlayıcıyla doğrulanmıştı; etkinlik/doğum günü kaynakları platformdan bağımsız ve birim testli. Etkinlikli bir Windows toast denemesi gerçek DB'ye veri yazmayı gerektirdiği için yapılmadı.
-  - Emülatör test DB'sinde kalanlar: Kosu (her gün), Toplantı, Ayse, Deniz.
+- 2026-12-02 — **Faz 4 / Adım 1: Rutin verisi + seri ✓.**
+  - Şema v5: `routines` (ad, sıklık daily/weekdays/interval, haftanın günleri bit maskesi, aralık 1–365, başlangıç günü, saatler JSON dakika listesi, hatırlatma, ikon, renk) ve `routine_logs` (rutin, gün, slot (dakika; -1 = saatsiz), tamamlanma, erteleme; (rutin, gün, slot) benzersiz). `drift_schemas/drift_schema_v5.json` + migration testi.
+  - `features/routines/domain/routine.dart`: `Routine`, `RoutineCheck`, `RoutineSchedule` (`isDue`, `slots`, `isComplete`, `streak`, `week`, `doneByDay`). Saat değişikliği geçmiş günleri bozmuyor (o kadar slot tamamlandıysa gün sayılır).
+  - `DriftRoutineRepository` (+ `routineRepositoryProvider`): CRUD + yumuşak silme, `watchChecks/getChecks` (gün aralığı), `setDone` (erteleme temizlenir), `snooze`.
+  - Testler: 300 yeşil (+12 hesap, +5 repository, +1 migration), analyze temiz.
+  - Emülatörde v4 → v5 geçişi sorunsuz (mevcut etkinlik/kişi verisi duruyor).
+  - Not: Windows'ta uygulama bir sonraki açılışta gerçek DB'yi v5'e taşıyacak (yalnızca boş tablolar ekleniyor).
 
 ## Şu an yapılan
 
@@ -23,7 +21,15 @@
 
 ## Sonraki adım
 
-- **Faz 4 — Rutinler + Tablolar** (docs/PLAN.md). Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Kod yazmadan önce adım adım plan çıkarılıp onay alınacak.
+**Faz 4 planı — Rutinler + Tablolar (onaylandı 2026-12-02).** Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Her adım ayrı commit:
+1. ~~**Rutin verisi + seri:**~~ ✓ (2026-12-02) şema v5 (`routines`: ad, ikon, renk, sıklık her gün / haftanın günleri / her N günde bir, başlangıç günü, saatler (dakika listesi, boş olabilir), hatırlatma açık/kapalı; `routine_logs`: rutin, gün, saat (null = saatsiz), tamamlanma, erteleme). Repository, rutin günü / seri / haftalık ilerleme hesabı + birim testleri, migration testi.
+2. **Bildirimler + eylemler:** `RoutineReminderSource` (tamamlanan saat iptal, erteleme kayıttan gelir). Android: "Tamamlandı" / "10 dk ertele" arka plan işleyicisi (DB'ye yazar + senkron). Windows: uygulama açıkken eylemler; kapalıyken bildirim uygulamayı açar (sınırlama Ayarlar'da yazılır). Emülatörde bildirimden "Tamamlandı" → seri artıyor.
+3. **Rutinler ekranı + form:** bugünün rutinleri (saat sırası, tek dokunuşla işaretleme, seri, son 7 gün); bugün olmayanlar ayrı başlıkta; form (ad, ikon, renk, sıklık, saatler, hatırlatma); Geri al'lı silme; hızlı ekle "Rutin", Ctrl+N, geniş düzen.
+4. **Tablolar verisi + düzenleyici:** şema v6 (`grids`, `grid_cells`); şablonlar Ders (Pzt–Cum × 8), Spor (7 gün), Boş (3×3); hücre metni + rengi; satır/sütun ekle-sil-yeniden adlandır; yatay kaydırma + zoom, başlıklar sabit; Kütüphane kartı + hızlı ekle "Tablo".
+5. **Görsel paylaşma + doğrulama:** PNG (Android paylaş, Windows "PNG olarak kaydet"; paket desteği o adımda kontrol edilir); analyze + test; emülatör + Windows; 5×8 ders programının telefonda okunaklılığı.
+
+**Faz 4 kararları (2026-12-02):** seri = o günün tüm saatleri tamamlandıysa gün sayılır, rutin olmayan günler seriyi bozmaz, bugün henüz bitmediyse bozulmaz; ders hatırlatıcısı MVP'de yok; Windows'ta eylemler yalnızca uygulama açıkken, kapalıyken bildirim uygulamayı açar; saatsiz rutin serbest (bildirimsiz, günde bir).
+
 - Faz 3 sonrası küçük işler (istenirse):
   - Windows'ta etkinlik hatırlatmasıyla gerçek toast denemesi (ayrı bir test DB'si ile, ör. DB yolunu geçersiz kılan bir geliştirici ayarı).
   - Lüks koyu temada SegmentedButton seçili etiket kontrastı.
@@ -39,7 +45,6 @@
 
 - [ ] Geniş pencerede Notlar için de iki panel (ızgara | editör) istenir mi? Şu an yalnızca Listeler iki panelli (tahminle karar, 2026-12-02).
 - [ ] Mağaza adı ve paket adı: varsayılan `Dijital Dünyam` / `com.yerdema.dijitaldunyam` (kodda bu varsayılan uygulandı)
-- [ ] Ders programından otomatik ders hatırlatıcısı MVP'de olacak mı? (Faz 4'ten önce)
 - [ ] Doğum günlerini rehberden içe aktarma (yalnızca Android) olacak mı?
 - [ ] Telefon takvimindeki etkinlikler gösterilecek mi?
 - [ ] Flutter 3.50'ye ne zaman geçilecek? (window_manager 0.7.x ve very_good_analysis 11.1 bunu bekliyor; geçişte CI'daki `flutter-version` de güncellenmeli)
@@ -65,6 +70,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 3 / Adım 5: hızlı ekle Etkinlik + Doğum günü; emülatörde saat ileri alınarak doğum günü ve tekrarlayan etkinlik bildirimi doğru günde geldi → Faz 3 bitti; 277 test.
 - 2026-12-02 — Faz 3 / Adım 4: Kişiler ekranı (yaklaşan doğum günleri, yaş, geri sayım), kişi formu, takvimde doğum günleri; 275 test.
 - 2026-12-02 — Faz 3 / Adım 3: Takvim ekranı (ay ızgarası + ajanda, iki panel, klavye), etkinlik formu (tekrar sayfası, hatırlatmalar, renk), tek tekrar/seri silme; 268 test.
 - 2026-12-02 — Faz 3 / Adım 2: `EventReminderSource` + `BirthdayReminderSource` (09:00 yerel, duvar saatiyle süre), senkron tetikleyicileri, sync zinciri hatası düzeltildi, `TimeZones.device/initForTests`; 250 test.

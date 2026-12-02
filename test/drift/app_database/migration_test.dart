@@ -10,6 +10,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -150,6 +151,39 @@ void main() {
           expect(notes.single.title, 'Alışveriş');
           expect(await newDb.select(newDb.events).get(), isEmpty);
           expect(await newDb.select(newDb.people).get(), isEmpty);
+        },
+      );
+    },
+  );
+
+  test(
+    'migration from v4 to v5 keeps people and adds routine tables',
+    () async {
+      const at = '2026-12-02T09:00:00.000Z';
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.people,
+            v4.PeopleCompanion.insert(
+              id: '0b8c9d3e-4444-4c2a-9a55-000000000001',
+              createdAt: at,
+              updatedAt: at,
+              name: 'Ayşe',
+              month: 3,
+              day: 8,
+            ),
+          );
+        },
+        validateItems: (newDb) async {
+          final people = await newDb.select(newDb.people).get();
+          expect(people.single.name, 'Ayşe');
+          expect(await newDb.select(newDb.routines).get(), isEmpty);
+          expect(await newDb.select(newDb.routineLogs).get(), isEmpty);
         },
       );
     },

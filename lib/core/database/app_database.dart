@@ -10,6 +10,8 @@ import 'package:dijital_dunyam/features/lists/data/lists_tables.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_tables.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/routines/data/routines_tables.dart';
+import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/settings/data/app_settings_table.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -32,6 +34,8 @@ part 'app_database.g.dart';
     CollectionItems,
     Events,
     People,
+    Routines,
+    RoutineLogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -40,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'dijital_dunyam';
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +69,13 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.events);
         await m.createIndex(schema.eventsStart);
         await m.createTable(schema.people);
+      },
+      // v5: routines and their daily checks.
+      from4To5: (m, schema) async {
+        await m.createTable(schema.routines);
+        await m.createTable(schema.routineLogs);
+        await m.createIndex(schema.routineLogsSlot);
+        await m.createIndex(schema.routineLogsDay);
       },
     ),
     beforeOpen: (details) async {
