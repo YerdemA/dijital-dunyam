@@ -2,33 +2,31 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 4 — Rutinler + Tablolar (plan onaylandı 2026-12-02; Adım 2/5 ✓, sıradaki Adım 3)
-**Son güncelleme:** 2026-12-02
+**Aktif faz:** Faz 4 — Rutinler + Tablolar (plan onaylandı 2026-12-02; Adım 3/5 ✓, sıradaki Adım 4)
+**Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 4 / Adım 2: Rutin bildirimleri + eylemler ✓.**
-  - `features/routines/data/routine_notifications.dart`:
-    - `RoutineReminderSource`: hatırlatması açık ve saatli rutinlerin her saati, rutin günlerinde, cihaz saat dilimine göre. Tamamlanan saat ve biten gün atlanıyor; ertelenen saat erteleme anında tekrar geliyor (gövde "Ertelendi · 08:00 rutini").
-    - Kaynak anahtarı `routine:<id>:<yyyy-mm-dd>:<dakika>`. Eylem kimliği `done|<anahtar>` / `snooze|<anahtar>`; Windows basılan düğmenin `arguments`'ını hem actionId hem payload olarak verdiği için her şey kimlikte taşınıyor.
-    - `RoutineNotificationActions.apply`: done → `setDone`, snooze → şimdi + 10 dk (kayıtta tutuluyor, yoksa senkron bildirimi iptal ederdi).
-  - Çekirdek:
-    - `ReminderAction` + `ReminderOccurrence.actions`. Düğmesiz bildirimlerin parmak izi değişmedi.
-    - `LocalNotificationScheduler`: Android/Windows düğmeleri, `onAction`, `backgroundHandler`, `takeLaunchAction` (Windows'ta kapalı uygulama düğmeyle açılınca).
-    - `notification_bootstrap.dart`: `buildLocalScheduler` (her isolate'ta aynı arka plan işleyicisi), `applyNotificationAction`.
-    - `background/notification_action_background.dart`: Android arka plan işleyicisi; DB'ye yazar ve senkron yapar.
-    - Senkron denetleyicisi `routines` / `routine_logs` değişikliklerini de dinliyor; açılışta başlatan bildirim eylemini uyguluyor.
-  - `AndroidManifest.xml`: `ActionBroadcastReceiver` eklendi. Bu olmadan düğmeler hiçbir şey yapmıyordu; emülatörde fark edildi.
-  - Ayarlar'daki Windows açıklamasına düğmelerin davranışı eklendi.
-  - Testler: 311 yeşil (+10 kaynak/eylem testi, bootstrap testine rutin eklendi), analyze temiz.
-  - Android emülatörde (test rutini "Ilac" sqlite3 ile eklendi):
-    - Bildirim iki düğmeyle geldi.
-    - "Tamamlandı" → kayıt yazıldı, açık uygulama hemen senkron yaptı.
-    - "10 dk ertele" → 10 dk sonrasına alarm kuruldu; saat ileri alınınca "Ertelendi" bildirimi geldi.
-    - Uygulama süreci öldürülmüşken "Tamamlandı" → yeni süreç açıldı, kayıt yazıldı.
-  - Windows: `flutter build windows` başarılı. Düğmeler denenmedi: masaüstünde tıklama otomasyonu yapılmıyor ve gerçek DB'ye test verisi yazılmıyor. Rutin ekranı gelince (Adım 3) kullanıcı deneyebilir.
-  - Emülatör test DB'sinde kalanlar: "Ilac" rutini ve 2 Aralık'ın iki tamamlanma kaydı.
-  - Not: Faz 3'teki Windows kontrolünden kalan `dijital_dunyam.exe` açık kalmıştı (task durdurulunca exe kapanmıyor); kapatıldı.
+- 2026-12-03 — **Faz 4 / Adım 3: Rutinler ekranı + form ✓.**
+  - `features/routines/presentation/routines_page.dart` (Rutinler sekmesi):
+    - "Bugün · 3 Aralık Perşembe" başlığı ve "2/5" ilerleme. Hepsi bitince "Bugünkü rutinlerin tamam."
+    - Bugünkü rutinler ilk saatlerine göre sıralı, saatsizler sonda. Bugün olmayanlar "Bugün olmayanlar" başlığı altında, işaretleme düğmesi olmadan.
+    - Kart: simge, ad, "Her gün · 08:00, 20:00", son 7 günün noktaları (dolu / yarım / boş halka / gün değil), alevle seri.
+    - Tek saatli ya da saatsiz rutinde animasyonlu yuvarlak işaret düğmesi; çok saatlide saat çipleri.
+    - Sağ tık / uzun basma → sil (Geri al'lı). Ctrl+N yeni rutin. Geniş ekranda içerik `editorMaxWidth` ile ortalı.
+  - `routine_form_page.dart` (`/routines/:id`, tam ekran):
+    - Ad, 14 simge, renk, sıklık (Her gün / Belirli günler + gün çipleri / Aralıklı + −/+ ve başlangıç günü), saatler (ekle / kaldır), "Saatinde hatırlat" (saat yoksa kapalı).
+    - Gün seçilmeden "Belirli günler" kaydedilmiyor: hata gösteriliyor, form açık kalıyor.
+    - Geri / Esc kaydediyor; menüden silme (Geri al'lı).
+  - `routines_providers.dart` (`routinesOn`: bugün / diğer, slotlar, seri, hafta) ve `routine_labels.dart` (renk, simge, sıklık metinleri).
+  - Ortak `core/widgets/color_swatch_button.dart`: etkinlik formundaki renk yuvarlağı buraya taşındı, iki form da kullanıyor.
+  - Hızlı ekle "Rutin" bağlandı; artık yalnızca "Tablo" "Yakında".
+  - Testler: 319 yeşil (+8 ekran testi), analyze temiz. Test fontunda taşan "noktalar + seri" satırı `Wrap` yapıldı (büyük sistem yazısında da taşmıyor).
+  - Android emülatörde:
+    - Adım 2'de bildirim düğmeleriyle tamamlanan "Ilac" ekranda "2/2 · 1 gün seri" görünüyor; Faz 4'ün "bildirimden Tamamlandı seriyi artırıyor" şartı ekranda da görüldü.
+    - Yeni rutin (Esc ile kaydedildi), gün seçilmeden kaydetme hatası, işaretleme → "3/3".
+  - Windows: Rutinler sekmesi koyu temada boş durumla doğru görünüyor. Bunun için başlangıç sayfası geçici olarak değiştirilip geri alındı. Gerçek DB v5'e taşındı (yalnızca boş tablolar; veri yazılmadı). Açılan exe kapatıldı.
+  - Emülatör test DB'sinde kalanlar: "Ilac" ve "Kitap" rutinleri.
 
 ## Şu an yapılan
 
@@ -39,7 +37,7 @@
 **Faz 4 planı — Rutinler + Tablolar (onaylandı 2026-12-02).** Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Her adım ayrı commit:
 1. ~~**Rutin verisi + seri:**~~ ✓ (2026-12-02) şema v5 (`routines`: ad, ikon, renk, sıklık her gün / haftanın günleri / her N günde bir, başlangıç günü, saatler (dakika listesi, boş olabilir), hatırlatma açık/kapalı; `routine_logs`: rutin, gün, saat (null = saatsiz), tamamlanma, erteleme). Repository, rutin günü / seri / haftalık ilerleme hesabı + birim testleri, migration testi.
 2. ~~**Bildirimler + eylemler:**~~ ✓ (2026-12-02) `RoutineReminderSource` (tamamlanan saat iptal, erteleme kayıttan gelir). Android: "Tamamlandı" / "10 dk ertele" arka plan işleyicisi (DB'ye yazar + senkron). Windows: uygulama açıkken eylemler; kapalıyken bildirim uygulamayı açar (sınırlama Ayarlar'da yazılır). Emülatörde bildirimden "Tamamlandı" → seri artıyor.
-3. **Rutinler ekranı + form:** bugünün rutinleri (saat sırası, tek dokunuşla işaretleme, seri, son 7 gün); bugün olmayanlar ayrı başlıkta; form (ad, ikon, renk, sıklık, saatler, hatırlatma); Geri al'lı silme; hızlı ekle "Rutin", Ctrl+N, geniş düzen.
+3. ~~**Rutinler ekranı + form:**~~ ✓ (2026-12-03) bugünün rutinleri (saat sırası, tek dokunuşla işaretleme, seri, son 7 gün); bugün olmayanlar ayrı başlıkta; form (ad, ikon, renk, sıklık, saatler, hatırlatma); Geri al'lı silme; hızlı ekle "Rutin", Ctrl+N, geniş düzen.
 4. **Tablolar verisi + düzenleyici:** şema v6 (`grids`, `grid_cells`); şablonlar Ders (Pzt–Cum × 8), Spor (7 gün), Boş (3×3); hücre metni + rengi; satır/sütun ekle-sil-yeniden adlandır; yatay kaydırma + zoom, başlıklar sabit; Kütüphane kartı + hızlı ekle "Tablo".
 5. **Görsel paylaşma + doğrulama:** PNG (Android paylaş, Windows "PNG olarak kaydet"; paket desteği o adımda kontrol edilir); analyze + test; emülatör + Windows; 5×8 ders programının telefonda okunaklılığı.
 
@@ -85,6 +83,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 4 / Adım 2: RoutineReminderSource, bildirim düğmeleri (Tamamlandı / 10 dk ertele; Android arka plan işleyicisi + ActionBroadcastReceiver, Windows açıkken), emülatörde doğrulandı; 311 test.
 - 2026-12-02 — Faz 4 / Adım 1: şema v5 (routines, routine_logs), DriftRoutineRepository, RoutineSchedule (rutin günü, seri, haftalık durum); 300 test.
 - 2026-12-02 — Faz 3 / Adım 5: hızlı ekle Etkinlik + Doğum günü; emülatörde saat ileri alınarak doğum günü ve tekrarlayan etkinlik bildirimi doğru günde geldi → Faz 3 bitti; 277 test.
 - 2026-12-02 — Faz 3 / Adım 4: Kişiler ekranı (yaklaşan doğum günleri, yaş, geri sayım), kişi formu, takvimde doğum günleri; 275 test.

@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/core/widgets/color_swatch_button.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
@@ -486,9 +487,10 @@ class _EventFormPageState extends ConsumerState<EventFormPage> {
             runSpacing: AppSpacing.sm,
             children: [
               for (final color in <EventColor?>[null, ...EventColor.values])
-                _Swatch(
+                ColorSwatchButton(
                   key: EventFormPage.colorKey(color),
-                  color: color,
+                  color: color.resolve(context),
+                  label: color.label(l10n),
                   selected: color == _color,
                   onTap: () => setState(() => _color = color),
                 ),
@@ -641,65 +643,6 @@ class _Section extends StatelessWidget {
         Text(label, style: context.textTheme.labelLarge),
         child,
       ],
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const new({
-    required this.color,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
-
-  final EventColor? color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final label = color.label(context.l10n);
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        selected: selected,
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: InkResponse(
-          onTap: onTap,
-          radius: AppSizes.minTapTarget / 2,
-          child: SizedBox.square(
-            dimension: AppSizes.minTapTarget,
-            child: Center(
-              child: AnimatedContainer(
-                duration: AppMotion.fast,
-                width: AppSizes.colorSwatch,
-                height: AppSizes.colorSwatch,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.resolve(context),
-                  border: Border.all(
-                    color: selected ? scheme.onSurface : scheme.outlineVariant,
-                    width: selected
-                        ? AppSizes.selectedBorder
-                        : AppSizes.hairline,
-                  ),
-                ),
-                child: selected
-                    ? Icon(
-                        Icons.check,
-                        size: AppSizes.iconSm,
-                        color: scheme.surface,
-                      )
-                    : null,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

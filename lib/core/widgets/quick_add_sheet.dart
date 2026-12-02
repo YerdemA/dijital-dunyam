@@ -58,6 +58,7 @@ class QuickAddSheet extends StatelessWidget {
         Icons.check_circle_outline,
         l10n.quickAddRoutine,
         colors.routines,
+        run: (context) => GoRouter.of(context).push(AppRoutes.newRoutine),
       ),
       QuickAddOption(
         Icons.bookmark_add_outlined,

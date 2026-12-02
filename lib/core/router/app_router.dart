@@ -10,6 +10,7 @@ import 'package:dijital_dunyam/features/lists/presentation/item_form_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
+import 'package:dijital_dunyam/features/routines/presentation/routine_form_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
@@ -61,7 +62,23 @@ GoRouter appRouter(Ref ref) {
               ),
             ],
           ),
-          _branch(AppRoutes.routines, const RoutinesPage()),
+          _branch(
+            AppRoutes.routines,
+            const RoutinesPage(),
+            routes: [
+              // Full screen above the navigation bar.
+              GoRoute(
+                path: ':routineId',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) {
+                  final id = state.pathParameters['routineId']!;
+                  return RoutineFormPage(
+                    routineId: id == AppRoutes.newRoutineId ? null : id,
+                  );
+                },
+              ),
+            ],
+          ),
           _branch(
             AppRoutes.library,
             const LibraryPage(),

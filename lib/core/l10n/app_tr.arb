@@ -695,6 +695,240 @@
   "@itemDeleted": {
     "description": "Snackbar after deleting an item."
   },
+  "newRoutine": "Yeni rutin",
+  "@newRoutine": {
+    "description": "Title of the routine form for a new routine."
+  },
+  "editRoutine": "Rutini düzenle",
+  "@editRoutine": {
+    "description": "Title of the routine form for an existing routine."
+  },
+  "routineNotFound": "Bu rutin bulunamadı.",
+  "@routineNotFound": {
+    "description": "Routine form: the routine was deleted."
+  },
+  "routineNameLabel": "Ad",
+  "@routineNameLabel": {
+    "description": "Routine form: name field."
+  },
+  "routineNameRequired": "Bir ad yaz.",
+  "@routineNameRequired": {
+    "description": "Routine form: error when saving without a name."
+  },
+  "routineIconLabel": "Simge",
+  "@routineIconLabel": {
+    "description": "Routine form: icon section."
+  },
+  "routineColorLabel": "Renk",
+  "@routineColorLabel": {
+    "description": "Routine form: color section."
+  },
+  "routineColorDefault": "Rutin rengi",
+  "@routineColorDefault": {
+    "description": "Color option: the routines accent."
+  },
+  "routineFrequencyLabel": "Sıklık",
+  "@routineFrequencyLabel": {
+    "description": "Routine form: frequency section."
+  },
+  "routineFrequencyDaily": "Her gün",
+  "@routineFrequencyDaily": {
+    "description": "Frequency: every day."
+  },
+  "routineFrequencyWeekdays": "Belirli günler",
+  "@routineFrequencyWeekdays": {
+    "description": "Frequency: chosen weekdays."
+  },
+  "routineFrequencyInterval": "Aralıklı",
+  "@routineFrequencyInterval": {
+    "description": "Frequency: every N days."
+  },
+  "routineEveryNDays": "{count, plural, =1{Her gün} other{{count} günde bir}}",
+  "@routineEveryNDays": {
+    "description": "Every N days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routineWeekdaysRequired": "En az bir gün seç.",
+  "@routineWeekdaysRequired": {
+    "description": "Routine form: no weekday chosen."
+  },
+  "routineStartDate": "Başlangıç",
+  "@routineStartDate": {
+    "description": "Routine form: first day of an every-N-days routine."
+  },
+  "routineTimesLabel": "Saatler",
+  "@routineTimesLabel": {
+    "description": "Routine form: times section."
+  },
+  "routineAddTime": "Saat ekle",
+  "@routineAddTime": {
+    "description": "Routine form: add a time."
+  },
+  "routineRemoveTime": "{time} saatini kaldır",
+  "@routineRemoveTime": {
+    "description": "Tooltip: remove a time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "routineNoTimes": "Saat eklemezsen gün içinde bir kez işaretlersin; bildirim gelmez.",
+  "@routineNoTimes": {
+    "description": "Routine form: hint without times."
+  },
+  "routineRemind": "Saatinde hatırlat",
+  "@routineRemind": {
+    "description": "Routine form: notification switch."
+  },
+  "routineDelete": "Rutini sil",
+  "@routineDelete": {
+    "description": "Delete a routine."
+  },
+  "routineDeleted": "Rutin silindi",
+  "@routineDeleted": {
+    "description": "Snackbar after deleting a routine."
+  },
+  "routinesToday": "Bugün · {date}",
+  "@routinesToday": {
+    "description": "Routines tab: header of today's routines.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesProgress": "{done}/{total}",
+  "@routinesProgress": {
+    "description": "Routines tab: slots done today.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "routinesNotToday": "Bugün olmayanlar",
+  "@routinesNotToday": {
+    "description": "Routines tab: header of routines not due today."
+  },
+  "routinesAllDone": "Bugünkü rutinlerin tamam.",
+  "@routinesAllDone": {
+    "description": "Routines tab: every routine done today."
+  },
+  "routineStreak": "{count, plural, =1{1 gün seri} other{{count} gün seri}}",
+  "@routineStreak": {
+    "description": "Streak of consecutive finished days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routineMarkDone": "{name}: tamamlandı olarak işaretle",
+  "@routineMarkDone": {
+    "description": "Semantics: check a routine slot.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routineMarkUndone": "{name}: işareti kaldır",
+  "@routineMarkUndone": {
+    "description": "Semantics: uncheck a routine slot.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routineWeekSummary": "Son 7 gün: {done}/{due} tamamlandı",
+  "@routineWeekSummary": {
+    "description": "Semantics of the 7-day dots.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "routineSummary": "{frequency} · {times}",
+  "@routineSummary": {
+    "description": "Routine subtitle: frequency and times.",
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "routineIconCheck": "Onay",
+  "@routineIconCheck": {
+    "description": "Routine icon name."
+  },
+  "routineIconWater": "Su",
+  "@routineIconWater": {
+    "description": "Routine icon name."
+  },
+  "routineIconRun": "Koşu",
+  "@routineIconRun": {
+    "description": "Routine icon name."
+  },
+  "routineIconGym": "Spor",
+  "@routineIconGym": {
+    "description": "Routine icon name."
+  },
+  "routineIconWalk": "Yürüyüş",
+  "@routineIconWalk": {
+    "description": "Routine icon name."
+  },
+  "routineIconBook": "Kitap",
+  "@routineIconBook": {
+    "description": "Routine icon name."
+  },
+  "routineIconStudy": "Ders",
+  "@routineIconStudy": {
+    "description": "Routine icon name."
+  },
+  "routineIconMeditate": "Meditasyon",
+  "@routineIconMeditate": {
+    "description": "Routine icon name."
+  },
+  "routineIconSleep": "Uyku",
+  "@routineIconSleep": {
+    "description": "Routine icon name."
+  },
+  "routineIconPill": "İlaç",
+  "@routineIconPill": {
+    "description": "Routine icon name."
+  },
+  "routineIconFood": "Yemek",
+  "@routineIconFood": {
+    "description": "Routine icon name."
+  },
+  "routineIconClean": "Temizlik",
+  "@routineIconClean": {
+    "description": "Routine icon name."
+  },
+  "routineIconPlant": "Bitki",
+  "@routineIconPlant": {
+    "description": "Routine icon name."
+  },
+  "routineIconMusic": "Müzik",
+  "@routineIconMusic": {
+    "description": "Routine icon name."
+  },
   "routineActionDone": "Tamamlandı",
   "@routineActionDone": {
     "description": "Routine notification button: mark the slot done."

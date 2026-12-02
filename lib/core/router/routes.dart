@@ -18,6 +18,15 @@ abstract final class AppRoutes {
   /// Editor of an existing note.
   static String note(String id) => '$notes/$id';
 
+  /// Routine form path segment for a routine that does not exist yet.
+  static const String newRoutineId = 'new';
+
+  /// Routine form (full screen).
+  static String routine(String id) => '$routines/$id';
+
+  /// Routine form for a new routine.
+  static const String newRoutine = '$routines/$newRoutineId';
+
   /// Lists overview (inside the Library tab).
   static const String lists = '$library/lists';
 
@@ -61,11 +70,10 @@ abstract final class AppRoutes {
 
   /// Form of an existing event, opened from the occurrence starting at
   /// [occurrence] (enables "delete only this").
-  static String event(String id, {DateTime? occurrence}) =>
-      Uri(
-        path: '$calendar/events/$id',
-        queryParameters: occurrence == null
-            ? null
-            : {eventOccurrenceParam: occurrence.toUtc().toIso8601String()},
-      ).toString();
+  static String event(String id, {DateTime? occurrence}) => Uri(
+    path: '$calendar/events/$id',
+    queryParameters: occurrence == null
+        ? null
+        : {eventOccurrenceParam: occurrence.toUtc().toIso8601String()},
+  ).toString();
 }
