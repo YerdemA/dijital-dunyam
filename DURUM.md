@@ -2,22 +2,42 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1–3/5 ✓, sıradaki Adım 4)
+**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1–4/5 ✓, sıradaki Adım 5)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 2 / Adım 3: Notlar UI ✓.**
-  - Kütüphane hub (`features/library/presentation/library_page.dart`): Notlar kartı canlı sayı gösterir; Listeler / Tablolar / Kişiler "Yakında". Kart en az 300 px (`AppSizes.hubCardMinWidth`), telefonda tek sütun.
-  - Rotalar: `/library/notes` (sekme içinde), `/library/notes/:id` ve `/library/notes/new` (kök navigatörde, tam ekran). `AppRoutes.notes/newNote/note(id)`.
-  - Notlar ekranı (`notes_page.dart`): Türkçe-duyarlı arama, etiket çipleriyle filtre, etiket düzenleme sayfası (yeniden adlandır / sil + geri al), sabitlenenler ayrı başlık altında, sırayı koruyan masonry ızgara (`AppSizes.noteCardMinWidth` 180), uzun bas → alt sayfa / sağ tık → bağlam menüsü (sabitle, renk, sil + geri al). "Yeni not" üst çubukta ikon (sayfada ikinci bir FAB yok).
-  - Editör (`note_editor_page.dart` + `note_editor_session.dart`): kaydet düğmesi yok; metin 600 ms gecikmeyle, sabitle/renk/etiket/tür hemen kaydedilir. Boş yeni not hiç kaydedilmez; boşaltılan mevcut not kapanışta silinir + "Boş not silindi · Geri al". Checklist: Enter yeni satır açar ve odaklar, işaretli maddeler üstü çizili; düz metin ↔ yapılacaklar dönüşümü (`Note.toChecklist/toText`), boş nottan çevirince ilk satır açılır.
-  - Renkler: 9 not rengi `AppPalette.noteHues` (stillerden bağımsız ton) + yüzeyle karıştırma (`noteTintLight/Dark`); `note_colors.dart`. Ortak `showUndoSnackBar` (`core/widgets/undo_snack_bar.dart`, 5 sn, `persist: false`). Hızlı ekle → Not editörü açar.
-  - `renameTag` artık `TagNameTakenException` fırlatır (Error yakalamamak için).
-  - Düzeltme: sekme içinden açılan alt sayfalar/menü alt çubuğun ve "+" düğmesinin arkasında kalıyordu → `useRootNavigator: true` (widget testi yakaladı).
-  - Testler: 160 yeşil (oturum birim testleri, ekran akışları, 320/1280 px taşma yok, 3 stil × açık/koyu). `flutter analyze --fatal-infos` temiz.
-  - Doğrulama: Android emülatörde hub → Notlar → yeni not → checklist → işaretle → sabitle → renk → ızgara, uzun basma menüsü ✓. Windows'ta uygulama ve Notlar ekranı açıldı ✓ (Windows'ta tıklama otomasyonu yapılmadı; etkileşimler 1280 px widget testleriyle kapsandı).
-  - Not: geniş pencerede arama çubuğu tüm genişliğe yayılıyor; Adım 5'teki iki panel düzeninde ele alınacak.
+- 2026-12-02 — **Faz 2 / Adım 4: Listeler UI + kapaklar ✓.**
+  - Hub'daki Listeler kartı canlı liste sayısını gösteriyor ve `/library/lists` adresini açıyor.
+  - `lists_page.dart`: liste kartlarında şablon ikonu, "x / y tamamlandı" ilerlemesi ve ilerleme çubuğu var. Oluşturma `collection_dialog.dart` ile yapılıyor: ad + tür (Kitap/Film/Dizi/Oyun/Özel). Uzun basınca alt sayfa, sağ tıklayınca menü açılıyor: düzenle veya sil + geri al.
+  - `collection_page.dart` (`/library/lists/:id`):
+    - Türkçe-duyarlı arama.
+    - Şablona göre durum çipleri (ör. Okunacak/Okuyorum/Okudum/Yarım bıraktım).
+    - Kapaklı ızgara (`AppSizes.coverCardMinWidth` 140).
+    - `item_card.dart`: durum rozeti, başlık, alt başlık ve yıldızlar.
+    - Uzun bas / sağ tık menüsü: durumu hızlı değiştir veya sil + geri al.
+  - `item_form_page.dart` (`/library/lists/:id/items/:itemId|new`, tam ekran):
+    - Alanlar: kapak, başlık (zorunlu), şablona göre alt başlık etiketi, durum, 1–5 yıldız (`rating_stars.dart`, aynı yıldıza basınca puan temizlenir), not.
+    - Kaydetme: "Kaydet" ile ya da geri tuşuyla otomatik. Başlıksız yeni öğe atılır. Bitmiş öğede bitiş tarihi gösterilir.
+  - Kapaklar:
+    - `CoverStore` arayüzü (`cover_store.dart`, koşullu export; `_io` ve `_stub` uygulamaları). `image_picker` 1.2.4 kullanılıyor; Android'de izinsiz sistem fotoğraf seçicisi açılıyor.
+    - Seçilen görsel 900×1350 / %85 kaliteyle `<appSupport>/covers/<uuid>.<ext>` olarak kaydediliyor; DB'de yalnızca dosya adı tutuluyor.
+    - Kapak değiştirilip ya da kaldırılıp kaydedilince eski dosya siliniyor. Formdan vazgeçilince seçilip kullanılmayan dosya siliniyor.
+    - Kapak yoksa `InitialsCover` gösteriliyor: başlıktan renk ve Türkçe büyük harfle baş harfler.
+  - Repository'ye `getCollection` / `getItem` eklendi: tek seferlik okuma, form yüklemesinde kullanılıyor. Drift stream'iyle `.first` widget testinde takılıyordu.
+  - İkon taşıyan ChoiceChip'lerde onay işareti kapatıldı (`showCheckmark: false`), çünkü ikonu örtüyordu.
+  - Testler:
+    - Toplam 187, hepsi yeşil.
+    - `cover_store_test.dart` (geçici klasör, kopyalama, uzantı, silme, klasör dışına çıkamama, baş harfler).
+    - `lists_pages_test.dart` (oluşturma, öğe ekleme, kapak akışları, filtre ve arama, menüler, geri al, 320/1280 px, 3 stil × 2 mod).
+    - `FakeCoverStore` + `TestDeps.covers`.
+    - `flutter analyze --fatal-infos` temiz.
+  - Doğrulama:
+    - Android emülatörde liste oluştur → öğe ekle → durum ve puan → gerçek fotoğraf seçiciyle kapak → ızgarada kapaklı kart ✓.
+    - Windows'ta uygulama açıldı ✓ (yalnızca PrintWindow ile görüntü alındı, giriş otomasyonu yapılmadı).
+  - Açık konular:
+    - Kalıcı silmede (Faz 6 temizliği) yetim kapak dosyaları kalabilir.
+    - Geniş ekranda arama çubuğu tam genişlikte (Adım 5).
 
 ## Şu an yapılan
 
@@ -29,7 +49,7 @@
 1. ~~Tema stilleri + Görünüm ayarları~~ ✓ (2026-12-02).
 2. ~~Veri katmanı (DB konumu, şema v3, repository'ler)~~ ✓ (2026-12-02).
 3. ~~Notlar UI~~ ✓ (2026-12-02).
-4. Listeler UI + kapaklar: kapaklı ızgara, durum filtresi, şablona göre durum etiketleri, öğe formu; kapak `image_picker` + `path_provider` ile uygulama klasörüne kopyalanır (platform soyutlaması arkasında), yoksa baş harf + renk kapağı.
+4. ~~Listeler UI + kapaklar~~ ✓ (2026-12-02).
 5. "+" sheet bağlantıları (Not bağlandı; Liste öğesi kaldı), geniş ekranda arama çubuğu genişliği, ≥1200 px iki panel, Ctrl+N / Ctrl+F / Esc, sağ tık; analyze + test + Windows + Android emülatör doğrulaması.
 
 **Faz 2 dışı açık maddeler:**
@@ -64,6 +84,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 2 / Adım 3: Notlar UI (hub, masonry ızgara, etiketler, otomatik kaydeden editör, checklist, renkler, geri al); 160 test; Android + Windows doğrulandı.
 - 2026-12-02 — Faz 2 / Adım 2: DB dosyası uygulama destek klasörüne taşındı, Türkçe arama anahtarı, şema v3 (notes/tags/collections), not + liste repository'leri; 127 test; GitHub remote + CI yeşil.
 - 2026-12-02 — Faz 2 / Adım 1: seçilebilir tema stilleri (Sakin/Sıcak/Lüks × açık/koyu), Görünüm ayarları, `app_settings` + şema v2; 76 test, Android + Windows doğrulandı.
 - 2026-12-02 — Faz 1 Android doğrulaması (Pixel_6 emülatör): izin akışı, test bildirimi, tam saatli alarm, yeniden başlatma sonrası bildirim, açık/koyu tema — hepsi ✓.

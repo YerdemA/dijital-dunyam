@@ -426,5 +426,273 @@
   "tagNameLabel": "Etiket adı",
   "@tagNameLabel": {
     "description": "Label of the tag name field."
+  },
+  "libraryListsCount": "{count, plural, =0{Henüz liste yok} other{{count} liste}}",
+  "@libraryListsCount": {
+    "description": "Library hub: number of lists.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listsEmptyMessage": "Okuduğun kitapları, izlediğin filmleri burada topla.",
+  "@listsEmptyMessage": {
+    "description": "Empty state of the lists overview."
+  },
+  "newList": "Yeni liste",
+  "@newList": {
+    "description": "Creates a list."
+  },
+  "editList": "Listeyi düzenle",
+  "@editList": {
+    "description": "Edits a list name / type."
+  },
+  "listNameLabel": "Liste adı",
+  "@listNameLabel": {
+    "description": "List name field label."
+  },
+  "listNameRequired": "Bir ad yaz.",
+  "@listNameRequired": {
+    "description": "Validation: list name is blank."
+  },
+  "listTemplateLabel": "Tür",
+  "@listTemplateLabel": {
+    "description": "List type selector label."
+  },
+  "create": "Oluştur",
+  "@create": {
+    "description": "Dialog create button."
+  },
+  "listProgress": "{done}/{total} tamamlandı",
+  "@listProgress": {
+    "description": "List progress.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "listEmpty": "Henüz öğe yok",
+  "@listEmpty": {
+    "description": "List has no items."
+  },
+  "listDelete": "Listeyi sil",
+  "@listDelete": {
+    "description": "Deletes a list."
+  },
+  "listDeleted": "Liste silindi",
+  "@listDeleted": {
+    "description": "Snackbar after deleting a list."
+  },
+  "templateBook": "Kitap",
+  "@templateBook": {
+    "description": "List type."
+  },
+  "templateMovie": "Film",
+  "@templateMovie": {
+    "description": "List type."
+  },
+  "templateSeries": "Dizi",
+  "@templateSeries": {
+    "description": "List type."
+  },
+  "templateGame": "Oyun",
+  "@templateGame": {
+    "description": "List type."
+  },
+  "templateCustom": "Özel",
+  "@templateCustom": {
+    "description": "List type."
+  },
+  "statusBookPlanned": "Okunacak",
+  "@statusBookPlanned": {
+    "description": "Item status for this list type."
+  },
+  "statusBookInProgress": "Okuyorum",
+  "@statusBookInProgress": {
+    "description": "Item status for this list type."
+  },
+  "statusBookDone": "Okudum",
+  "@statusBookDone": {
+    "description": "Item status for this list type."
+  },
+  "statusBookDropped": "Yarım bıraktım",
+  "@statusBookDropped": {
+    "description": "Item status for this list type."
+  },
+  "statusMoviePlanned": "İzlenecek",
+  "@statusMoviePlanned": {
+    "description": "Item status for this list type."
+  },
+  "statusMovieInProgress": "İzliyorum",
+  "@statusMovieInProgress": {
+    "description": "Item status for this list type."
+  },
+  "statusMovieDone": "İzledim",
+  "@statusMovieDone": {
+    "description": "Item status for this list type."
+  },
+  "statusMovieDropped": "Yarım bıraktım",
+  "@statusMovieDropped": {
+    "description": "Item status for this list type."
+  },
+  "statusSeriesPlanned": "İzlenecek",
+  "@statusSeriesPlanned": {
+    "description": "Item status for this list type."
+  },
+  "statusSeriesInProgress": "İzliyorum",
+  "@statusSeriesInProgress": {
+    "description": "Item status for this list type."
+  },
+  "statusSeriesDone": "Bitirdim",
+  "@statusSeriesDone": {
+    "description": "Item status for this list type."
+  },
+  "statusSeriesDropped": "Bıraktım",
+  "@statusSeriesDropped": {
+    "description": "Item status for this list type."
+  },
+  "statusGamePlanned": "Oynanacak",
+  "@statusGamePlanned": {
+    "description": "Item status for this list type."
+  },
+  "statusGameInProgress": "Oynuyorum",
+  "@statusGameInProgress": {
+    "description": "Item status for this list type."
+  },
+  "statusGameDone": "Bitirdim",
+  "@statusGameDone": {
+    "description": "Item status for this list type."
+  },
+  "statusGameDropped": "Bıraktım",
+  "@statusGameDropped": {
+    "description": "Item status for this list type."
+  },
+  "statusCustomPlanned": "Planlandı",
+  "@statusCustomPlanned": {
+    "description": "Item status for this list type."
+  },
+  "statusCustomInProgress": "Devam ediyor",
+  "@statusCustomInProgress": {
+    "description": "Item status for this list type."
+  },
+  "statusCustomDone": "Tamamlandı",
+  "@statusCustomDone": {
+    "description": "Item status for this list type."
+  },
+  "statusCustomDropped": "Bırakıldı",
+  "@statusCustomDropped": {
+    "description": "Item status for this list type."
+  },
+  "subtitleBook": "Yazar",
+  "@subtitleBook": {
+    "description": "Item subtitle field label for this list type."
+  },
+  "subtitleMovie": "Yönetmen",
+  "@subtitleMovie": {
+    "description": "Item subtitle field label for this list type."
+  },
+  "subtitleSeries": "Kanal / platform",
+  "@subtitleSeries": {
+    "description": "Item subtitle field label for this list type."
+  },
+  "subtitleGame": "Platform",
+  "@subtitleGame": {
+    "description": "Item subtitle field label for this list type."
+  },
+  "subtitleCustom": "Alt başlık",
+  "@subtitleCustom": {
+    "description": "Item subtitle field label for this list type."
+  },
+  "itemsEmptyMessage": "Bu liste boş. İlk öğeyi ekle.",
+  "@itemsEmptyMessage": {
+    "description": "Empty state of a list."
+  },
+  "itemsNoResults": "Aramana uyan öğe yok.",
+  "@itemsNoResults": {
+    "description": "No items match the search/filter."
+  },
+  "itemsSearchHint": "Bu listede ara",
+  "@itemsSearchHint": {
+    "description": "Search field hint in a list."
+  },
+  "itemsAllStatuses": "Tümü",
+  "@itemsAllStatuses": {
+    "description": "Status filter chip: all."
+  },
+  "newItem": "Yeni öğe",
+  "@newItem": {
+    "description": "Creates a list item."
+  },
+  "editItem": "Öğeyi düzenle",
+  "@editItem": {
+    "description": "Item form title for an existing item."
+  },
+  "itemTitleLabel": "Başlık",
+  "@itemTitleLabel": {
+    "description": "Item title field label."
+  },
+  "itemTitleRequired": "Başlık gerekli.",
+  "@itemTitleRequired": {
+    "description": "Validation: item title is blank."
+  },
+  "itemStatusLabel": "Durum",
+  "@itemStatusLabel": {
+    "description": "Item status selector label."
+  },
+  "itemRatingLabel": "Puan",
+  "@itemRatingLabel": {
+    "description": "Item rating label."
+  },
+  "itemRatingStars": "{count} yıldız",
+  "@itemRatingStars": {
+    "description": "Accessibility label of a rating star.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemNoteLabel": "Not",
+  "@itemNoteLabel": {
+    "description": "Item note field label."
+  },
+  "itemCoverPick": "Kapak seç",
+  "@itemCoverPick": {
+    "description": "Picks a cover image."
+  },
+  "itemCoverChange": "Kapağı değiştir",
+  "@itemCoverChange": {
+    "description": "Replaces the cover image."
+  },
+  "itemCoverRemove": "Kapağı kaldır",
+  "@itemCoverRemove": {
+    "description": "Removes the cover image."
+  },
+  "itemCoverFailed": "Görsel eklenemedi.",
+  "@itemCoverFailed": {
+    "description": "Picking/copying the cover failed."
+  },
+  "itemFinishedOn": "Bitirme: {date}",
+  "@itemFinishedOn": {
+    "description": "When the item was finished.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "itemDelete": "Sil",
+  "@itemDelete": {
+    "description": "Deletes an item."
+  },
+  "itemDeleted": "Öğe silindi",
+  "@itemDeleted": {
+    "description": "Snackbar after deleting an item."
   }
 }

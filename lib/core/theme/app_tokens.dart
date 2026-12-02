@@ -27,6 +27,7 @@ abstract final class AppRadius {
 abstract final class AppSizes {
   /// Minimum interactive target (accessibility).
   static const double minTapTarget = 48;
+  static const double iconXs = 16;
   static const double iconSm = 20;
   static const double iconMd = 24;
   static const double iconLg = 32;
@@ -50,6 +51,12 @@ abstract final class AppSizes {
 
   /// Max width of single-column content (editors, forms) on wide windows.
   static const double editorMaxWidth = 760;
+
+  /// List cover grid: a card is never narrower than this (fewer columns).
+  static const double coverCardMinWidth = 140;
+
+  /// Cover preview width in the item form.
+  static const double coverFormWidth = 150;
 
   /// Library hub: a card is never narrower than this (fewer columns).
   static const double hubCardMinWidth = 300;

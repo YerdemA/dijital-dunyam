@@ -5,8 +5,10 @@ import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
+import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
+import 'package:flutter/widgets.dart';
 
 /// Records what would be handed to the OS.
 class FakeNotificationScheduler implements NotificationScheduler {
@@ -170,4 +172,27 @@ class InMemorySettingsRepository implements SettingsRepository {
     appearance = settings;
     saved.add(settings);
   }
+}
+
+/// Cover store without files: [pickAndStore] returns [nextPick] (or throws
+/// when [failPick]); covers render as initials.
+class FakeCoverStore implements CoverStore {
+  String? nextPick;
+  bool failPick = false;
+  final List<String> deleted = [];
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<String?> pickAndStore() async {
+    if (failPick) throw StateError('picker failed');
+    return nextPick;
+  }
+
+  @override
+  Future<void> delete(String fileName) async => deleted.add(fileName);
+
+  @override
+  ImageProvider? image(String fileName) => null;
 }

@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
+import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -19,7 +20,9 @@ class TestDeps {
     InMemoryReminderRepository? reminders,
     InMemorySettingsRepository? settings,
     AppDatabase? db,
+    FakeCoverStore? covers,
   }) : db = db ?? inMemoryDatabase(),
+       covers = covers ?? FakeCoverStore(),
        scheduler = scheduler ?? FakeNotificationScheduler(),
        reminders = reminders ?? InMemoryReminderRepository(),
        settings = settings ?? InMemorySettingsRepository();
@@ -30,6 +33,8 @@ class TestDeps {
 
   /// In-memory SQLite for the feature repositories (notes, lists).
   final AppDatabase db;
+
+  final FakeCoverStore covers;
 }
 
 /// Fresh in-memory database; streams close synchronously so widget tests
@@ -51,6 +56,7 @@ extension PumpApp on WidgetTester {
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(d.db),
+        coverStoreProvider.overrideWithValue(d.covers),
         reminderRepositoryProvider.overrideWithValue(d.reminders),
         notificationSchedulerProvider.overrideWithValue(d.scheduler),
         settingsRepositoryProvider.overrideWithValue(d.settings),

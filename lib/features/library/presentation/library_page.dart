@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ class LibraryPage extends ConsumerWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final noteCount = ref.watch(noteCountProvider).value;
+    final listCount = ref.watch(collectionSummariesProvider).value?.length;
 
     void comingSoon() {
       ScaffoldMessenger.of(context)
@@ -38,9 +40,9 @@ class LibraryPage extends ConsumerWidget {
         key: cardKey('lists'),
         icon: Icons.collections_bookmark_outlined,
         title: l10n.libraryListsTitle,
-        subtitle: l10n.comingSoon,
+        subtitle: listCount == null ? '' : l10n.libraryListsCount(listCount),
         accent: colors.lists,
-        onTap: comingSoon,
+        onTap: () => context.go(AppRoutes.lists),
       ),
       _HubCard(
         key: cardKey('tables'),

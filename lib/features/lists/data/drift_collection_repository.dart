@@ -52,6 +52,14 @@ class DriftCollectionRepository implements CollectionRepository {
           .map((row) => row == null ? null : _toCollection(row));
 
   @override
+  Future<Collection?> getCollection(String id) async {
+    final row = await (_db.select(
+      _collections,
+    )..where((c) => c.id.equals(id) & c.deletedAt.isNull())).getSingleOrNull();
+    return row == null ? null : _toCollection(row);
+  }
+
+  @override
   Future<Collection> createCollection({
     required String name,
     required CollectionTemplate template,
@@ -145,6 +153,13 @@ class DriftCollectionRepository implements CollectionRepository {
       (_aliveItems()..where((i) => i.id.equals(id))).watchSingleOrNull().map(
         (row) => row == null ? null : _toItem(row),
       );
+
+  @override
+  Future<CollectionItem?> getItem(String id) async {
+    final row = await (_aliveItems()..where((i) => i.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : _toItem(row);
+  }
 
   @override
   Future<CollectionItem> createItem({

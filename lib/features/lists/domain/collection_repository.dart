@@ -8,6 +8,8 @@ abstract interface class CollectionRepository {
 
   Stream<Collection?> watchCollection(String id);
 
+  Future<Collection?> getCollection(String id);
+
   Future<Collection> createCollection({
     required String name,
     required CollectionTemplate template,
@@ -28,6 +30,8 @@ abstract interface class CollectionRepository {
   });
 
   Stream<CollectionItem?> watchItem(String id);
+
+  Future<CollectionItem?> getItem(String id);
 
   /// Throws [ArgumentError] for a rating outside [ItemRating].
   Future<CollectionItem> createItem({

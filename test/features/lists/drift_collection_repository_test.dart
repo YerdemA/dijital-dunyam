@@ -94,6 +94,8 @@ void main() {
       expect(await repo.watchCollections().first, isEmpty);
       expect(await repo.watchCollection(b.id).first, isNull);
       expect(await repo.watchItem(item.id).first, isNull);
+      expect(await repo.getItem(item.id), isNull);
+      expect(await repo.getCollection(b.id), isNull);
       expect(await itemTitles(b.id), isEmpty);
 
       await repo.restoreCollection(b.id);
@@ -125,6 +127,8 @@ void main() {
       expect(item.finishedAt, isNull);
       expect(item.createdAt, t0);
       expect(await repo.watchItem(item.id).first, item);
+      expect(await repo.getItem(item.id), item);
+      expect(await repo.getCollection(b.id), b);
     });
 
     test('creating as done stamps finishedAt', () async {

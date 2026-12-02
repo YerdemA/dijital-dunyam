@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/notifications/background/background_refresh.dart';
 import 'package:dijital_dunyam/core/platform/window_setup.dart';
 import 'package:dijital_dunyam/core/theme/font_licenses.dart';
+import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,8 @@ Future<void> main() async {
   final container = ProviderContainer();
   // The stored theme is applied before the first frame (no light/dark flash).
   await container.read(appearanceControllerProvider.notifier).load();
+  // Cover images are shown synchronously, so their folder is resolved now.
+  await container.read(coverStoreProvider).init();
 
   runApp(
     UncontrolledProviderScope(

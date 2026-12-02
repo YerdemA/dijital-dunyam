@@ -2,6 +2,9 @@ import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
+import 'package:dijital_dunyam/features/lists/presentation/collection_page.dart';
+import 'package:dijital_dunyam/features/lists/presentation/item_form_page.dart';
+import 'package:dijital_dunyam/features/lists/presentation/lists_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
@@ -48,6 +51,32 @@ GoRouter appRouter(Ref ref) {
                         noteId: id == AppRoutes.newNoteId ? null : id,
                       );
                     },
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'lists',
+                builder: (context, state) => const ListsPage(),
+                routes: [
+                  GoRoute(
+                    path: ':collectionId',
+                    builder: (context, state) => CollectionPage(
+                      collectionId: state.pathParameters['collectionId']!,
+                    ),
+                    routes: [
+                      // Full screen above the navigation bar.
+                      GoRoute(
+                        path: 'items/:itemId',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) {
+                          final id = state.pathParameters['itemId']!;
+                          return ItemFormPage(
+                            collectionId: state.pathParameters['collectionId']!,
+                            itemId: id == AppRoutes.newItemId ? null : id,
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
