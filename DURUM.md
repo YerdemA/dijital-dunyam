@@ -13,6 +13,7 @@
   - Şema v3 (`from2To3`): `notes` (başlık, gövde, `NoteKind` text/checklist, checklist JSON, `NoteColor`, sabit, searchText), `tags` (+ `nameKey`), `note_tags` (noteId+tagId benzersiz, yumuşak silinen bağlantı yeniden canlanır), `collections` (ad, `CollectionTemplate`), `collection_items` (alt başlık, `ItemStatus`, puan 1–5 + DB CHECK, not, `coverFile` = yalnızca dosya adı, `finishedAt`, searchText, collectionId indeksi). `drift_schema_v3.json` + steps + `generated/schema_v3.dart`; v2→v3 veri bütünlüğü testi.
   - Repository'ler: `NoteRepository`/`DriftNoteRepository` (sabitler üstte → güncellenme; etiket filtresi; etiket aynı normalize adla tekilleşir, silinmiş etiket yeniden oluşturulunca bağlantılarıyla döner), `CollectionRepository`/`DriftCollectionRepository` (özetlerde öğe/biten sayısı tek sorguda; liste silinince öğeleri de gizlenir; `done` olunca `finishedAt` damgalanır, çıkınca temizlenir). Provider'lar: `noteRepositoryProvider`, `collectionRepositoryProvider`.
   - Karar (onaylandı): puan aralığı **1–5** (0 yerine `null` = puansız); not renkleri 9 sabit ad (`NoteColor`), UI'da stile göre çözülecek.
+  - GitHub: `origin` = github.com/YerdemA/dijital-dunyam (gizli), `main` push edildi. CI ilk çalışmada testte düştü (window_manager → `cnativeapi` native asset hook'u Linux'ta GTK 3/X11/Xi başlıkları istiyor) → `ci.yml`'e apt adımı eklendi, CI yeşil ✓.
   - Testler: 127 yeşil, `flutter analyze --fatal-infos` temiz. Windows'ta gerçek DB v2→v3 geçti (`user_version 3`, 7 tablo).
 
 ## Şu an yapılan
@@ -29,7 +30,6 @@
 5. "+" sheet bağlantıları, ≥1200 px iki panel, Ctrl+N / Ctrl+F / Esc, sağ tık; analyze + test + Windows + Android emülatör doğrulaması.
 
 **Faz 2 dışı açık maddeler:**
-- Repo'ya GitHub remote eklenip push edilince CI'ın yeşil olduğunu doğrula. Şu an remote yok.
 - Mümkünse gerçek Android telefonda test bildirimi (üretici pil optimizasyonları).
 
 ## Bekleyen kararlar
