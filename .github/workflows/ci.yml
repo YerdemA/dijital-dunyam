@@ -16,6 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # window_manager's native-assets hook (cnativeapi) builds for the host
+      # platform when tests run, and on Linux it needs GTK 3 / X11 / Xi headers.
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends             pkg-config libgtk-3-dev libx11-dev libxi-dev
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
