@@ -32,7 +32,10 @@ void main() {
       tester,
       deps: TestDeps(scheduler: FakeNotificationScheduler(exact: false)),
     );
-    expect(find.text(l10n.notificationsGranted), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, l10n.notificationsGranted),
+      findsOneWidget,
+    );
     expect(find.text(l10n.exactAlarmDenied), findsOneWidget);
   });
 
@@ -64,7 +67,10 @@ void main() {
         ),
       ),
     );
-    expect(find.text(l10n.notificationsDenied), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, l10n.notificationsDenied),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();
@@ -74,7 +80,10 @@ void main() {
     await tester.tap(find.text(l10n.grantPermission).last);
     await tester.pumpAndSettle();
     expect(deps.scheduler.permissionRequests, 1);
-    expect(find.text(l10n.notificationsGranted), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, l10n.notificationsGranted),
+      findsOneWidget,
+    );
   });
 
   testWidgets('"Şimdi değil" does not trigger the system prompt', (

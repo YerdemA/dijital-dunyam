@@ -3,13 +3,26 @@ import 'dart:async';
 import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/notifications/background/background_refresh.dart';
 import 'package:dijital_dunyam/core/platform/window_setup.dart';
+import 'package:dijital_dunyam/core/theme/font_licenses.dart';
+import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setUpWindow();
-  runApp(const ProviderScope(child: DijitalDunyamApp()));
+  registerFontLicenses();
+
+  final container = ProviderContainer();
+  // The stored theme is applied before the first frame (no light/dark flash).
+  await container.read(appearanceControllerProvider.notifier).load();
+
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const DijitalDunyamApp(),
+    ),
+  );
 
   // Android: daily refresh of the notification window. Not awaited so the
   // first frame is not delayed.

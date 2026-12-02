@@ -1,38 +1,128 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 
-/// Raw color palette — the ONLY place where hex color values live.
+/// Raw colors of one visual style — the ONLY place where hex color values
+/// live (CLAUDE.md "Tema").
 ///
-/// The visual direction is not final yet (see DURUM.md "Bekleyen kararlar").
-/// This is a temporary neutral palette; to re-skin the app, change the values
-/// here. Screens never reference this class directly: they read semantic
-/// colors via `Theme.of(context).colorScheme` or `context.colors`.
+/// Screens never reference palettes directly: they read semantic colors via
+/// `context.colorScheme` or `context.colors`.
+@immutable
+class StylePalette {
+  const new({
+    required this.seed,
+    required this.schemeVariant,
+    required this.backgroundLight,
+    required this.backgroundDark,
+    required this.light,
+    required this.dark,
+  });
+
+  /// Seed of the Material 3 color scheme.
+  final Color seed;
+
+  /// How strongly the seed's chroma carries into the scheme.
+  final DynamicSchemeVariant schemeVariant;
+
+  /// App canvas behind cards and navigation.
+  final Color backgroundLight;
+  final Color backgroundDark;
+
+  /// Module accents per brightness.
+  final ModuleAccents light;
+  final ModuleAccents dark;
+}
+
+/// One accent color per module.
+@immutable
+class ModuleAccents {
+  const new({
+    required this.notes,
+    required this.lists,
+    required this.calendar,
+    required this.birthdays,
+    required this.routines,
+    required this.tables,
+  });
+
+  final Color notes;
+  final Color lists;
+  final Color calendar;
+  final Color birthdays;
+  final Color routines;
+  final Color tables;
+}
+
+/// The three selectable palettes.
 abstract final class AppPalette {
-  /// Seed for the Material 3 color scheme (muted blue-grey).
-  static const Color seed = Color(0xFF5B6B7F);
+  /// "Sakin": cool neutral greys, accents only as small highlights.
+  static const StylePalette calm = StylePalette(
+    seed: Color(0xFF5B6B7F),
+    schemeVariant: DynamicSchemeVariant.neutral,
+    backgroundLight: Color(0xFFF6F7F9),
+    backgroundDark: Color(0xFF0E1013),
+    light: ModuleAccents(
+      notes: Color(0xFFB08A2E),
+      lists: Color(0xFF7A5BA8),
+      calendar: Color(0xFF3F6FB0),
+      birthdays: Color(0xFFB0506A),
+      routines: Color(0xFF3E8A5C),
+      tables: Color(0xFF2F8790),
+    ),
+    dark: ModuleAccents(
+      notes: Color(0xFFE2BE68),
+      lists: Color(0xFFB79CE0),
+      calendar: Color(0xFF8DB3EA),
+      birthdays: Color(0xFFEA97AC),
+      routines: Color(0xFF86CC9F),
+      tables: Color(0xFF7FCBD3),
+    ),
+  );
 
-  // Neutral scale (cool grey).
-  static const Color neutral0 = Color(0xFFFFFFFF);
-  static const Color neutral50 = Color(0xFFF6F7F9);
-  static const Color neutral100 = Color(0xFFECEEF1);
-  static const Color neutral200 = Color(0xFFDADDE2);
-  static const Color neutral700 = Color(0xFF3A3F47);
-  static const Color neutral800 = Color(0xFF24282E);
-  static const Color neutral900 = Color(0xFF16191D);
-  static const Color neutral950 = Color(0xFF0E1013);
+  /// "Sıcak": cream / sand canvas, soft terracotta seed, pastel accents.
+  static const StylePalette warm = StylePalette(
+    seed: Color(0xFFC0785A),
+    schemeVariant: DynamicSchemeVariant.tonalSpot,
+    backgroundLight: Color(0xFFFBF6EF),
+    backgroundDark: Color(0xFF1B1613),
+    light: ModuleAccents(
+      notes: Color(0xFFB9822B),
+      lists: Color(0xFF94679F),
+      calendar: Color(0xFF4F7BA3),
+      birthdays: Color(0xFFC0606F),
+      routines: Color(0xFF5E9152),
+      tables: Color(0xFF3F8C86),
+    ),
+    dark: ModuleAccents(
+      notes: Color(0xFFEBC47A),
+      lists: Color(0xFFD5B3E0),
+      calendar: Color(0xFFA6C4E3),
+      birthdays: Color(0xFFF2AAB4),
+      routines: Color(0xFFAAD49C),
+      tables: Color(0xFF94D2CB),
+    ),
+  );
 
-  // Module accents — light theme variants.
-  static const Color notesLight = Color(0xFFB08A2E);
-  static const Color listsLight = Color(0xFF7A5BA8);
-  static const Color calendarLight = Color(0xFF3F6FB0);
-  static const Color birthdaysLight = Color(0xFFB0506A);
-  static const Color routinesLight = Color(0xFF3E8A5C);
-  static const Color tablesLight = Color(0xFF2F8790);
-
-  // Module accents — dark theme variants (lighter for contrast).
-  static const Color notesDark = Color(0xFFE2BE68);
-  static const Color listsDark = Color(0xFFB79CE0);
-  static const Color calendarDark = Color(0xFF8DB3EA);
-  static const Color birthdaysDark = Color(0xFFEA97AC);
-  static const Color routinesDark = Color(0xFF86CC9F);
-  static const Color tablesDark = Color(0xFF7FCBD3);
+  /// "Lüks": near-black canvas (ivory in light mode), champagne-gold seed,
+  /// jewel-tone accents. Dark is the default mode for this style.
+  static const StylePalette luxe = StylePalette(
+    seed: Color(0xFFB8955A),
+    schemeVariant: DynamicSchemeVariant.fidelity,
+    backgroundLight: Color(0xFFF7F5F0),
+    backgroundDark: Color(0xFF09090B),
+    light: ModuleAccents(
+      notes: Color(0xFF9C7A28),
+      lists: Color(0xFF6A4C9C),
+      calendar: Color(0xFF2E5B98),
+      birthdays: Color(0xFF9A3552),
+      routines: Color(0xFF2D7552),
+      tables: Color(0xFF1F717C),
+    ),
+    dark: ModuleAccents(
+      notes: Color(0xFFDDBB6E),
+      lists: Color(0xFFB9A0E6),
+      calendar: Color(0xFF8AAEEA),
+      birthdays: Color(0xFFE88FA8),
+      routines: Color(0xFF82CDA2),
+      tables: Color(0xFF72C6CE),
+    ),
+  );
 }

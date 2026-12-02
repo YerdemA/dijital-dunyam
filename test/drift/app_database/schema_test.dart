@@ -4,7 +4,7 @@ import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Schema guard for v1.
+/// Schema guard for the latest version (see migration_test.dart for steps).
 ///
 /// When `schemaVersion` is bumped, `dart run drift_dev make-migrations`
 /// generates step-by-step migration tests next to this file (it needs at
@@ -18,7 +18,7 @@ void main() {
       ),
     );
     addTearDown(db.close);
-    expect(db.schemaVersion, 1);
+    expect(db.schemaVersion, 2);
   });
 
   test(

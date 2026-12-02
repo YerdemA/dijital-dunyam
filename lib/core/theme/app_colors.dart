@@ -2,7 +2,7 @@ import 'package:dijital_dunyam/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// Semantic, app-specific colors that Material's [ColorScheme] does not cover
-/// (module accents, background layers). Light/dark pairs are resolved here.
+/// (module accents, background layers), resolved for one style + brightness.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const new({
@@ -15,25 +15,19 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.tables,
   });
 
-  static const AppColors light = AppColors(
-    background: AppPalette.neutral50,
-    notes: AppPalette.notesLight,
-    lists: AppPalette.listsLight,
-    calendar: AppPalette.calendarLight,
-    birthdays: AppPalette.birthdaysLight,
-    routines: AppPalette.routinesLight,
-    tables: AppPalette.tablesLight,
-  );
-
-  static const AppColors dark = AppColors(
-    background: AppPalette.neutral950,
-    notes: AppPalette.notesDark,
-    lists: AppPalette.listsDark,
-    calendar: AppPalette.calendarDark,
-    birthdays: AppPalette.birthdaysDark,
-    routines: AppPalette.routinesDark,
-    tables: AppPalette.tablesDark,
-  );
+  factory from(StylePalette palette, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final accents = isDark ? palette.dark : palette.light;
+    return AppColors(
+      background: isDark ? palette.backgroundDark : palette.backgroundLight,
+      notes: accents.notes,
+      lists: accents.lists,
+      calendar: accents.calendar,
+      birthdays: accents.birthdays,
+      routines: accents.routines,
+      tables: accents.tables,
+    );
+  }
 
   /// App canvas behind cards and navigation.
   final Color background;
@@ -80,4 +74,26 @@ class AppColors extends ThemeExtension<AppColors> {
       tables: Color.lerp(tables, other.tables, t)!,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppColors &&
+      other.background == background &&
+      other.notes == notes &&
+      other.lists == lists &&
+      other.calendar == calendar &&
+      other.birthdays == birthdays &&
+      other.routines == routines &&
+      other.tables == tables;
+
+  @override
+  int get hashCode => Object.hash(
+    background,
+    notes,
+    lists,
+    calendar,
+    birthdays,
+    routines,
+    tables,
+  );
 }

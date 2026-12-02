@@ -7,6 +7,7 @@ import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,6 +27,8 @@ class SettingsPage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: [
+            _SectionHeader(l10n.appearanceSectionTitle),
+            const AppearanceSection(),
             _SectionHeader(l10n.notificationsSectionTitle),
             const _NotificationSettings(),
           ],

@@ -159,5 +159,57 @@
   "reminderDefaultTitle": "Hatırlatma",
   "@reminderDefaultTitle": {
     "description": "Fallback notification title."
+  },
+  "appearanceSectionTitle": "Görünüm",
+  "@appearanceSectionTitle": {
+    "description": "Settings section title for theme options."
+  },
+  "themeStyleLabel": "Tema",
+  "@themeStyleLabel": {
+    "description": "Label above the theme style cards."
+  },
+  "themeStyleCalm": "Sakin",
+  "@themeStyleCalm": {
+    "description": "Theme style name: minimal and calm."
+  },
+  "themeStyleCalmDescription": "Sade ve ferah",
+  "@themeStyleCalmDescription": {
+    "description": "Short description of the calm style."
+  },
+  "themeStyleWarm": "Sıcak",
+  "@themeStyleWarm": {
+    "description": "Theme style name: warm and pastel."
+  },
+  "themeStyleWarmDescription": "Yumuşak pastel tonlar",
+  "@themeStyleWarmDescription": {
+    "description": "Short description of the warm style."
+  },
+  "themeStyleLuxe": "Lüks",
+  "@themeStyleLuxe": {
+    "description": "Theme style name: dark and premium."
+  },
+  "themeStyleLuxeDescription": "Koyu ve zarif",
+  "@themeStyleLuxeDescription": {
+    "description": "Short description of the luxe style."
+  },
+  "themeStylePreviewSample": "Aa",
+  "@themeStylePreviewSample": {
+    "description": "Typeface sample shown on a theme style card."
+  },
+  "themeModeLabel": "Açık / koyu",
+  "@themeModeLabel": {
+    "description": "Label above the light/dark mode selector."
+  },
+  "themeModeSystem": "Sistem",
+  "@themeModeSystem": {
+    "description": "Theme mode: follow the system."
+  },
+  "themeModeLight": "Açık",
+  "@themeModeLight": {
+    "description": "Theme mode: light."
+  },
+  "themeModeDark": "Koyu",
+  "@themeModeDark": {
+    "description": "Theme mode: dark."
   }
 }

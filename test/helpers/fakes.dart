@@ -5,6 +5,8 @@ import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
+import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
+import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 
 /// Records what would be handed to the OS.
 class FakeNotificationScheduler implements NotificationScheduler {
@@ -149,5 +151,23 @@ class InMemoryReminderRepository implements ReminderRepository {
   Future<void> restore(String id) async {
     _deleted.remove(id);
     _changes.add(null);
+  }
+}
+
+/// In-memory [SettingsRepository]; [saved] records every write.
+class InMemorySettingsRepository implements SettingsRepository {
+  new({AppearanceSettings? appearance})
+    : appearance = appearance ?? AppearanceSettings.defaults;
+
+  AppearanceSettings appearance;
+  final List<AppearanceSettings> saved = [];
+
+  @override
+  Future<AppearanceSettings> loadAppearance() async => appearance;
+
+  @override
+  Future<void> saveAppearance(AppearanceSettings settings) async {
+    appearance = settings;
+    saved.add(settings);
   }
 }

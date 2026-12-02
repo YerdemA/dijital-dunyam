@@ -1,0 +1,37 @@
+import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
+import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
+import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
+
+class DriftSettingsRepository implements SettingsRepository {
+  new(this._db);
+
+  final AppDatabase _db;
+
+  static const String styleKey = 'appearance.style';
+  static const String modeKey = 'appearance.mode';
+
+  @override
+  Future<AppearanceSettings> loadAppearance() async {
+    final rows = await (_db.select(
+      _db.appSettings,
+    )..where((s) => s.name.isIn([styleKey, modeKey]))).get();
+    final values = {for (final r in rows) r.name: r.value};
+    final style = AppThemeStyle.parse(values[styleKey]);
+    return AppearanceSettings(
+      style: style,
+      mode: AppThemeMode.parse(
+        values[modeKey],
+        fallback: AppearanceSettings.preferredModeFor(style),
+      ),
+    );
+  }
+
+  @override
+  Future<void> saveAppearance(AppearanceSettings settings) => _db.batch((b) {
+    b.insertAllOnConflictUpdate(_db.appSettings, [
+      AppSettingsCompanion.insert(name: styleKey, value: settings.style.name),
+      AppSettingsCompanion.insert(name: modeKey, value: settings.mode.name),
+    ]);
+  });
+}

@@ -1,0 +1,74 @@
+import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
+import 'package:dijital_dunyam/features/settings/data/drift_settings_repository.dart';
+import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+  late DriftSettingsRepository repo;
+
+  setUp(() {
+    db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    repo = DriftSettingsRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> putRaw(String name, String value) => db
+      .into(db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(name: name, value: value),
+      );
+
+  test('empty table gives the defaults', () async {
+    expect(await repo.loadAppearance(), AppearanceSettings.defaults);
+  });
+
+  test('save then load round-trips', () async {
+    const settings = AppearanceSettings(
+      style: AppThemeStyle.warm,
+      mode: AppThemeMode.light,
+    );
+    await repo.saveAppearance(settings);
+    expect(await repo.loadAppearance(), settings);
+  });
+
+  test('saving again overwrites (one row per key)', () async {
+    await repo.saveAppearance(
+      const AppearanceSettings(style: AppThemeStyle.luxe),
+    );
+    await repo.saveAppearance(
+      const AppearanceSettings(mode: AppThemeMode.dark),
+    );
+    expect(
+      await repo.loadAppearance(),
+      const AppearanceSettings(mode: AppThemeMode.dark),
+    );
+    expect(await db.select(db.appSettings).get(), hasLength(2));
+  });
+
+  test('unknown stored values fall back instead of crashing', () async {
+    await putRaw(DriftSettingsRepository.styleKey, 'neon');
+    await putRaw(DriftSettingsRepository.modeKey, 'sepia');
+    expect(await repo.loadAppearance(), AppearanceSettings.defaults);
+  });
+
+  test("a missing mode falls back to the style's preferred mode", () async {
+    await putRaw(DriftSettingsRepository.styleKey, AppThemeStyle.luxe.name);
+    expect(
+      await repo.loadAppearance(),
+      const AppearanceSettings(
+        style: AppThemeStyle.luxe,
+        mode: AppThemeMode.dark,
+      ),
+    );
+  });
+}

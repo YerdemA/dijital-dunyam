@@ -1,22 +1,38 @@
+import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:flutter/material.dart';
 
 /// Typography tokens.
+///
+/// Fonts are bundled (assets/fonts, SIL OFL 1.1) so the app works offline.
+/// They are variable fonts; `fontWeight` drives their `wght` axis (measured
+/// on the test engine, the Android emulator and Windows, 2026-12-02), so no
+/// explicit `fontVariations` are needed.
 abstract final class AppTypography {
-  /// Font family for the whole app. `null` = platform default.
-  ///
-  /// The plan is to bundle a single family (e.g. Inter/Manrope) once the
-  /// visual direction is decided; set it here when that happens.
-  static const String? fontFamily = null;
+  static const String inter = 'Inter';
+  static const String nunito = 'Nunito';
+  static const String manrope = 'Manrope';
 
-  /// Applies app-wide tweaks on top of the Material 3 type scale.
-  static TextTheme apply(TextTheme base) {
-    return base
-        // The token is intentionally null until a font family is chosen.
-        // ignore: avoid_redundant_argument_values
-        .apply(fontFamily: fontFamily)
-        .copyWith(
-          titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-          titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        );
+  /// Font family of a style.
+  static String fontFamilyOf(AppThemeStyle style) => switch (style) {
+    AppThemeStyle.calm => inter,
+    AppThemeStyle.warm => nunito,
+    AppThemeStyle.luxe => manrope,
+  };
+
+  /// Applies the style's family and app-wide tweaks on top of the Material 3
+  /// type scale.
+  static TextTheme apply(TextTheme base, AppThemeStyle style) {
+    final themed = base.apply(fontFamily: fontFamilyOf(style));
+    final display = style == AppThemeStyle.luxe
+        // Luxe: lighter, slightly tracked-out large headings.
+        ? const TextStyle(fontWeight: FontWeight.w300, letterSpacing: 0.2)
+        : const TextStyle(fontWeight: FontWeight.w600);
+    return themed.copyWith(
+      headlineLarge: themed.headlineLarge?.merge(display),
+      headlineMedium: themed.headlineMedium?.merge(display),
+      headlineSmall: themed.headlineSmall?.merge(display),
+      titleLarge: themed.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+      titleMedium: themed.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
   }
 }

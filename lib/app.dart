@@ -2,6 +2,9 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/router/app_router.dart';
 import 'package:dijital_dunyam/core/theme/app_theme.dart';
+import 'package:dijital_dunyam/core/theme/app_tokens.dart';
+import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
+import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +14,7 @@ class DijitalDunyamApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final appearance = ref.watch(appearanceControllerProvider);
     // Starts notification syncing (app start, data changes, resume) without
     // rebuilding the app when its state changes.
     ref.listen(notificationSyncControllerProvider, (_, _) {});
@@ -18,8 +22,15 @@ class DijitalDunyamApp extends ConsumerWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.of(appearance.style, Brightness.light),
+      darkTheme: AppTheme.of(appearance.style, Brightness.dark),
+      themeMode: switch (appearance.mode) {
+        AppThemeMode.system => ThemeMode.system,
+        AppThemeMode.light => ThemeMode.light,
+        AppThemeMode.dark => ThemeMode.dark,
+      },
+      themeAnimationDuration: AppMotion.slow,
+      themeAnimationCurve: AppMotion.standard,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,

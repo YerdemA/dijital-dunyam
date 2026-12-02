@@ -1,6 +1,8 @@
 import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
+import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
+import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,11 +14,14 @@ class TestDeps {
   new({
     FakeNotificationScheduler? scheduler,
     InMemoryReminderRepository? reminders,
+    InMemorySettingsRepository? settings,
   }) : scheduler = scheduler ?? FakeNotificationScheduler(),
-       reminders = reminders ?? InMemoryReminderRepository();
+       reminders = reminders ?? InMemoryReminderRepository(),
+       settings = settings ?? InMemorySettingsRepository();
 
   final FakeNotificationScheduler scheduler;
   final InMemoryReminderRepository reminders;
+  final InMemorySettingsRepository settings;
 }
 
 extension PumpApp on WidgetTester {
@@ -28,13 +33,22 @@ extension PumpApp on WidgetTester {
       ..devicePixelRatio = 1
       ..physicalSize = size;
     addTearDown(view.reset);
+    final container = ProviderContainer(
+      overrides: [
+        reminderRepositoryProvider.overrideWithValue(d.reminders),
+        notificationSchedulerProvider.overrideWithValue(d.scheduler),
+        settingsRepositoryProvider.overrideWithValue(d.settings),
+      ],
+    );
+    // Same startup order as main(): stored appearance first.
+    await container.read(appearanceControllerProvider.notifier).load();
     await pumpWidget(
-      ProviderScope(
-        overrides: [
-          reminderRepositoryProvider.overrideWithValue(d.reminders),
-          notificationSchedulerProvider.overrideWithValue(d.scheduler),
-        ],
-        child: const DijitalDunyamApp(),
+      _DisposeOnUnmount(
+        container: container,
+        child: UncontrolledProviderScope(
+          container: container,
+          child: const DijitalDunyamApp(),
+        ),
       ),
     );
     await pumpAndSettle();
@@ -46,4 +60,27 @@ extension PumpApp on WidgetTester {
     view.physicalSize = size;
     await pumpAndSettle();
   }
+}
+
+/// Disposes [container] when the test tree is torn down — like
+/// `ProviderScope` does — so provider timers do not outlive the test.
+class _DisposeOnUnmount extends StatefulWidget {
+  const new({required this.container, required this.child});
+
+  final ProviderContainer container;
+  final Widget child;
+
+  @override
+  State<_DisposeOnUnmount> createState() => _DisposeOnUnmountState();
+}
+
+class _DisposeOnUnmountState extends State<_DisposeOnUnmount> {
+  @override
+  void dispose() {
+    widget.container.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

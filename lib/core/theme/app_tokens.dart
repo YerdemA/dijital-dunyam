@@ -16,16 +16,11 @@ abstract final class AppSpacing {
   static const double xxxl = 48;
 }
 
-/// Corner radius scale.
+/// Style-independent radius. The sm/md/lg scale depends on the selected
+/// style: read it from the theme with `context.shapes` (see `AppShapes`).
 abstract final class AppRadius {
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 20;
+  /// Pill / fully rounded.
   static const double full = 999;
-
-  static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
-  static const BorderRadius mdAll = BorderRadius.all(Radius.circular(md));
-  static const BorderRadius lgAll = BorderRadius.all(Radius.circular(lg));
 }
 
 /// Component sizes.
@@ -42,6 +37,13 @@ abstract final class AppSizes {
 
   /// Width of the extended navigation rail.
   static const double railExtendedWidth = 220;
+
+  /// Border widths.
+  static const double hairline = 1;
+  static const double selectedBorder = 2;
+
+  /// Theme style preview card (Settings → Görünüm).
+  static const double previewDot = 10;
 }
 
 /// Animation durations (CLAUDE.md: 150–300 ms) and curves.

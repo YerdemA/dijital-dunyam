@@ -1,4 +1,5 @@
 import 'package:dijital_dunyam/core/theme/app_colors.dart';
+import 'package:dijital_dunyam/core/theme/app_shapes.dart';
 import 'package:flutter/material.dart';
 
 /// Convenience accessors so screens can write `context.colors.notes`.
@@ -7,4 +8,5 @@ extension ThemeContext on BuildContext {
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
   TextTheme get textTheme => Theme.of(this).textTheme;
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
+  AppShapes get shapes => Theme.of(this).extension<AppShapes>()!;
 }

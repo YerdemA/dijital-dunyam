@@ -45,3 +45,20 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  assets:
+    - assets/fonts/inter/OFL.txt
+    - assets/fonts/nunito/OFL.txt
+    - assets/fonts/manrope/OFL.txt
+
+  # Variable fonts (wght axis) for the three theme styles; SIL OFL 1.1.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter.ttf
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/nunito/Nunito.ttf
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/manrope/Manrope.ttf

@@ -113,7 +113,7 @@ class _QuickAddTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),
       child: InkWell(
-        borderRadius: AppRadius.mdAll,
+        borderRadius: context.shapes.mdAll,
         onTap: () => _onTap(context),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
