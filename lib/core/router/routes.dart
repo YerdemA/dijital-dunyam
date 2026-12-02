@@ -34,4 +34,26 @@ abstract final class AppRoutes {
   /// Form of an existing item.
   static String item(String collectionId, String id) =>
       '${collection(collectionId)}/items/$id';
+
+  /// Event form path segment for an event that does not exist yet.
+  static const String newEventId = 'new';
+
+  /// Query parameters of the event form.
+  static const String eventDateParam = 'date';
+  static const String eventOccurrenceParam = 'occurrence';
+
+  /// Form of a new event on [day] (a floating date).
+  static String newEvent(DateTime day) =>
+      '$calendar/events/$newEventId?$eventDateParam='
+      '${day.toIso8601String().substring(0, 10)}';
+
+  /// Form of an existing event, opened from the occurrence starting at
+  /// [occurrence] (enables "delete only this").
+  static String event(String id, {DateTime? occurrence}) =>
+      Uri(
+        path: '$calendar/events/$id',
+        queryParameters: occurrence == null
+            ? null
+            : {eventOccurrenceParam: occurrence.toUtc().toIso8601String()},
+      ).toString();
 }

@@ -1,6 +1,7 @@
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,7 +61,7 @@ void main() {
 
       await tester.tap(find.text(l10n.navCalendar));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.emptyCalendarMessage), findsOneWidget);
+      expect(find.byKey(CalendarPage.todayKey), findsOneWidget);
 
       await tester.tap(find.text(l10n.navLibrary));
       await tester.pumpAndSettle();

@@ -2,30 +2,39 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 2/5 ✓, sıradaki Adım 3)
+**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 3/5 ✓, sıradaki Adım 4)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 3 / Adım 2: bildirim kaynakları ✓.**
-  - `features/calendar/data/event_reminder_source.dart`:
-    - Saatli etkinlik: başlangıçtan `minutesBefore` önce.
-    - Tüm gün: o günün yerel 09:00'ı eksi süre, duvar saatinde hesaplanıyor (yaz saati geçişinde de 09:00).
-    - Tekrarlar açılıyor, EXDATE atlanıyor, silinen etkinlik bildirim vermiyor.
-    - Gövde metni: "10:00 başlıyor" / "10 Aralık Perşembe 10:00 başlıyor" / "Bugün, tüm gün".
-  - `features/birthdays/data/birthday_reminder_source.dart`:
-    - Yerel 09:00 eksi süre; 29 Şubat artık olmayan yılda 28 Şubat'ta.
-    - Başlık "Doğum günü: {ad}"; gövde "Bugün 36 yaşına giriyor" veya tarih (yıl yoksa yaş yok).
-  - Kaynak anahtarı `event:<id>:<dk>` / `birthday:<id>:<dk>`: aynı ana denk gelen iki hatırlatma birbirini ezmiyor.
-  - Hatırlatma süresi üst sınırı 4 hafta (`SourceReminders.maxMinutesBefore`). Kaynaklar pencerenin bu kadar ötesine bakıyor; böylece pencere dışındaki bir doğum gününün "1 hafta önce" hatırlatması da planlanıyor.
-  - Bağlantılar:
-    - `buildNotificationSyncService` (provider ve Android arka plan isolate'i) iki kaynağı da kullanıyor.
-    - `NotificationSyncController` artık `events`/`people` tablo değişikliklerinde de senkron yapıyor (saat değişikliği, silme).
-  - Düzeltilen eski hata: `NotificationSyncService.sync` zincirinde başarısız bir çalıştırma sonraki tüm senkronları bozuyordu (`catchError` tip hatası). Regresyon testi eklendi.
-  - `TimeZones.device()` / `initForTests()` eklendi; `test/flutter_test_config.dart` tüm testlerde saat dilimini UTC olarak hazırlıyor. Eklenti kanalı testte cevap vermiyor, fake-async'te başka zone'daki future beklenmiyor.
-  - ARB: `eventReminder*`, `birthdayReminder*`.
-  - Testler: 250 yeşil (+16), analyze temiz. Windows'ta açılış senkronu hatasız ✓.
-  - Bildirimin gerçek cihazda doğru günde düşmesi (saat ileri alınarak) Adım 5'te denenecek.
+- 2026-12-02 — **Faz 3 / Adım 3: Takvim ekranı ✓.**
+  - `features/calendar/presentation/calendar_page.dart`:
+    - Pazartesi başlangıçlı 6 haftalık ay ızgarası (`PageView`, kaydırarak ay değişir), güne en çok 3 renkli nokta.
+    - Seçili günün ajandası: renk çubuğu, "09:00 – 10:00" / "Tüm gün", tekrar ikonu.
+    - ≥1200 px'te ızgara + ajanda yan yana (sağda `listPaneWidth`).
+    - ‹ › ve "Bugün" düğmeleri; ←/→ gün, ↑/↓ hafta (ay dışına çıkınca ızgara da kayar); Ctrl+N seçili güne yeni etkinlik.
+    - Uzun basma / sağ tık → "Etkinliği sil".
+  - `event_form_page.dart` (`/calendar/events/:id?date=&occurrence=`):
+    - Başlık, tüm gün anahtarı, başlangıç/bitiş tarih+saat. Başlangıç kayınca süre korunuyor; bitiş başlangıçtan önce olamıyor.
+    - Tekrar satırı → `recurrence_sheet.dart` (Yok/Günlük/Haftalık+günler/Aylık/Yıllık, sıklık, bitiş: hiç / tarihte / N kez).
+    - Hatırlatma çipleri: ekle/kaldır.
+      - Saatli: başlarken, 5/10/15/30 dk, 1/2 saat, 1/2 gün, 1 hafta.
+      - Tüm gün: o gün / 1 gün / 2 gün / 1 hafta önce, hepsi 09:00.
+    - Renk (takvim rengi + 8), not.
+    - Geri/Esc ile kaydediyor, "Kaydet" de var.
+    - Seri etkinlikte "Değişiklikler tüm seriye uygulanır" notu.
+  - Silme (`event_actions.dart`): tekrarlayan etkinlikte "Yalnızca bu" (EXDATE) / "Tüm seri" seçimi; ikisi de "Geri al"lı.
+  - `domain/recurrence_spec.dart`: form seçimleri ↔ RRULE. Form dışı kurallar (BYMONTHDAY vb.) "Özel tekrar" olarak korunuyor. UNTIL son günün 23:59:59'u (duvar saati).
+  - `calendar_view.dart`: ızgara günleri, bir etkinliğin hangi günleri kapsadığı (gece yarısı biten ertesi güne taşmaz) ve güne göre gruplama. `calendar_page_providers.dart`: ay başına `monthOccurrences` akışı.
+  - Tokenlar: `calendarCellMinHeight`, `calendarDayBadge`, `eventDot`, `eventColorBar`, `colorSwatch`; `AppPalette.eventHues` (not renkleriyle aynı). Kullanılmayan `emptyCalendarMessage` ARB'den çıktı.
+  - **Tahminle seçtiğim varsayılanlar** (istenirse değişir):
+    - Yeni saatli etkinlikte "10 dk önce", tüm günde "o gün 09:00" hatırlatması.
+    - Bugün için yeni etkinlik bir sonraki tam saatte başlıyor, diğer günlerde 09:00'da; süre 1 saat.
+  - Testler: 268 yeşil (+18: RRULE dönüşümü 3, takvim hesapları 4, ekran 11), analyze temiz.
+  - Doğrulama:
+    - Windows geniş pencere koyu temada ✓ (ekran görüntüsü).
+    - Android emülatörde: etkinlik ekleme, günlük tekrar, noktalar, uzun basma → "Yalnızca bu" sil + Geri al ✓. Bildirim senkronu 14 hatırlatma planladı; tek tekrar silinince 1 iptal, 13 korundu ✓.
+    - Emülatörün test veritabanında "Kosu" etkinliği kaldı.
 
 ## Şu an yapılan
 
@@ -45,7 +54,7 @@
    - `EventReminderSource` ve `BirthdayReminderSource`; mevcut senkronizasyon servisine bağlanır.
    - Tüm gün etkinlik ve doğum günü hatırlatması o gün 09:00'da gider. 29 Şubat doğum günü artık yıllarda 28 Şubat'ta kutlanır. Doğum yılı biliniyorsa yaş bildirimde gösterilir.
    - Kayıt değiştiğinde yeniden senkronize edilir. Planlayıcı testleri yazılır.
-3. **Takvim ekranı:**
+3. ~~**Takvim ekranı:**~~ ✓ (2026-12-02)
    - Ay ızgarası (Pazartesi başlangıçlı, etkinlik ve doğum günü noktaları) + seçili günün ajandası. ≥1200 px'te ikisi yan yana.
    - Ay değiştirme oku, kaydırma, "Bugün" düğmesi, masaüstünde ←/→ ile gezinme.
    - Etkinlik formu: başlık, tüm gün, başlangıç/bitiş, tekrar (Yok / Her gün / Her hafta + gün seçimi / Her ay / Her yıl; aralık; bitiş: hiç / tarihe kadar / N kez), birden çok hatırlatma, renk, not.
@@ -100,6 +109,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 3 / Adım 2: `EventReminderSource` + `BirthdayReminderSource` (09:00 yerel, duvar saatiyle süre), senkron tetikleyicileri, sync zinciri hatası düzeltildi, `TimeZones.device/initForTests`; 250 test.
 - 2026-12-02 — Faz 3 / Adım 1: şema v4 (events, people), tekrar motoru (rrule + timezone, EXDATE), doğum günü hesapları, `SourceReminders`, `TimeZones`; 234 test.
 - 2026-12-02 — Faz 2 / Adım 5: hızlı ekle → Liste öğesi, Listeler iki panel (≥1200 px), Ctrl+N/Ctrl+F/Esc (`PageShortcuts`), arama çubuğu genişliği; 200 test. Faz 2 tamamlandı.
 - 2026-12-02 — Faz 2 / Adım 4: Listeler UI + kapaklar (kapaklı ızgara, durum filtresi, öğe formu, `CoverStore` + image_picker, baş harf kapağı); 187 test; Android + Windows doğrulandı.

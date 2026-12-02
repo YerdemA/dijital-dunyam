@@ -1,6 +1,7 @@
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/collection_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/item_form_page.dart';
@@ -31,7 +32,33 @@ GoRouter appRouter(Ref ref) {
             AdaptiveScaffold(navigationShell: navigationShell),
         branches: [
           _branch(AppRoutes.today, const TodayPage()),
-          _branch(AppRoutes.calendar, const CalendarPage()),
+          _branch(
+            AppRoutes.calendar,
+            const CalendarPage(),
+            routes: [
+              // Full screen above the navigation bar.
+              GoRoute(
+                path: 'events/:eventId',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) {
+                  final id = state.pathParameters['eventId']!;
+                  final query = state.uri.queryParameters;
+                  final date = DateTime.tryParse(
+                    query[AppRoutes.eventDateParam] ?? '',
+                  );
+                  return EventFormPage(
+                    eventId: id == AppRoutes.newEventId ? null : id,
+                    initialDay: date == null
+                        ? null
+                        : DateTime.utc(date.year, date.month, date.day),
+                    occurrenceStart: DateTime.tryParse(
+                      query[AppRoutes.eventOccurrenceParam] ?? '',
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
           _branch(AppRoutes.routines, const RoutinesPage()),
           _branch(
             AppRoutes.library,

@@ -134,10 +134,9 @@ void main() {
       end: day,
       reminderMinutes: [0, 1440],
     );
-    final list = await occurrences(
-      DateTime.utc(2027, 3, 20),
-      DateTime.utc(2027, 4),
-    )..sort((a, b) => a.fireAtUtc.compareTo(b.fireAtUtc));
+    final list =
+        await occurrences(DateTime.utc(2027, 3, 20), DateTime.utc(2027, 4))
+          ..sort((a, b) => a.fireAtUtc.compareTo(b.fireAtUtc));
     expect(list.map((o) => o.fireAtUtc), [
       DateTime.utc(2027, 3, 28, 7), // 09:00 CEST
       DateTime.utc(2027, 3, 29, 7),

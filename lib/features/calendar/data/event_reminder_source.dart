@@ -67,11 +67,7 @@ class EventReminderSource implements ReminderSource {
     return result;
   }
 
-  static DateTime _fireAt(
-    EventOccurrence o,
-    int minutes,
-    tz.Location viewer,
-  ) {
+  static DateTime _fireAt(EventOccurrence o, int minutes, tz.Location viewer) {
     if (!o.event.allDay) {
       return o.start.subtract(Duration(minutes: minutes));
     }

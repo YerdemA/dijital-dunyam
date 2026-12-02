@@ -66,6 +66,21 @@ abstract final class AppSizes {
 
   /// Library hub: a card is never narrower than this (fewer columns).
   static const double hubCardMinWidth = 300;
+
+  /// Month grid: minimum day cell height (tap target + event dots).
+  static const double calendarCellMinHeight = 52;
+
+  /// Month grid: circle behind the day number.
+  static const double calendarDayBadge = 32;
+
+  /// Month grid: event marker dot.
+  static const double eventDot = 6;
+
+  /// Colored bar at the start of an agenda entry.
+  static const double eventColorBar = 4;
+
+  /// Color swatch in the event form.
+  static const double colorSwatch = 36;
 }
 
 /// Non-animation durations.

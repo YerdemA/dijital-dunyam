@@ -141,6 +141,9 @@ abstract final class AppPalette {
     'grey': Color(0xFF9AA1AB),
   };
 
+  /// Event color categories (`EventColor` names) use the note hues.
+  static Map<String, Color> get eventHues => noteHues;
+
   /// Share of the hue in a note background.
   static const double noteTintLight = 0.28;
   static const double noteTintDark = 0.22;

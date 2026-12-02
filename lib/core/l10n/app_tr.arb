@@ -36,10 +36,6 @@
   "@emptyTodayMessage": {
     "description": "Empty state on the Today tab."
   },
-  "emptyCalendarMessage": "Takviminde henüz etkinlik yok.",
-  "@emptyCalendarMessage": {
-    "description": "Empty state on the Calendar tab."
-  },
   "emptyRoutinesMessage": "Henüz bir rutin oluşturmadın.",
   "@emptyRoutinesMessage": {
     "description": "Empty state on the Routines tab."
@@ -779,6 +775,328 @@
       },
       "age": {
         "type": "int"
+      }
+    }
+  },
+  "calendarToday": "Bugün",
+  "@calendarToday": {
+    "description": "Button jumping to today in the calendar."
+  },
+  "calendarPreviousMonth": "Önceki ay",
+  "@calendarPreviousMonth": {
+    "description": "Tooltip."
+  },
+  "calendarNextMonth": "Sonraki ay",
+  "@calendarNextMonth": {
+    "description": "Tooltip."
+  },
+  "calendarDayEmpty": "Bu gün için etkinlik yok.",
+  "@calendarDayEmpty": {
+    "description": "Agenda of a day without events."
+  },
+  "calendarAddEvent": "Etkinlik ekle",
+  "@calendarAddEvent": {
+    "description": "Button in an empty day agenda."
+  },
+  "newEvent": "Yeni etkinlik",
+  "@newEvent": {
+    "description": "Event form title / tooltip."
+  },
+  "editEvent": "Etkinliği düzenle",
+  "@editEvent": {
+    "description": "Event form title for an existing event."
+  },
+  "eventNotFound": "Etkinlik bulunamadı.",
+  "@eventNotFound": {
+    "description": "Opened event no longer exists."
+  },
+  "eventTitleLabel": "Başlık",
+  "@eventTitleLabel": {
+    "description": "Event title field."
+  },
+  "eventTitleRequired": "Başlık gerekli",
+  "@eventTitleRequired": {
+    "description": "Validation error."
+  },
+  "eventAllDay": "Tüm gün",
+  "@eventAllDay": {
+    "description": "All-day switch and agenda label."
+  },
+  "eventStarts": "Başlangıç",
+  "@eventStarts": {
+    "description": "Start row label."
+  },
+  "eventEnds": "Bitiş",
+  "@eventEnds": {
+    "description": "End row label."
+  },
+  "eventTimeRange": "{start} – {end}",
+  "@eventTimeRange": {
+    "description": "Time range of an event.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "eventRepeat": "Tekrar",
+  "@eventRepeat": {
+    "description": "Recurrence row label."
+  },
+  "eventNoteLabel": "Not",
+  "@eventNoteLabel": {
+    "description": "Event note field."
+  },
+  "eventColor": "Renk",
+  "@eventColor": {
+    "description": "Color section label."
+  },
+  "eventColorDefault": "Takvim rengi",
+  "@eventColorDefault": {
+    "description": "No color chosen: calendar accent."
+  },
+  "eventReminders": "Hatırlatmalar",
+  "@eventReminders": {
+    "description": "Reminder section label."
+  },
+  "eventAddReminder": "Hatırlatma ekle",
+  "@eventAddReminder": {
+    "description": "Adds a reminder."
+  },
+  "eventRemoveReminder": "Hatırlatmayı kaldır",
+  "@eventRemoveReminder": {
+    "description": "Tooltip of a reminder chip delete."
+  },
+  "eventDelete": "Etkinliği sil",
+  "@eventDelete": {
+    "description": "Menu action."
+  },
+  "eventDeleted": "Etkinlik silindi",
+  "@eventDeleted": {
+    "description": "Snackbar."
+  },
+  "eventOccurrenceDeleted": "Bu tekrar silindi",
+  "@eventOccurrenceDeleted": {
+    "description": "Snackbar after deleting one occurrence."
+  },
+  "eventDeleteWhich": "Tekrarlanan etkinlik silinsin mi?",
+  "@eventDeleteWhich": {
+    "description": "Title of the delete choice sheet."
+  },
+  "eventDeleteOnlyThis": "Yalnızca bu",
+  "@eventDeleteOnlyThis": {
+    "description": "Delete one occurrence."
+  },
+  "eventDeleteSeries": "Tüm seri",
+  "@eventDeleteSeries": {
+    "description": "Delete the whole series."
+  },
+  "eventSeriesNote": "Değişiklikler tüm seriye uygulanır.",
+  "@eventSeriesNote": {
+    "description": "Hint in the form of a recurring event."
+  },
+  "recurrenceNone": "Tekrarlanmaz",
+  "@recurrenceNone": {
+    "description": "No recurrence."
+  },
+  "recurrenceCustom": "Özel tekrar",
+  "@recurrenceCustom": {
+    "description": "Rule the form cannot show."
+  },
+  "recurrenceDaily": "{n, plural, =1{Her gün} other{Her {n} günde bir}}",
+  "@recurrenceDaily": {
+    "description": "Daily rule.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recurrenceWeekly": "{n, plural, =1{Her hafta} other{Her {n} haftada bir}}",
+  "@recurrenceWeekly": {
+    "description": "Weekly rule.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recurrenceMonthly": "{n, plural, =1{Her ay} other{Her {n} ayda bir}}",
+  "@recurrenceMonthly": {
+    "description": "Monthly rule.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recurrenceYearly": "{n, plural, =1{Her yıl} other{Her {n} yılda bir}}",
+  "@recurrenceYearly": {
+    "description": "Yearly rule.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recurrenceOnDays": "{rule}: {days}",
+  "@recurrenceOnDays": {
+    "description": "Weekly rule with days.",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "recurrenceUntil": "{rule}, {date} tarihine kadar",
+  "@recurrenceUntil": {
+    "description": "Rule with an end date.",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "recurrenceCount": "{rule}, {count} kez",
+  "@recurrenceCount": {
+    "description": "Rule with a count.",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurrenceOptionNone": "Yok",
+  "@recurrenceOptionNone": {
+    "description": "Frequency chip."
+  },
+  "recurrenceOptionDaily": "Günlük",
+  "@recurrenceOptionDaily": {
+    "description": "Frequency chip."
+  },
+  "recurrenceOptionWeekly": "Haftalık",
+  "@recurrenceOptionWeekly": {
+    "description": "Frequency chip."
+  },
+  "recurrenceOptionMonthly": "Aylık",
+  "@recurrenceOptionMonthly": {
+    "description": "Frequency chip."
+  },
+  "recurrenceOptionYearly": "Yıllık",
+  "@recurrenceOptionYearly": {
+    "description": "Frequency chip."
+  },
+  "recurrenceInterval": "Sıklık",
+  "@recurrenceInterval": {
+    "description": "Interval stepper label."
+  },
+  "recurrenceDays": "Günler",
+  "@recurrenceDays": {
+    "description": "Weekday chips label."
+  },
+  "recurrenceEnd": "Bitiş",
+  "@recurrenceEnd": {
+    "description": "End section label."
+  },
+  "recurrenceEndNever": "Hiç bitmez",
+  "@recurrenceEndNever": {
+    "description": "End option."
+  },
+  "recurrenceEndUntil": "Tarihte",
+  "@recurrenceEndUntil": {
+    "description": "End option."
+  },
+  "recurrenceEndCount": "Belli sayıda",
+  "@recurrenceEndCount": {
+    "description": "End option."
+  },
+  "recurrenceCountValue": "{count} kez",
+  "@recurrenceCountValue": {
+    "description": "Count stepper value.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "decrease": "Azalt",
+  "@decrease": {
+    "description": "Stepper tooltip."
+  },
+  "increase": "Artır",
+  "@increase": {
+    "description": "Stepper tooltip."
+  },
+  "done": "Tamam",
+  "@done": {
+    "description": "Confirms a sheet."
+  },
+  "reminderAtStart": "Başlarken",
+  "@reminderAtStart": {
+    "description": "Reminder at the start."
+  },
+  "reminderMinutesBefore": "{n} dk önce",
+  "@reminderMinutesBefore": {
+    "description": "Reminder offset.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderHoursBefore": "{n} saat önce",
+  "@reminderHoursBefore": {
+    "description": "Reminder offset.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderDaysBefore": "{n} gün önce",
+  "@reminderDaysBefore": {
+    "description": "Reminder offset.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderWeeksBefore": "{n} hafta önce",
+  "@reminderWeeksBefore": {
+    "description": "Reminder offset.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderOnTheDay": "O gün",
+  "@reminderOnTheDay": {
+    "description": "All-day reminder on the day."
+  },
+  "reminderAtTime": "{when}, {time}",
+  "@reminderAtTime": {
+    "description": "All-day reminder with its time.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
       }
     }
   }
