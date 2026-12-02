@@ -2,31 +2,20 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 4/5 ✓, sıradaki Adım 5)
+**Aktif faz:** Faz 3 — Takvim + Doğum günleri ✓ (2026-12-02). Sıradaki: Faz 4 — Rutinler + Tablolar (plan onayı bekleniyor)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 3 / Adım 4: Kişiler (doğum günleri) ✓.**
-  - Kütüphane'deki Kişiler kartı çalışıyor ("{n} kişi" / "Henüz kimse yok").
-  - `features/birthdays/presentation/people_page.dart` (`/library/people`):
-    - Kişiler bir sonraki doğum gününe göre sıralı; aynı gün olanlar ada göre.
-    - Satırda "10 Aralık · 36 yaşına girecek" (yıl yoksa yalnızca tarih) ve sağda "Bugün / Yarın / N gün sonra". Bugün doğum günü olanın simgesi pasta, yazısı vurgulu.
-    - Boş durum ekranı var; uzun basma / sağ tık → sil (Geri al'lı); Ctrl+N yeni kişi.
-  - `person_form_page.dart` (`/people/:id`, tam ekran, Kütüphane'den ve Takvim'den açılıyor):
-    - Ad, gün + ay açılır listeleri (ay değişince gün sığmıyorsa son güne çekiliyor), doğum yılı (isteğe bağlı, yalnızca rakam).
-    - Hatırlatma çipleri: o gün / 1 gün önce / 1 hafta önce, hepsi 09:00. Not alanı.
-    - Geçersiz yıl (1900–bu yıl dışı, artık olmayan yılda 29 Şubat) hata olarak gösteriliyor ve form kapanmıyor; yazılan kaybolmuyor.
-    - Menüden silme (Geri al'lı).
-  - Takvim:
-    - `monthBirthdays` provider'ı eklendi.
-    - Izgarada doğum günleri pembe nokta (önce doğum günleri, sonra etkinlikler; en fazla 3 nokta).
-    - Ajandada pasta simgesiyle "Doğum günü · 36 yaş"; dokununca kişi formu açılıyor.
-  - Token: `dayFieldWidth`. Testler: 275 yeşil (+7 ekran testi), analyze temiz.
-  - Android emülatörde: boş durum → kişi ekleme → listede "Bugün · 36 yaşına giriyor" → takvimde pembe nokta + ajanda ✓.
-    - Bugünün 09:00'u geçtiği için bildirim planlanmadı; bu doğru davranış.
-    - Emülatör test DB'sinde "Ayse" kaldı.
-    - Not: uygulama yüklenirken ekrana kör dokunuş Google Lens'i açtı; kapatıldı.
+- 2026-12-02 — **Faz 3 / Adım 5: Bağlantılar + doğrulama ✓ → Faz 3 bitti.**
+  - `core/widgets/quick_add_sheet.dart`: hızlı ekle menüsünde "Etkinlik" bugünün tarihiyle yeni etkinlik formunu, "Doğum günü" yeni kişi formunu açıyor. "Yakında" yalnızca Rutin ve Tablo'da kaldı. Ctrl+N (kabukta hızlı ekle, Takvim/Kişiler'de kendi formu) zaten çalışıyordu.
+  - Testler: 277 yeşil (+2 hızlı ekle testi), analyze temiz.
+  - Android emülatörde (root ile saat ileri alınarak, sonra otomatik saate geri dönüldü):
+    - `dumpsys alarm`: Kosu her gün 18:50 (9 Aralık yok, yani EXDATE çalışıyor), Deniz'in doğum günü 3 Aralık 09:00, Toplantı 19:50.
+    - Saat 3 Aralık 08:59:30'a alındı → 09:00'da "Doğum günü: Deniz / Bugün" geldi. Toplantı'nın vakti geçmiş olduğu için o da hemen geldi.
+    - Saat 18:49:30'a alındı → 18:50'de "Kosu / 19:00 başlıyor" geldi (tekrarlayan etkinlik doğru günde).
+  - Windows: uygulama açıldı, senkronizasyon hatasız (gerçek DB'ye test verisi yazılmadı). Gerçek toast Faz 1'de aynı zamanlayıcıyla doğrulanmıştı; etkinlik/doğum günü kaynakları platformdan bağımsız ve birim testli. Etkinlikli bir Windows toast denemesi gerçek DB'ye veri yazmayı gerektirdiği için yapılmadı.
+  - Emülatör test DB'sinde kalanlar: Kosu (her gün), Toplantı, Ayse, Deniz.
 
 ## Şu an yapılan
 
@@ -34,41 +23,16 @@
 
 ## Sonraki adım
 
-**Faz 3 planı — Takvim + Doğum günleri (onaylandı 2026-12-02).** Bitti sayılır: tekrarlayan etkinlik ve doğum günü bildirimi doğru günde geliyor. Her adım ayrı commit:
-1. ~~**Veri + tekrar motoru**~~ ✓ (2026-12-02). Ayrıntılar:
-   - Şema v4 ve migration testi.
-   - `events` tablosu: başlık, not, başlangıç/bitiş UTC, tüm gün, saat dilimi (IANA), RRULE, EXDATE listesi, renk anahtarı.
-   - `people` tablosu: ad, ay, gün, yıl (opsiyonel), not.
-   - Hatırlatmalar mevcut `reminders` tablosunda tutulur (`sourceType` event/birthday + `minutesBefore`).
-   - Tekrar hesabı `rrule` 0.2.18 paketiyle yapılır (saf Dart). Tekrarlar duvar saatine göre açılır, ardından `timezone` ile gerçek ana çevrilir; böylece yaz saati geçişinde saat kaymaz.
-   - Repository'ler ve birim testleri: yaz saati, ayın 31'i, 29 Şubat, haftanın belirli günleri, COUNT/UNTIL, EXDATE.
-2. ~~**Bildirim kaynakları:**~~ ✓ (2026-12-02)
-   - `EventReminderSource` ve `BirthdayReminderSource`; mevcut senkronizasyon servisine bağlanır.
-   - Tüm gün etkinlik ve doğum günü hatırlatması o gün 09:00'da gider. 29 Şubat doğum günü artık yıllarda 28 Şubat'ta kutlanır. Doğum yılı biliniyorsa yaş bildirimde gösterilir.
-   - Kayıt değiştiğinde yeniden senkronize edilir. Planlayıcı testleri yazılır.
-3. ~~**Takvim ekranı:**~~ ✓ (2026-12-02)
-   - Ay ızgarası (Pazartesi başlangıçlı, etkinlik ve doğum günü noktaları) + seçili günün ajandası. ≥1200 px'te ikisi yan yana.
-   - Ay değiştirme oku, kaydırma, "Bugün" düğmesi, masaüstünde ←/→ ile gezinme.
-   - Etkinlik formu: başlık, tüm gün, başlangıç/bitiş, tekrar (Yok / Her gün / Her hafta + gün seçimi / Her ay / Her yıl; aralık; bitiş: hiç / tarihe kadar / N kez), birden çok hatırlatma, renk, not.
-   - Tekrarlayan etkinlik silinirken sorulur: "Yalnızca bu" (EXDATE) veya "Tüm seri".
-4. ~~**Kişiler (doğum günleri):**~~ ✓ (2026-12-02)
-   - Hub'daki Kişiler kartı.
-   - Yaklaşan doğum günleri listesi: kaç gün kaldı, kaç yaşına giriyor.
-   - Form: ad, gün/ay, yıl opsiyonel, hatırlatma (o gün / 1 gün önce / 1 hafta önce), not.
-   - Doğum günleri takvimde kendi rengiyle gösterilir.
-5. **Bağlantılar + doğrulama:**
-   - Hızlı ekle: Etkinlik ve Doğum günü bağlanır; Ctrl+N çalışır.
-   - analyze + test.
-   - Android emülatörde saat ileri alınarak tekrarlayan etkinlik ve doğum günü bildirimi doğru günde mi kontrol edilir.
-   - Windows toast doğrulanır.
-
-**Onaylanan kararlar (2026-12-02):** saatlik gün/hafta zaman çizelgesi Faz 3'te yok (ay + ajanda); tekrarlayan etkinlikte tekil işlem yalnızca silme (EXDATE), düzenleme tüm seriye uygulanır.
-- Faz 2 sonrası küçük işler (istenirse):
+- **Faz 4 — Rutinler + Tablolar** (docs/PLAN.md). Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Kod yazmadan önce adım adım plan çıkarılıp onay alınacak.
+- Faz 3 sonrası küçük işler (istenirse):
+  - Windows'ta etkinlik hatırlatmasıyla gerçek toast denemesi (ayrı bir test DB'si ile, ör. DB yolunu geçersiz kılan bir geliştirici ayarı).
   - Lüks koyu temada SegmentedButton seçili etiket kontrastı.
   - Soğuk açılıştan sonraki ilk dokunuşun yutulması (debug'da görüldü).
   - Kalıcı silmede yetim kapak dosyalarının temizliği (Faz 6).
 
-**Faz 2 dışı açık maddeler:**
+**Faz 3 kararları (2026-12-02):** saatlik gün/hafta zaman çizelgesi yok (ay + ajanda); tekrarlayan etkinlikte tekil işlem yalnızca silme (EXDATE), düzenleme tüm seriye uygulanır.
+
+**Faz dışı açık maddeler:**
 - Mümkünse gerçek Android telefonda test bildirimi (üretici pil optimizasyonları).
 
 ## Bekleyen kararlar
@@ -101,6 +65,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 3 / Adım 4: Kişiler ekranı (yaklaşan doğum günleri, yaş, geri sayım), kişi formu, takvimde doğum günleri; 275 test.
 - 2026-12-02 — Faz 3 / Adım 3: Takvim ekranı (ay ızgarası + ajanda, iki panel, klavye), etkinlik formu (tekrar sayfası, hatırlatmalar, renk), tek tekrar/seri silme; 268 test.
 - 2026-12-02 — Faz 3 / Adım 2: `EventReminderSource` + `BirthdayReminderSource` (09:00 yerel, duvar saatiyle süre), senkron tetikleyicileri, sync zinciri hatası düzeltildi, `TimeZones.device/initForTests`; 250 test.
 - 2026-12-02 — Faz 3 / Adım 1: şema v4 (events, people), tekrar motoru (rrule + timezone, EXDATE), doğum günü hesapları, `SourceReminders`, `TimeZones`; 234 test.

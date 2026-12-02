@@ -1,10 +1,13 @@
+import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/lists/presentation/new_list_item_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// Opens the quick-add sheet (entry point of the central "+" button) and
 /// runs the chosen option with [context] once the sheet is closed.
@@ -43,7 +46,14 @@ class QuickAddSheet extends StatelessWidget {
         colors.notes,
         run: (context) => GoRouter.of(context).push(AppRoutes.newNote),
       ),
-      QuickAddOption(Icons.event_outlined, l10n.quickAddEvent, colors.calendar),
+      QuickAddOption(
+        Icons.event_outlined,
+        l10n.quickAddEvent,
+        colors.calendar,
+        run: (context) => GoRouter.of(
+          context,
+        ).push(AppRoutes.newEvent(CalendarView.dayOf(clock.now(), tz.local))),
+      ),
       QuickAddOption(
         Icons.check_circle_outline,
         l10n.quickAddRoutine,
@@ -59,6 +69,7 @@ class QuickAddSheet extends StatelessWidget {
         Icons.cake_outlined,
         l10n.quickAddBirthday,
         colors.birthdays,
+        run: (context) => GoRouter.of(context).push(AppRoutes.newPerson),
       ),
       QuickAddOption(
         Icons.table_chart_outlined,
