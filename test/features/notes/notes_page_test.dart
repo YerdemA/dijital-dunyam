@@ -53,7 +53,7 @@ void main() {
     await tester.tap(find.text(l10n.navLibrary));
     await tester.pumpAndSettle();
     expect(find.text(l10n.libraryNotesCount(2)), findsOneWidget);
-    expect(find.text(l10n.comingSoon), findsNWidgets(2)); // Tables, People
+    expect(find.text(l10n.comingSoon), findsOneWidget); // Tables
   });
 
   testWidgets('empty state → write a note → it appears in the grid', (

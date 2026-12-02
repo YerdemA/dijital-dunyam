@@ -7,6 +7,7 @@ import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
+import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page_providers.dart';
@@ -33,6 +34,9 @@ class CalendarPage extends ConsumerStatefulWidget {
 
   static ValueKey<String> dayKey(DateTime day) =>
       ValueKey('calendar.day.${day.toIso8601String().substring(0, 10)}');
+
+  static ValueKey<String> birthdayKey(String personId) =>
+      ValueKey('calendar.birthday.$personId');
 
   static ValueKey<String> entryKey(EventOccurrence o) =>
       ValueKey('calendar.entry.${o.event.id}.${o.start.toIso8601String()}');
@@ -318,6 +322,9 @@ class _MonthGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final byDay = ref.watch(monthOccurrencesProvider(month)).value ?? const {};
+    final birthdays =
+        ref.watch(monthBirthdaysProvider(month)).value ?? const {};
+    final birthdayColor = context.colors.birthdays;
     final days = CalendarView.gridDays(month);
     return Column(
       children: [
@@ -334,7 +341,12 @@ class _MonthGrid extends ConsumerWidget {
                       inMonth: day.month == month.month,
                       selected: day == selected,
                       today: day == today,
-                      occurrences: byDay[day] ?? const [],
+                      dots: [
+                        for (final _ in birthdays[day] ?? const <Person>[])
+                          birthdayColor,
+                        for (final o in byDay[day] ?? const <EventOccurrence>[])
+                          o.event.color.resolve(context),
+                      ],
                       onTap: () => onSelect(day),
                     ),
                   ),
@@ -352,7 +364,7 @@ class _DayCell extends StatelessWidget {
     required this.inMonth,
     required this.selected,
     required this.today,
-    required this.occurrences,
+    required this.dots,
     required this.onTap,
     super.key,
   });
@@ -363,7 +375,9 @@ class _DayCell extends StatelessWidget {
   final bool inMonth;
   final bool selected;
   final bool today;
-  final List<EventOccurrence> occurrences;
+
+  /// Marker colors: birthdays first, then events.
+  final List<Color> dots;
   final VoidCallback onTap;
 
   @override
@@ -417,13 +431,13 @@ class _DayCell extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: AppSpacing.xs / 2,
                 children: [
-                  for (final o in occurrences.take(maxDots))
+                  for (final color in dots.take(maxDots))
                     Container(
                       width: AppSizes.eventDot,
                       height: AppSizes.eventDot,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: o.event.color.resolve(context),
+                        color: color,
                       ),
                     ),
                 ],
@@ -456,6 +470,11 @@ class _Agenda extends ConsumerWidget {
       monthOccurrencesProvider(CalendarView.monthOf(day)),
     );
     final list = async.value?[day] ?? const <EventOccurrence>[];
+    final people =
+        ref
+            .watch(monthBirthdaysProvider(CalendarView.monthOf(day)))
+            .value?[day] ??
+        const <Person>[];
 
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -471,7 +490,7 @@ class _Agenda extends ConsumerWidget {
     );
 
     if (!async.hasValue) return Column(children: [header]);
-    if (list.isEmpty) {
+    if (list.isEmpty && people.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -504,6 +523,26 @@ class _Agenda extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: AppSpacing.xxxl * 2),
         children: [
           header,
+          for (final person in people)
+            ListTile(
+              key: CalendarPage.birthdayKey(person.id),
+              leading: Icon(
+                Icons.cake_outlined,
+                color: context.colors.birthdays,
+              ),
+              minLeadingWidth: AppSizes.iconMd,
+              title: Text(
+                person.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(switch (Birthdays.ageOn(person, day)) {
+                final age? => l10n.calendarBirthdayAge(age),
+                null => l10n.calendarBirthday,
+              }),
+              onTap: () =>
+                  GoRouter.of(context).push(AppRoutes.person(person.id)),
+            ),
           for (final o in list)
             _AgendaTile(
               key: CalendarPage.entryKey(o),

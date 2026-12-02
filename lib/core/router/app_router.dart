@@ -1,5 +1,7 @@
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
+import 'package:dijital_dunyam/features/birthdays/presentation/people_page.dart';
+import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
@@ -82,6 +84,10 @@ GoRouter appRouter(Ref ref) {
                 ],
               ),
               GoRoute(
+                path: 'people',
+                builder: (context, state) => const PeoplePage(),
+              ),
+              GoRoute(
                 path: 'lists',
                 builder: (context, state) => const ListsPage(),
                 routes: [
@@ -110,6 +116,16 @@ GoRouter appRouter(Ref ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/people/:personId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['personId']!;
+          return PersonFormPage(
+            personId: id == AppRoutes.newPersonId ? null : id,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.settings,

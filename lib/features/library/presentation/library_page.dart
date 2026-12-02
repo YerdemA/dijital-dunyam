@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ class LibraryPage extends ConsumerWidget {
     final colors = context.colors;
     final noteCount = ref.watch(noteCountProvider).value;
     final listCount = ref.watch(collectionSummariesProvider).value?.length;
+    final peopleCount = ref.watch(peopleProvider).value?.length;
 
     void comingSoon() {
       ScaffoldMessenger.of(context)
@@ -56,9 +58,11 @@ class LibraryPage extends ConsumerWidget {
         key: cardKey('people'),
         icon: Icons.cake_outlined,
         title: l10n.libraryPeopleTitle,
-        subtitle: l10n.comingSoon,
+        subtitle: peopleCount == null
+            ? ''
+            : l10n.libraryPeopleCount(peopleCount),
         accent: colors.birthdays,
-        onTap: comingSoon,
+        onTap: () => context.go(AppRoutes.people),
       ),
     ];
 

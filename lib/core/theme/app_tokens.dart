@@ -79,6 +79,9 @@ abstract final class AppSizes {
   /// Colored bar at the start of an agenda entry.
   static const double eventColorBar = 4;
 
+  /// Day dropdown of the birthday form.
+  static const double dayFieldWidth = 96;
+
   /// Color swatch in the event form.
   static const double colorSwatch = 36;
 }

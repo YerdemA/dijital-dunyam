@@ -1,3 +1,5 @@
+import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
+import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event_recurrence.dart';
@@ -27,5 +29,21 @@ Stream<Map<DateTime, List<EventOccurrence>>> monthOccurrences(
     );
     // Spill-over of long events outside the grid is not needed.
     return {for (final day in days) day: ?all[day]};
+  });
+}
+
+/// Birthdays on the 42 grid days of [month], by day (29 February falls on
+/// 28 February in common years).
+@riverpod
+Stream<Map<DateTime, List<Person>>> monthBirthdays(Ref ref, DateTime month) {
+  final days = CalendarView.gridDays(month);
+  return ref.watch(personRepositoryProvider).watchPeople().map((people) {
+    final result = <DateTime, List<Person>>{};
+    for (final person in people) {
+      for (final day in Birthdays.between(person, days.first, days.last)) {
+        result.putIfAbsent(day, () => []).add(person);
+      }
+    }
+    return result;
   });
 }

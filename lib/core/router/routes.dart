@@ -35,6 +35,18 @@ abstract final class AppRoutes {
   static String item(String collectionId, String id) =>
       '${collection(collectionId)}/items/$id';
 
+  /// People with birthdays (inside the Library tab).
+  static const String people = '$library/people';
+
+  /// Person form path segment for a person who does not exist yet.
+  static const String newPersonId = 'new';
+
+  /// Person form (full screen; reachable from Library and Calendar).
+  static String person(String id) => '/people/$id';
+
+  /// Person form for a new person.
+  static const String newPerson = '/people/$newPersonId';
+
   /// Event form path segment for an event that does not exist yet.
   static const String newEventId = 'new';
 

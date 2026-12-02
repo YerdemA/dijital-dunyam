@@ -1099,5 +1099,146 @@
         "type": "String"
       }
     }
+  },
+  "libraryPeopleCount": "{count, plural, =0{Henüz kimse yok} other{{count} kişi}}",
+  "@libraryPeopleCount": {
+    "description": "Hub card subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleEmptyMessage": "Sevdiklerinin doğum günlerini ekle; günü gelince hatırlatalım.",
+  "@peopleEmptyMessage": {
+    "description": "Empty people list."
+  },
+  "newPerson": "Yeni kişi",
+  "@newPerson": {
+    "description": "Person form title / tooltip."
+  },
+  "editPerson": "Kişiyi düzenle",
+  "@editPerson": {
+    "description": "Person form title."
+  },
+  "personNotFound": "Kişi bulunamadı.",
+  "@personNotFound": {
+    "description": "Opened person no longer exists."
+  },
+  "personNameLabel": "Ad",
+  "@personNameLabel": {
+    "description": "Name field."
+  },
+  "personNameRequired": "Ad gerekli",
+  "@personNameRequired": {
+    "description": "Validation error."
+  },
+  "personBirthday": "Doğum günü",
+  "@personBirthday": {
+    "description": "Birthday section label."
+  },
+  "personDay": "Gün",
+  "@personDay": {
+    "description": "Day dropdown."
+  },
+  "personMonth": "Ay",
+  "@personMonth": {
+    "description": "Month dropdown."
+  },
+  "personYearLabel": "Doğum yılı (isteğe bağlı)",
+  "@personYearLabel": {
+    "description": "Year field."
+  },
+  "personYearInvalid": "{min} ile {max} arasında bir yıl gir",
+  "@personYearInvalid": {
+    "description": "Year out of range.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "personLeapDayInvalid": "Bu yıl 29 Şubat yok",
+  "@personLeapDayInvalid": {
+    "description": "29 Feb in a common year."
+  },
+  "personReminders": "Hatırlatmalar",
+  "@personReminders": {
+    "description": "Reminder section label."
+  },
+  "personNoteLabel": "Not",
+  "@personNoteLabel": {
+    "description": "Person note field."
+  },
+  "personDelete": "Kişiyi sil",
+  "@personDelete": {
+    "description": "Menu action."
+  },
+  "personDeleted": "Kişi silindi",
+  "@personDeleted": {
+    "description": "Snackbar."
+  },
+  "birthdayToday": "Bugün",
+  "@birthdayToday": {
+    "description": "Days left: today."
+  },
+  "birthdayTomorrow": "Yarın",
+  "@birthdayTomorrow": {
+    "description": "Days left: tomorrow."
+  },
+  "birthdayInDays": "{n} gün sonra",
+  "@birthdayInDays": {
+    "description": "Days left.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "personTurnsAge": "{age} yaşına girecek",
+  "@personTurnsAge": {
+    "description": "Upcoming age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "personTurnsAgeToday": "{age} yaşına giriyor",
+  "@personTurnsAgeToday": {
+    "description": "Age reached today.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "personSubtitle": "{date} · {detail}",
+  "@personSubtitle": {
+    "description": "Date and age in the people list.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarBirthday": "Doğum günü",
+  "@calendarBirthday": {
+    "description": "Agenda subtitle of a birthday."
+  },
+  "calendarBirthdayAge": "Doğum günü · {age} yaş",
+  "@calendarBirthdayAge": {
+    "description": "Agenda subtitle of a birthday with the age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
   }
 }

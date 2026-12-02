@@ -34,9 +34,8 @@ class BirthdayReminderSource implements ReminderSource {
     }
 
     final firstDay = localDate(from);
-    final lastDay = localDate(
-      to,
-    ).add(const Duration(minutes: SourceReminders.maxMinutesBefore));
+    final lastDay = localDate(to)
+        .add(const Duration(minutes: SourceReminders.maxMinutesBefore));
 
     final result = <ReminderOccurrence>[];
     for (final person in await _people.getPeople()) {

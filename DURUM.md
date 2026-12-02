@@ -2,39 +2,31 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 3/5 ✓, sıradaki Adım 4)
+**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 4/5 ✓, sıradaki Adım 5)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 3 / Adım 3: Takvim ekranı ✓.**
-  - `features/calendar/presentation/calendar_page.dart`:
-    - Pazartesi başlangıçlı 6 haftalık ay ızgarası (`PageView`, kaydırarak ay değişir), güne en çok 3 renkli nokta.
-    - Seçili günün ajandası: renk çubuğu, "09:00 – 10:00" / "Tüm gün", tekrar ikonu.
-    - ≥1200 px'te ızgara + ajanda yan yana (sağda `listPaneWidth`).
-    - ‹ › ve "Bugün" düğmeleri; ←/→ gün, ↑/↓ hafta (ay dışına çıkınca ızgara da kayar); Ctrl+N seçili güne yeni etkinlik.
-    - Uzun basma / sağ tık → "Etkinliği sil".
-  - `event_form_page.dart` (`/calendar/events/:id?date=&occurrence=`):
-    - Başlık, tüm gün anahtarı, başlangıç/bitiş tarih+saat. Başlangıç kayınca süre korunuyor; bitiş başlangıçtan önce olamıyor.
-    - Tekrar satırı → `recurrence_sheet.dart` (Yok/Günlük/Haftalık+günler/Aylık/Yıllık, sıklık, bitiş: hiç / tarihte / N kez).
-    - Hatırlatma çipleri: ekle/kaldır.
-      - Saatli: başlarken, 5/10/15/30 dk, 1/2 saat, 1/2 gün, 1 hafta.
-      - Tüm gün: o gün / 1 gün / 2 gün / 1 hafta önce, hepsi 09:00.
-    - Renk (takvim rengi + 8), not.
-    - Geri/Esc ile kaydediyor, "Kaydet" de var.
-    - Seri etkinlikte "Değişiklikler tüm seriye uygulanır" notu.
-  - Silme (`event_actions.dart`): tekrarlayan etkinlikte "Yalnızca bu" (EXDATE) / "Tüm seri" seçimi; ikisi de "Geri al"lı.
-  - `domain/recurrence_spec.dart`: form seçimleri ↔ RRULE. Form dışı kurallar (BYMONTHDAY vb.) "Özel tekrar" olarak korunuyor. UNTIL son günün 23:59:59'u (duvar saati).
-  - `calendar_view.dart`: ızgara günleri, bir etkinliğin hangi günleri kapsadığı (gece yarısı biten ertesi güne taşmaz) ve güne göre gruplama. `calendar_page_providers.dart`: ay başına `monthOccurrences` akışı.
-  - Tokenlar: `calendarCellMinHeight`, `calendarDayBadge`, `eventDot`, `eventColorBar`, `colorSwatch`; `AppPalette.eventHues` (not renkleriyle aynı). Kullanılmayan `emptyCalendarMessage` ARB'den çıktı.
-  - **Tahminle seçtiğim varsayılanlar** (istenirse değişir):
-    - Yeni saatli etkinlikte "10 dk önce", tüm günde "o gün 09:00" hatırlatması.
-    - Bugün için yeni etkinlik bir sonraki tam saatte başlıyor, diğer günlerde 09:00'da; süre 1 saat.
-  - Testler: 268 yeşil (+18: RRULE dönüşümü 3, takvim hesapları 4, ekran 11), analyze temiz.
-  - Doğrulama:
-    - Windows geniş pencere koyu temada ✓ (ekran görüntüsü).
-    - Android emülatörde: etkinlik ekleme, günlük tekrar, noktalar, uzun basma → "Yalnızca bu" sil + Geri al ✓. Bildirim senkronu 14 hatırlatma planladı; tek tekrar silinince 1 iptal, 13 korundu ✓.
-    - Emülatörün test veritabanında "Kosu" etkinliği kaldı.
+- 2026-12-02 — **Faz 3 / Adım 4: Kişiler (doğum günleri) ✓.**
+  - Kütüphane'deki Kişiler kartı çalışıyor ("{n} kişi" / "Henüz kimse yok").
+  - `features/birthdays/presentation/people_page.dart` (`/library/people`):
+    - Kişiler bir sonraki doğum gününe göre sıralı; aynı gün olanlar ada göre.
+    - Satırda "10 Aralık · 36 yaşına girecek" (yıl yoksa yalnızca tarih) ve sağda "Bugün / Yarın / N gün sonra". Bugün doğum günü olanın simgesi pasta, yazısı vurgulu.
+    - Boş durum ekranı var; uzun basma / sağ tık → sil (Geri al'lı); Ctrl+N yeni kişi.
+  - `person_form_page.dart` (`/people/:id`, tam ekran, Kütüphane'den ve Takvim'den açılıyor):
+    - Ad, gün + ay açılır listeleri (ay değişince gün sığmıyorsa son güne çekiliyor), doğum yılı (isteğe bağlı, yalnızca rakam).
+    - Hatırlatma çipleri: o gün / 1 gün önce / 1 hafta önce, hepsi 09:00. Not alanı.
+    - Geçersiz yıl (1900–bu yıl dışı, artık olmayan yılda 29 Şubat) hata olarak gösteriliyor ve form kapanmıyor; yazılan kaybolmuyor.
+    - Menüden silme (Geri al'lı).
+  - Takvim:
+    - `monthBirthdays` provider'ı eklendi.
+    - Izgarada doğum günleri pembe nokta (önce doğum günleri, sonra etkinlikler; en fazla 3 nokta).
+    - Ajandada pasta simgesiyle "Doğum günü · 36 yaş"; dokununca kişi formu açılıyor.
+  - Token: `dayFieldWidth`. Testler: 275 yeşil (+7 ekran testi), analyze temiz.
+  - Android emülatörde: boş durum → kişi ekleme → listede "Bugün · 36 yaşına giriyor" → takvimde pembe nokta + ajanda ✓.
+    - Bugünün 09:00'u geçtiği için bildirim planlanmadı; bu doğru davranış.
+    - Emülatör test DB'sinde "Ayse" kaldı.
+    - Not: uygulama yüklenirken ekrana kör dokunuş Google Lens'i açtı; kapatıldı.
 
 ## Şu an yapılan
 
@@ -59,7 +51,7 @@
    - Ay değiştirme oku, kaydırma, "Bugün" düğmesi, masaüstünde ←/→ ile gezinme.
    - Etkinlik formu: başlık, tüm gün, başlangıç/bitiş, tekrar (Yok / Her gün / Her hafta + gün seçimi / Her ay / Her yıl; aralık; bitiş: hiç / tarihe kadar / N kez), birden çok hatırlatma, renk, not.
    - Tekrarlayan etkinlik silinirken sorulur: "Yalnızca bu" (EXDATE) veya "Tüm seri".
-4. **Kişiler (doğum günleri):**
+4. ~~**Kişiler (doğum günleri):**~~ ✓ (2026-12-02)
    - Hub'daki Kişiler kartı.
    - Yaklaşan doğum günleri listesi: kaç gün kaldı, kaç yaşına giriyor.
    - Form: ad, gün/ay, yıl opsiyonel, hatırlatma (o gün / 1 gün önce / 1 hafta önce), not.
@@ -109,6 +101,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 3 / Adım 3: Takvim ekranı (ay ızgarası + ajanda, iki panel, klavye), etkinlik formu (tekrar sayfası, hatırlatmalar, renk), tek tekrar/seri silme; 268 test.
 - 2026-12-02 — Faz 3 / Adım 2: `EventReminderSource` + `BirthdayReminderSource` (09:00 yerel, duvar saatiyle süre), senkron tetikleyicileri, sync zinciri hatası düzeltildi, `TimeZones.device/initForTests`; 250 test.
 - 2026-12-02 — Faz 3 / Adım 1: şema v4 (events, people), tekrar motoru (rrule + timezone, EXDATE), doğum günü hesapları, `SourceReminders`, `TimeZones`; 234 test.
 - 2026-12-02 — Faz 2 / Adım 5: hızlı ekle → Liste öğesi, Listeler iki panel (≥1200 px), Ctrl+N/Ctrl+F/Esc (`PageShortcuts`), arama çubuğu genişliği; 200 test. Faz 2 tamamlandı.
