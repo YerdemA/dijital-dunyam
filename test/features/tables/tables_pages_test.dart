@@ -1,0 +1,410 @@
+import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
+import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
+import 'package:dijital_dunyam/core/theme/app_tokens.dart';
+import 'package:dijital_dunyam/core/widgets/text_input_dialog.dart';
+import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
+import 'package:dijital_dunyam/features/tables/data/drift_grid_repository.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_cell_dialog.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:dijital_dunyam/features/tables/presentation/new_grid_flow.dart';
+import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_table.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  final l10n = AppLocalizationsTr();
+  const phone = Size(400, 860);
+
+  Future<DriftGridRepository> openTables(
+    WidgetTester tester, {
+    Future<void> Function(DriftGridRepository repo)? seed,
+    Size size = phone,
+  }) async {
+    final deps = TestDeps();
+    final repo = DriftGridRepository(deps.db);
+    if (seed != null) await tester.runAsync(() => seed(repo));
+    await tester.pumpAppAt(size, deps: deps);
+    await tester.tap(find.text(l10n.navLibrary));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(LibraryPage.cardKey('tables')));
+    await tester.pumpAndSettle();
+    return repo;
+  }
+
+  Future<List<Grid>> grids(
+    WidgetTester tester,
+    DriftGridRepository repo,
+  ) async => (await tester.runAsync(repo.getGrids))!;
+
+  Future<Grid> only(WidgetTester tester, DriftGridRepository repo) async =>
+      (await grids(tester, repo)).single;
+
+  Future<List<GridCell>> cells(
+    WidgetTester tester,
+    DriftGridRepository repo,
+    String id,
+  ) async => (await tester.runAsync(() => repo.getCells(id)))!;
+
+  Future<void> tapKey(WidgetTester tester, Key key) async {
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+  }
+
+  List<String> labels(List<GridLine> lines) => [for (final l in lines) l.label];
+
+  Future<Grid> createFromTemplate(
+    WidgetTester tester,
+    DriftGridRepository repo,
+    GridKind kind,
+  ) async {
+    await tapKey(tester, TablesPage.newTableKey);
+    await tapKey(tester, gridTemplateKey(kind));
+    return await only(tester, repo);
+  }
+
+  testWidgets('empty state; the library card counts tables', (tester) async {
+    await openTables(tester);
+    expect(find.text(l10n.emptyTablesMessage), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.libraryTablesCount(0)), findsOneWidget);
+  });
+
+  testWidgets('timetable template: weekdays × 8 lessons, opens the editor', (
+    tester,
+  ) async {
+    final repo = await openTables(tester);
+    await tester.tap(find.text(l10n.emptyAddFirst));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.tableTemplatePrompt), findsOneWidget);
+    await tapKey(tester, gridTemplateKey(GridKind.lessons));
+
+    final g = await only(tester, repo);
+    expect(g.name, 'Ders programı');
+    expect(g.kind, GridKind.lessons);
+    expect(labels(g.columns), [
+      'Pazartesi',
+      'Salı',
+      'Çarşamba',
+      'Perşembe',
+      'Cuma',
+    ]);
+    expect(labels(g.rows), [for (var n = 1; n <= 8; n++) '$n. ders']);
+    expect(find.byType(GridEditorPage), findsOneWidget);
+    expect(find.text('Pazartesi'), findsOneWidget);
+    expect(find.text('1. ders'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TablesPage.cardKey(g.id)), findsOneWidget);
+    expect(find.text(l10n.gridSize(8, 5)), findsOneWidget);
+  });
+
+  testWidgets('sport and blank templates', (tester) async {
+    final repo = await openTables(tester);
+    final sport = await createFromTemplate(tester, repo, GridKind.sport);
+    expect(labels(sport.columns), hasLength(7));
+    expect(sport.columns.last.label, 'Pazar');
+    expect(labels(sport.rows), [
+      '1. hareket',
+      '2. hareket',
+      '3. hareket',
+      '4. hareket',
+    ]);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tapKey(tester, TablesPage.newTableKey);
+    await tapKey(tester, gridTemplateKey(GridKind.blank));
+    final blank = (await grids(
+      tester,
+      repo,
+    )).firstWhere((g) => g.kind == GridKind.blank);
+    expect(blank.name, 'Boş tablo');
+    expect(labels(blank.rows), ['1', '2', '3']);
+    expect(labels(blank.columns), ['A', 'B', 'C']);
+  });
+
+  testWidgets('a cell gets text and color, then is cleared', (tester) async {
+    final repo = await openTables(tester);
+    final g = await createFromTemplate(tester, repo, GridKind.lessons);
+    final r = g.rows.first;
+    final c = g.columns[1];
+
+    await tapKey(tester, GridTable.cellKey(r.id, c.id));
+    expect(find.text('1. ders · Salı'), findsOneWidget);
+    await tester.enterText(find.byKey(GridCellDialogKeys.field), ' Matematik ');
+    await tapKey(tester, GridCellDialogKeys.color(GridCellColor.blue));
+    await tapKey(tester, GridCellDialogKeys.save);
+    expect(await cells(tester, repo, g.id), [
+      GridCell(
+        rowId: r.id,
+        columnId: c.id,
+        text: 'Matematik',
+        color: GridCellColor.blue,
+      ),
+    ]);
+    expect(find.text('Matematik'), findsOneWidget);
+
+    // Cancel keeps it.
+    await tapKey(tester, GridTable.cellKey(r.id, c.id));
+    await tester.enterText(find.byKey(GridCellDialogKeys.field), 'Fizik');
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text('Matematik'), findsOneWidget);
+
+    await tapKey(tester, GridTable.cellKey(r.id, c.id));
+    await tapKey(tester, GridCellDialogKeys.clear);
+    expect(await cells(tester, repo, g.id), isEmpty);
+    expect(find.text('Matematik'), findsNothing);
+  });
+
+  testWidgets('header menu: insert, rename and delete a column with undo', (
+    tester,
+  ) async {
+    final repo = await openTables(tester, size: const Size(1200, 800));
+    final g = await createFromTemplate(tester, repo, GridKind.lessons);
+    final cuma = g.columns.last;
+
+    // Cuma → insert to its right: the next day.
+    await tapKey(tester, GridTable.headerKey(GridAxis.column, cuma.id));
+    await tapKey(tester, GridEditorPage.insertAfterKey);
+    expect(
+      (await only(tester, repo)).columns.map((l) => l.label).last,
+      'Cumartesi',
+    );
+
+    // Rename Pazartesi.
+    final pzt = g.columns.first;
+    await tapKey(tester, GridTable.headerKey(GridAxis.column, pzt.id));
+    await tapKey(tester, GridEditorPage.renameLineKey);
+    await tester.enterText(find.byKey(textInputDialogFieldKey), 'Pzt');
+    await tester.tap(find.text(l10n.save));
+    await tester.pumpAndSettle();
+    expect((await only(tester, repo)).columns.first.label, 'Pzt');
+    expect(find.text('Pzt'), findsOneWidget);
+
+    // Delete it (with a cell), then undo.
+    await tester.runAsync(
+      () => repo.setCell(g.id, g.rows.first.id, pzt.id, text: 'Tarih'),
+    );
+    await tester.pumpAndSettle();
+    await tapKey(tester, GridTable.headerKey(GridAxis.column, pzt.id));
+    await tapKey(tester, GridEditorPage.deleteLineKey);
+    expect(find.text(l10n.gridColumnDeleted), findsOneWidget);
+    expect((await only(tester, repo)).columns, hasLength(5));
+    expect(await cells(tester, repo, g.id), isEmpty);
+    await tester.tap(find.text(l10n.undo));
+    await tester.pumpAndSettle();
+    final restored = await only(tester, repo);
+    expect(restored.columns.first.label, 'Pzt');
+    expect((await cells(tester, repo, g.id)).single.text, 'Tarih');
+  });
+
+  testWidgets('rows: "+" adds the next lesson; insert above; last stays', (
+    tester,
+  ) async {
+    final r = await openTables(
+      tester,
+      seed: (repo) => repo.createGrid(
+        name: 'Tek',
+        kind: GridKind.lessons,
+        rows: ['1. ders'],
+        columns: ['Pazartesi'],
+      ),
+    );
+    final g = await only(tester, r);
+    await tester.tap(find.text('Tek'));
+    await tester.pumpAndSettle();
+
+    // The only row cannot be deleted.
+    await tapKey(tester, GridTable.headerKey(GridAxis.row, g.rows.single.id));
+    final delete = tester.widget<PopupMenuItem<Object?>>(
+      find.byKey(GridEditorPage.deleteLineKey),
+    );
+    expect(delete.enabled, isFalse);
+    await tapKey(tester, GridEditorPage.insertBeforeKey);
+    expect(labels((await only(tester, r)).rows), ['2. ders', '1. ders']);
+
+    await tapKey(tester, GridTable.addRowKey);
+    expect(labels((await only(tester, r)).rows), [
+      '2. ders',
+      '1. ders',
+      '3. ders',
+    ]);
+    await tapKey(tester, GridTable.addColumnKey);
+    expect(labels((await only(tester, r)).columns), ['Pazartesi', 'Salı']);
+  });
+
+  testWidgets('rename and delete the table from the editor, with undo', (
+    tester,
+  ) async {
+    final repo = await openTables(tester);
+    final g = await createFromTemplate(tester, repo, GridKind.blank);
+
+    await tapKey(tester, GridEditorPage.titleKey);
+    await tester.enterText(find.byKey(textInputDialogFieldKey), '9-A');
+    await tester.tap(find.text(l10n.save));
+    await tester.pumpAndSettle();
+    expect((await only(tester, repo)).name, '9-A');
+
+    await tapKey(tester, GridEditorPage.menuKey);
+    await tapKey(tester, GridEditorPage.deleteKey);
+    expect(find.byType(TablesPage), findsOneWidget);
+    expect(find.text(l10n.tableDeleted), findsOneWidget);
+    expect(await grids(tester, repo), isEmpty);
+    await tester.tap(find.text(l10n.undo));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TablesPage.cardKey(g.id)), findsOneWidget);
+    expect(find.text('9-A'), findsOneWidget);
+  });
+
+  testWidgets('right-click delete in the list', (tester) async {
+    final repo = await openTables(
+      tester,
+      seed: (repo) => repo.createGrid(
+        name: 'Spor',
+        kind: GridKind.sport,
+        rows: ['1'],
+        columns: ['A'],
+      ),
+    );
+    await tester.tap(find.text('Spor'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.tableDelete));
+    await tester.pumpAndSettle();
+    expect(await grids(tester, repo), isEmpty);
+    expect(find.text(l10n.emptyTablesMessage), findsOneWidget);
+  });
+
+  testWidgets('zoom: buttons and Ctrl +/−/0 resize the cells', (tester) async {
+    final repo = await openTables(tester);
+    final g = await createFromTemplate(tester, repo, GridKind.blank);
+    final cell = find.byKey(GridTable.cellKey(g.rows[0].id, g.columns[0].id));
+    double width() => tester.getSize(cell).width;
+    expect(width(), AppSizes.gridCellWidth);
+
+    await tapKey(tester, GridEditorPage.zoomInKey);
+    expect(width(), closeTo(AppSizes.gridCellWidth * 1.2, 0.01));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.minus);
+    await tester.sendKeyEvent(LogicalKeyboardKey.minus);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(width(), closeTo(AppSizes.gridCellWidth * 0.8, 0.01));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit0);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(width(), AppSizes.gridCellWidth);
+
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.byKey(GridEditorPage.zoomOutKey));
+    }
+    await tester.pumpAndSettle();
+    expect(width(), closeTo(AppSizes.gridCellWidth * 0.6, 0.01));
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(GridEditorPage.zoomOutKey))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('headers stay while the table scrolls', (tester) async {
+    final repo = await openTables(
+      tester,
+      seed: (repo) => repo.createGrid(
+        name: 'Uzun',
+        kind: GridKind.lessons,
+        rows: [for (var n = 1; n <= 20; n++) '$n'],
+        columns: GridTemplates.dayNames(l10n),
+      ),
+    );
+    final g = await only(tester, repo);
+    await tester.tap(find.text('Uzun'));
+    await tester.pumpAndSettle();
+    final monday = find.byKey(
+      GridTable.headerKey(GridAxis.column, g.columns.first.id),
+    );
+    final lesson1 = find.byKey(
+      GridTable.headerKey(GridAxis.row, g.rows.first.id),
+    );
+    final cell = find.byKey(
+      GridTable.cellKey(g.rows.first.id, g.columns.first.id),
+    );
+    final mondayAt = tester.getTopLeft(monday);
+    final lessonAt = tester.getTopLeft(lesson1);
+    final cellAt = tester.getTopLeft(cell);
+
+    await tester.drag(find.byType(GridTable), const Offset(-150, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(cell).dx, lessThan(cellAt.dx));
+    expect(tester.getTopLeft(cell).dy, lessThan(cellAt.dy));
+    // The header row stays on top, the header column on the left.
+    expect(tester.getTopLeft(monday).dy, mondayAt.dy);
+    expect(tester.getTopLeft(monday).dx, lessThan(mondayAt.dx));
+    expect(tester.getTopLeft(lesson1).dx, lessonAt.dx);
+    expect(tester.getTopLeft(lesson1).dy, lessThan(lessonAt.dy));
+  });
+
+  testWidgets('quick add "Tablo" creates a table and opens it', (tester) async {
+    final deps = TestDeps();
+    final repo = DriftGridRepository(deps.db);
+    await tester.pumpAppAt(phone, deps: deps);
+    await tester.tap(find.byKey(AdaptiveScaffold.fabKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.quickAddTable));
+    await tester.pumpAndSettle();
+    await tapKey(tester, gridTemplateKey(GridKind.sport));
+    expect(find.byType(GridEditorPage), findsOneWidget);
+    expect((await only(tester, repo)).kind, GridKind.sport);
+  });
+
+  test('new line labels', () {
+    final now = DateTime.utc(2026);
+    Grid grid(GridKind kind, List<String> columns) => Grid(
+      id: 'g',
+      name: 'n',
+      kind: kind,
+      rows: [const GridLine(id: 'r', label: '1')],
+      columns: [
+        for (final (i, c) in columns.indexed) GridLine(id: '$i', label: c),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    );
+    final week = grid(GridKind.sport, GridTemplates.dayNames(l10n));
+    expect(
+      GridTemplates.newLine(l10n, week, GridAxis.column, 7),
+      'H',
+      reason: 'all days taken → a letter',
+    );
+    final days = grid(GridKind.lessons, ['Cuma']);
+    expect(GridTemplates.newLine(l10n, days, GridAxis.column, 1), 'Cumartesi');
+    expect(GridTemplates.newLine(l10n, days, GridAxis.column, 0), 'A');
+    expect(GridTemplates.newLine(l10n, days, GridAxis.row, 1), '2. ders');
+    expect(
+      GridTemplates.newLine(l10n, grid(GridKind.blank, ['A']), GridAxis.row, 1),
+      '2',
+    );
+    expect([0, 1, 25, 26, 27, 51, 52, 701, 702].map(GridTemplates.letter), [
+      'A',
+      'B',
+      'Z',
+      'AA',
+      'AB',
+      'AZ',
+      'BA',
+      'ZZ',
+      'AAA',
+    ]);
+  });
+}

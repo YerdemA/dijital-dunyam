@@ -13,7 +13,7 @@ import '../../helpers/pump_app.dart';
 void main() {
   final l10n = AppLocalizationsTr();
 
-  testWidgets('shows the six item types; unfinished ones say "Yakında"', (
+  testWidgets('shows the six item types; "Tablo" asks for a template', (
     tester,
   ) async {
     await tester.pumpAppAt(const Size(400, 800));
@@ -34,7 +34,8 @@ void main() {
     await tester.tap(find.text(l10n.quickAddTable));
     await tester.pumpAndSettle();
     expect(find.byType(QuickAddSheet), findsNothing);
-    expect(find.text(l10n.comingSoon), findsOneWidget);
+    expect(find.text(l10n.tableTemplatePrompt), findsOneWidget);
+    expect(find.text(l10n.comingSoon), findsNothing);
   });
 
   testWidgets('"Etkinlik" opens a new event on today', (tester) async {

@@ -11,6 +11,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -184,6 +185,40 @@ void main() {
           expect(people.single.name, 'Ayşe');
           expect(await newDb.select(newDb.routines).get(), isEmpty);
           expect(await newDb.select(newDb.routineLogs).get(), isEmpty);
+        },
+      );
+    },
+  );
+
+  test(
+    'migration from v5 to v6 keeps routines and adds table tables',
+    () async {
+      const at = '2026-12-03T09:00:00.000Z';
+      await verifier.testWithDataIntegrity(
+        oldVersion: 5,
+        newVersion: 6,
+        createOld: v5.DatabaseAtV5.new,
+        createNew: v6.DatabaseAtV6.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.routines,
+            v5.RoutinesCompanion.insert(
+              id: '0b8c9d3e-5555-4c2a-9a55-000000000001',
+              createdAt: at,
+              updatedAt: at,
+              name: 'Su iç',
+              frequency: 'daily',
+              startDate: '2026-12-01T00:00:00.000Z',
+              icon: 'water',
+            ),
+          );
+        },
+        validateItems: (newDb) async {
+          final routines = await newDb.select(newDb.routines).get();
+          expect(routines.single.name, 'Su iç');
+          expect(await newDb.select(newDb.grids).get(), isEmpty);
+          expect(await newDb.select(newDb.gridCells).get(), isEmpty);
         },
       );
     },

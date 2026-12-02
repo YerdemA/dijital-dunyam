@@ -13,6 +13,8 @@ import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_form_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -103,6 +105,19 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: 'people',
                 builder: (context, state) => const PeoplePage(),
+              ),
+              GoRoute(
+                path: 'tables',
+                builder: (context, state) => const TablesPage(),
+                routes: [
+                  // Full screen above the navigation bar.
+                  GoRoute(
+                    path: ':gridId',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) =>
+                        GridEditorPage(gridId: state.pathParameters['gridId']!),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'lists',

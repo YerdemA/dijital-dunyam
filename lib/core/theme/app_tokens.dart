@@ -84,6 +84,17 @@ abstract final class AppSizes {
 
   /// Color swatch in the event form.
   static const double colorSwatch = 36;
+
+  /// Table editor cells at 100 % zoom (scaled by zoom and system text size).
+  static const double gridCellWidth = 112;
+  static const double gridCellHeight = 56;
+  static const double gridHeaderWidth = 80;
+  static const double gridHeaderHeight = 48;
+
+  /// Table editor zoom range and step.
+  static const double gridZoomMin = 0.6;
+  static const double gridZoomMax = 2;
+  static const double gridZoomStep = 0.2;
 }
 
 /// Non-animation durations.

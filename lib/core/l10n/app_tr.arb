@@ -1502,5 +1502,221 @@
         "type": "int"
       }
     }
+  },
+  "libraryTablesCount": "{count, plural, =0{Henüz tablo yok} other{{count} tablo}}",
+  "@libraryTablesCount": {
+    "description": "Hub card subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyTablesMessage": "Ders ya da spor programını tablo olarak tut.",
+  "@emptyTablesMessage": {
+    "description": "Empty tables list."
+  },
+  "newTable": "Yeni tablo",
+  "@newTable": {
+    "description": "Create a table (button, sheet title)."
+  },
+  "tableTemplatePrompt": "Nasıl bir tablo?",
+  "@tableTemplatePrompt": {
+    "description": "Template sheet title."
+  },
+  "gridKindLessons": "Ders programı",
+  "@gridKindLessons": {
+    "description": "Template / default name: class timetable."
+  },
+  "gridKindLessonsHint": "Pazartesi–Cuma, 8 ders",
+  "@gridKindLessonsHint": {
+    "description": "Template description."
+  },
+  "gridKindSport": "Spor programı",
+  "@gridKindSport": {
+    "description": "Template / default name: workout plan."
+  },
+  "gridKindSportHint": "7 gün, 4 hareket",
+  "@gridKindSportHint": {
+    "description": "Template description."
+  },
+  "gridKindBlank": "Boş tablo",
+  "@gridKindBlank": {
+    "description": "Template / default name: empty table."
+  },
+  "gridKindBlankHint": "3 × 3, istediğin gibi doldur",
+  "@gridKindBlankHint": {
+    "description": "Template description."
+  },
+  "gridLessonRow": "{n}. ders",
+  "@gridLessonRow": {
+    "description": "Row label in a timetable.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gridSportRow": "{n}. hareket",
+  "@gridSportRow": {
+    "description": "Row label in a workout plan.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gridSize": "{rows} satır · {columns} sütun",
+  "@gridSize": {
+    "description": "Table size in the list.",
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "tableNotFound": "Bu tablo bulunamadı.",
+  "@tableNotFound": {
+    "description": "Editor: the table was deleted."
+  },
+  "tableNameLabel": "Tablo adı",
+  "@tableNameLabel": {
+    "description": "Rename dialog field."
+  },
+  "tableRename": "Adını değiştir",
+  "@tableRename": {
+    "description": "Menu: rename the table."
+  },
+  "tableDelete": "Tabloyu sil",
+  "@tableDelete": {
+    "description": "Menu: delete the table."
+  },
+  "tableDeleted": "Tablo silindi",
+  "@tableDeleted": {
+    "description": "Snackbar after deleting a table."
+  },
+  "tableMenu": "Tablo seçenekleri",
+  "@tableMenu": {
+    "description": "Tooltip of the editor's menu."
+  },
+  "zoomIn": "Büyüt",
+  "@zoomIn": {
+    "description": "Editor: zoom in."
+  },
+  "zoomOut": "Küçült",
+  "@zoomOut": {
+    "description": "Editor: zoom out."
+  },
+  "gridAddRow": "Satır ekle",
+  "@gridAddRow": {
+    "description": "Add a row at the end."
+  },
+  "gridAddColumn": "Sütun ekle",
+  "@gridAddColumn": {
+    "description": "Add a column at the end."
+  },
+  "gridInsertAbove": "Üstüne satır ekle",
+  "@gridInsertAbove": {
+    "description": "Row header menu."
+  },
+  "gridInsertBelow": "Altına satır ekle",
+  "@gridInsertBelow": {
+    "description": "Row header menu."
+  },
+  "gridInsertLeft": "Soluna sütun ekle",
+  "@gridInsertLeft": {
+    "description": "Column header menu."
+  },
+  "gridInsertRight": "Sağına sütun ekle",
+  "@gridInsertRight": {
+    "description": "Column header menu."
+  },
+  "gridRenameRow": "Satırı adlandır",
+  "@gridRenameRow": {
+    "description": "Row header menu / dialog title."
+  },
+  "gridRenameColumn": "Sütunu adlandır",
+  "@gridRenameColumn": {
+    "description": "Column header menu / dialog title."
+  },
+  "gridDeleteRow": "Satırı sil",
+  "@gridDeleteRow": {
+    "description": "Row header menu."
+  },
+  "gridDeleteColumn": "Sütunu sil",
+  "@gridDeleteColumn": {
+    "description": "Column header menu."
+  },
+  "gridRowDeleted": "Satır silindi",
+  "@gridRowDeleted": {
+    "description": "Snackbar after deleting a row."
+  },
+  "gridColumnDeleted": "Sütun silindi",
+  "@gridColumnDeleted": {
+    "description": "Snackbar after deleting a column."
+  },
+  "gridLineLabel": "Başlık",
+  "@gridLineLabel": {
+    "description": "Row/column title field."
+  },
+  "gridMaxLines": "En fazla {max} satır ve {max} sütun olabilir.",
+  "@gridMaxLines": {
+    "description": "Line limit reached.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "gridCellTitle": "{row} · {column}",
+  "@gridCellTitle": {
+    "description": "Cell dialog title: row and column headers.",
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "gridCellHint": "Ders, hareket ya da not",
+  "@gridCellHint": {
+    "description": "Cell text field hint."
+  },
+  "gridCellColor": "Hücre rengi",
+  "@gridCellColor": {
+    "description": "Cell color picker label."
+  },
+  "gridCellClear": "Temizle",
+  "@gridCellClear": {
+    "description": "Clear the cell (text and color)."
+  },
+  "gridCellLabel": "{row}, {column}: {text}",
+  "@gridCellLabel": {
+    "description": "Screen reader label of a cell.",
+    "placeholders": {
+      "row": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "gridHeaderLabel": "{label} — seçenekler",
+  "@gridHeaderLabel": {
+    "description": "Screen reader label of a header.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   }
 }

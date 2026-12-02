@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
+import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,12 +23,7 @@ class LibraryPage extends ConsumerWidget {
     final noteCount = ref.watch(noteCountProvider).value;
     final listCount = ref.watch(collectionSummariesProvider).value?.length;
     final peopleCount = ref.watch(peopleProvider).value?.length;
-
-    void comingSoon() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
-    }
+    final tableCount = ref.watch(gridsProvider).value?.length;
 
     final cards = [
       _HubCard(
@@ -50,9 +46,9 @@ class LibraryPage extends ConsumerWidget {
         key: cardKey('tables'),
         icon: Icons.table_chart_outlined,
         title: l10n.libraryTablesTitle,
-        subtitle: l10n.comingSoon,
+        subtitle: tableCount == null ? '' : l10n.libraryTablesCount(tableCount),
         accent: colors.tables,
-        onTap: comingSoon,
+        onTap: () => context.go(AppRoutes.tables),
       ),
       _HubCard(
         key: cardKey('people'),

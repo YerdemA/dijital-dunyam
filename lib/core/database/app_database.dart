@@ -13,6 +13,8 @@ import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/routines/data/routines_tables.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/settings/data/app_settings_table.dart';
+import 'package:dijital_dunyam/features/tables/data/grids_tables.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -36,6 +38,8 @@ part 'app_database.g.dart';
     People,
     Routines,
     RoutineLogs,
+    Grids,
+    GridCells,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -44,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'dijital_dunyam';
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +80,12 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.routineLogs);
         await m.createIndex(schema.routineLogsSlot);
         await m.createIndex(schema.routineLogsDay);
+      },
+      // v6: user tables (timetables) and their cells.
+      from5To6: (m, schema) async {
+        await m.createTable(schema.grids);
+        await m.createTable(schema.gridCells);
+        await m.createIndex(schema.gridCellsPosition);
       },
     ),
     beforeOpen: (details) async {

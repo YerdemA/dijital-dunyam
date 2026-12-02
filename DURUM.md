@@ -2,31 +2,32 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 4 — Rutinler + Tablolar (plan onaylandı 2026-12-02; Adım 3/5 ✓, sıradaki Adım 4)
+**Aktif faz:** Faz 4 — Rutinler + Tablolar (plan onaylandı 2026-12-02; Adım 4/5 ✓, sıradaki Adım 5)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 4 / Adım 3: Rutinler ekranı + form ✓.**
-  - `features/routines/presentation/routines_page.dart` (Rutinler sekmesi):
-    - "Bugün · 3 Aralık Perşembe" başlığı ve "2/5" ilerleme. Hepsi bitince "Bugünkü rutinlerin tamam."
-    - Bugünkü rutinler ilk saatlerine göre sıralı, saatsizler sonda. Bugün olmayanlar "Bugün olmayanlar" başlığı altında, işaretleme düğmesi olmadan.
-    - Kart: simge, ad, "Her gün · 08:00, 20:00", son 7 günün noktaları (dolu / yarım / boş halka / gün değil), alevle seri.
-    - Tek saatli ya da saatsiz rutinde animasyonlu yuvarlak işaret düğmesi; çok saatlide saat çipleri.
-    - Sağ tık / uzun basma → sil (Geri al'lı). Ctrl+N yeni rutin. Geniş ekranda içerik `editorMaxWidth` ile ortalı.
-  - `routine_form_page.dart` (`/routines/:id`, tam ekran):
-    - Ad, 14 simge, renk, sıklık (Her gün / Belirli günler + gün çipleri / Aralıklı + −/+ ve başlangıç günü), saatler (ekle / kaldır), "Saatinde hatırlat" (saat yoksa kapalı).
-    - Gün seçilmeden "Belirli günler" kaydedilmiyor: hata gösteriliyor, form açık kalıyor.
-    - Geri / Esc kaydediyor; menüden silme (Geri al'lı).
-  - `routines_providers.dart` (`routinesOn`: bugün / diğer, slotlar, seri, hafta) ve `routine_labels.dart` (renk, simge, sıklık metinleri).
-  - Ortak `core/widgets/color_swatch_button.dart`: etkinlik formundaki renk yuvarlağı buraya taşındı, iki form da kullanıyor.
-  - Hızlı ekle "Rutin" bağlandı; artık yalnızca "Tablo" "Yakında".
-  - Testler: 319 yeşil (+8 ekran testi), analyze temiz. Test fontunda taşan "noktalar + seri" satırı `Wrap` yapıldı (büyük sistem yazısında da taşmıyor).
-  - Android emülatörde:
-    - Adım 2'de bildirim düğmeleriyle tamamlanan "Ilac" ekranda "2/2 · 1 gün seri" görünüyor; Faz 4'ün "bildirimden Tamamlandı seriyi artırıyor" şartı ekranda da görüldü.
-    - Yeni rutin (Esc ile kaydedildi), gün seçilmeden kaydetme hatası, işaretleme → "3/3".
-  - Windows: Rutinler sekmesi koyu temada boş durumla doğru görünüyor. Bunun için başlangıç sayfası geçici olarak değiştirilip geri alındı. Gerçek DB v5'e taşındı (yalnızca boş tablolar; veri yazılmadı). Açılan exe kapatıldı.
-  - Emülatör test DB'sinde kalanlar: "Ilac" ve "Kitap" rutinleri.
+- 2026-12-03 — **Faz 4 / Adım 4: Tablolar verisi + düzenleyici ✓.**
+  - Şema v6: `grids` (ad, tür, satır/sütun listeleri JSON `{id, label}`) + `grid_cells` (gridId, rowId, columnId, içerik, renk; benzersiz konum indeksi). `from5To6` + migration testi (v5→v6 rutinleri korur).
+  - Domain ve repository:
+    - `features/tables/domain/grid.dart`: `Grid`, `GridLine`, `GridCell`, `GridKind` (lessons / sport / blank), `GridCellColor`, `GridAxis`, `GridLimits` (50 satır/sütun, 200 karakter).
+    - `DriftGridRepository`: oluştur / yeniden adlandır / sil / geri al; satır-sütun ekle (konuma), adlandır, sil; silinen satırın hücreleri gizlenir, geri alınca döner; hücre yaz (boşsa temizlenir). Son satır/sütun silinemez.
+  - Ekranlar:
+    - `tables_page.dart` (`/library/tables`): liste ("8 satır · 5 sütun"), boş durum, sağ tık / uzun basma → sil (Geri al'lı), Ctrl+N.
+    - `new_grid_flow.dart`: şablon seçimi. Ders programı (Pazartesi–Cuma × "1. ders"…"8. ders"), Spor programı (7 gün × 4 hareket), Boş tablo (A–C × 1–3). Oluşturup düzenleyiciyi açar. Kısa ekranda kaydırılabilir.
+    - `grid_editor_page.dart` (`/library/tables/:id`, tam ekran):
+      - `two_dimensional_scrollables` (flutter.dev) `TableView`; başlık satırı ve sütunu sabit, iki yönde kaydırma.
+      - Hücreye dokun → metin + renk penceresi (Kaydet / Vazgeç / Temizle).
+      - Başlığa dokun → adlandır, önce/sonra ekle, sil (Geri al'lı).
+      - Sondaki "+" ile satır/sütun ekleme. Yeni etiket bir sonraki ders/hareket ya da gün olur ("Cuma"dan sonra "Cumartesi").
+      - Zoom: düğmeler, Ctrl + / − / 0, iki parmakla pinch (%60–200, sistem yazı boyutuyla çarpılır). Başlığa dokununca tablo adı değişir; menüden silinir.
+    - Kütüphane kartı "N tablo" sayıyor; hızlı ekle "Tablo" bağlandı (artık "Yakında" yok).
+  - Ortak `core/widgets/text_input_dialog.dart`.
+  - Testler: 347 yeşil (+28), analyze temiz.
+  - Android emülatörde: şablon seçimi, ders programı, hücreye "Matematik" (mavi), başlık menüsü, %60 zoom'da 5 günün telefona sığması.
+  - Windows: Tablolar boş durumu koyu temada doğru. Başlangıç sayfası geçici değiştirilip geri alındı; gerçek DB v6'ya taşındı (yalnızca boş tablolar).
+  - Emülatör test DB'sinde "Ders programı" tablosu kaldı.
+  - Not: tables_pages_test'te bir test başarısız olunca sonraki test takılıyor (başarılı çalışmada sorun yok); sebebi araştırılmadı.
 
 ## Şu an yapılan
 
@@ -38,7 +39,7 @@
 1. ~~**Rutin verisi + seri:**~~ ✓ (2026-12-02) şema v5 (`routines`: ad, ikon, renk, sıklık her gün / haftanın günleri / her N günde bir, başlangıç günü, saatler (dakika listesi, boş olabilir), hatırlatma açık/kapalı; `routine_logs`: rutin, gün, saat (null = saatsiz), tamamlanma, erteleme). Repository, rutin günü / seri / haftalık ilerleme hesabı + birim testleri, migration testi.
 2. ~~**Bildirimler + eylemler:**~~ ✓ (2026-12-02) `RoutineReminderSource` (tamamlanan saat iptal, erteleme kayıttan gelir). Android: "Tamamlandı" / "10 dk ertele" arka plan işleyicisi (DB'ye yazar + senkron). Windows: uygulama açıkken eylemler; kapalıyken bildirim uygulamayı açar (sınırlama Ayarlar'da yazılır). Emülatörde bildirimden "Tamamlandı" → seri artıyor.
 3. ~~**Rutinler ekranı + form:**~~ ✓ (2026-12-03) bugünün rutinleri (saat sırası, tek dokunuşla işaretleme, seri, son 7 gün); bugün olmayanlar ayrı başlıkta; form (ad, ikon, renk, sıklık, saatler, hatırlatma); Geri al'lı silme; hızlı ekle "Rutin", Ctrl+N, geniş düzen.
-4. **Tablolar verisi + düzenleyici:** şema v6 (`grids`, `grid_cells`); şablonlar Ders (Pzt–Cum × 8), Spor (7 gün), Boş (3×3); hücre metni + rengi; satır/sütun ekle-sil-yeniden adlandır; yatay kaydırma + zoom, başlıklar sabit; Kütüphane kartı + hızlı ekle "Tablo".
+4. ~~**Tablolar verisi + düzenleyici:**~~ ✓ (2026-12-03) şema v6 (`grids`, `grid_cells`); şablonlar Ders (Pzt–Cum × 8), Spor (7 gün), Boş (3×3); hücre metni + rengi; satır/sütun ekle-sil-yeniden adlandır; yatay kaydırma + zoom, başlıklar sabit; Kütüphane kartı + hızlı ekle "Tablo".
 5. **Görsel paylaşma + doğrulama:** PNG (Android paylaş, Windows "PNG olarak kaydet"; paket desteği o adımda kontrol edilir); analyze + test; emülatör + Windows; 5×8 ders programının telefonda okunaklılığı.
 
 **Faz 4 kararları (2026-12-02):** seri = o günün tüm saatleri tamamlandıysa gün sayılır, rutin olmayan günler seriyi bozmaz, bugün henüz bitmediyse bozulmaz; ders hatırlatıcısı MVP'de yok; Windows'ta eylemler yalnızca uygulama açıkken, kapalıyken bildirim uygulamayı açar; saatsiz rutin serbest (bildirimsiz, günde bir).
@@ -83,6 +84,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 4 / Adım 3: Rutinler ekranı (bugünün rutinleri, işaretleme, seri, son 7 gün), rutin formu, hızlı ekle "Rutin", ortak `ColorSwatchButton`; 319 test; emülatör + Windows.
 - 2026-12-02 — Faz 4 / Adım 2: RoutineReminderSource, bildirim düğmeleri (Tamamlandı / 10 dk ertele; Android arka plan işleyicisi + ActionBroadcastReceiver, Windows açıkken), emülatörde doğrulandı; 311 test.
 - 2026-12-02 — Faz 4 / Adım 1: şema v5 (routines, routine_logs), DriftRoutineRepository, RoutineSchedule (rutin günü, seri, haftalık durum); 300 test.
 - 2026-12-02 — Faz 3 / Adım 5: hızlı ekle Etkinlik + Doğum günü; emülatörde saat ileri alınarak doğum günü ve tekrarlayan etkinlik bildirimi doğru günde geldi → Faz 3 bitti; 277 test.

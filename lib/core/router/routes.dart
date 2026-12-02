@@ -44,6 +44,12 @@ abstract final class AppRoutes {
   static String item(String collectionId, String id) =>
       '${collection(collectionId)}/items/$id';
 
+  /// Tables (inside the Library tab).
+  static const String tables = '$library/tables';
+
+  /// Editor of a table (full screen).
+  static String table(String id) => '$tables/$id';
+
   /// People with birthdays (inside the Library tab).
   static const String people = '$library/people';
 
