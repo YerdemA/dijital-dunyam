@@ -125,4 +125,23 @@ abstract final class AppPalette {
       tables: Color(0xFF72C6CE),
     ),
   );
+
+  /// Note background hues by `NoteColor` name, shared by every style. The UI
+  /// mixes them into the surface ([noteTintLight] / [noteTintDark]), so they
+  /// fit each style and brightness without per-style values.
+  static const Map<String, Color> noteHues = {
+    'yellow': Color(0xFFF2C94C),
+    'orange': Color(0xFFF2994A),
+    'red': Color(0xFFE5675C),
+    'pink': Color(0xFFE77FB3),
+    'purple': Color(0xFF9B7FE0),
+    'blue': Color(0xFF5B9BE6),
+    'teal': Color(0xFF3FB8AF),
+    'green': Color(0xFF6FBF73),
+    'grey': Color(0xFF9AA1AB),
+  };
+
+  /// Share of the hue in a note background.
+  static const double noteTintLight = 0.28;
+  static const double noteTintDark = 0.22;
 }

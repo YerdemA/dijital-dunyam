@@ -1,8 +1,11 @@
 import 'package:dijital_dunyam/app.dart';
+import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,14 +18,25 @@ class TestDeps {
     FakeNotificationScheduler? scheduler,
     InMemoryReminderRepository? reminders,
     InMemorySettingsRepository? settings,
-  }) : scheduler = scheduler ?? FakeNotificationScheduler(),
+    AppDatabase? db,
+  }) : db = db ?? inMemoryDatabase(),
+       scheduler = scheduler ?? FakeNotificationScheduler(),
        reminders = reminders ?? InMemoryReminderRepository(),
        settings = settings ?? InMemorySettingsRepository();
 
   final FakeNotificationScheduler scheduler;
   final InMemoryReminderRepository reminders;
   final InMemorySettingsRepository settings;
+
+  /// In-memory SQLite for the feature repositories (notes, lists).
+  final AppDatabase db;
 }
+
+/// Fresh in-memory database; streams close synchronously so widget tests
+/// do not leave timers behind.
+AppDatabase inMemoryDatabase() => AppDatabase(
+  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+);
 
 extension PumpApp on WidgetTester {
   /// Pumps the whole app at a logical window [size] with fake platform
@@ -33,8 +47,10 @@ extension PumpApp on WidgetTester {
       ..devicePixelRatio = 1
       ..physicalSize = size;
     addTearDown(view.reset);
+    addTearDown(d.db.close);
     final container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(d.db),
         reminderRepositoryProvider.overrideWithValue(d.reminders),
         notificationSchedulerProvider.overrideWithValue(d.scheduler),
         settingsRepositoryProvider.overrideWithValue(d.settings),

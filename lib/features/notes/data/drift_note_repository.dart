@@ -259,7 +259,7 @@ class DriftNoteRepository implements NoteRepository {
               ))
               .getSingleOrNull();
       if (clash != null) {
-        throw ArgumentError.value(name, 'name', 'A tag with this name exists');
+        throw TagNameTakenException(trimmed);
       }
       await (_db.update(_tags)..where((t) => t.id.equals(id))).write(
         TagsCompanion(

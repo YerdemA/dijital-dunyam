@@ -1,18 +1,163 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/router/routes.dart';
+import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
-import 'package:dijital_dunyam/core/widgets/tab_placeholder_page.dart';
+import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class LibraryPage extends StatelessWidget {
+/// Library hub: one card per collection-type module.
+class LibraryPage extends ConsumerWidget {
   const new({super.key});
+
+  static ValueKey<String> cardKey(String id) => ValueKey('libraryCard.$id');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final noteCount = ref.watch(noteCountProvider).value;
+
+    void comingSoon() {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+    }
+
+    final cards = [
+      _HubCard(
+        key: cardKey('notes'),
+        icon: Icons.sticky_note_2_outlined,
+        title: l10n.libraryNotesTitle,
+        subtitle: noteCount == null ? '' : l10n.libraryNotesCount(noteCount),
+        accent: colors.notes,
+        onTap: () => context.go(AppRoutes.notes),
+      ),
+      _HubCard(
+        key: cardKey('lists'),
+        icon: Icons.collections_bookmark_outlined,
+        title: l10n.libraryListsTitle,
+        subtitle: l10n.comingSoon,
+        accent: colors.lists,
+        onTap: comingSoon,
+      ),
+      _HubCard(
+        key: cardKey('tables'),
+        icon: Icons.table_chart_outlined,
+        title: l10n.libraryTablesTitle,
+        subtitle: l10n.comingSoon,
+        accent: colors.tables,
+        onTap: comingSoon,
+      ),
+      _HubCard(
+        key: cardKey('people'),
+        icon: Icons.cake_outlined,
+        title: l10n.libraryPeopleTitle,
+        subtitle: l10n.comingSoon,
+        accent: colors.birthdays,
+        onTap: comingSoon,
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.navLibrary),
+        actions: [
+          IconButton(
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+        ],
+      ),
+      body: Scrollbar(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth - 2 * AppSpacing.lg;
+            final columns =
+                ((width + AppSpacing.md) /
+                        (AppSizes.hubCardMinWidth + AppSpacing.md))
+                    .floor()
+                    .clamp(1, cards.length);
+            final cardWidth = (width - (columns - 1) * AppSpacing.md) / columns;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.md,
+                children: [
+                  for (final card in cards)
+                    SizedBox(width: cardWidth, child: card),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _HubCard extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.accent,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color accent;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return TabPlaceholderPage(
-      title: context.l10n.navLibrary,
-      icon: Icons.auto_stories_outlined,
-      message: context.l10n.emptyLibraryMessage,
-      accentColor: context.colors.lists,
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: AppSizes.minTapTarget / 2,
+                backgroundColor: accent.withValues(alpha: 0.15),
+                foregroundColor: accent,
+                child: Icon(icon, size: AppSizes.iconLg),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: context.textTheme.titleMedium),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        subtitle,
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

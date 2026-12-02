@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Opens the quick-add sheet (entry point of the central "+" button).
 Future<void> showQuickAddSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
+    // Above the navigation bar, not inside the tab.
+    useRootNavigator: true,
     useSafeArea: true,
     builder: (_) => const QuickAddSheet(),
   );
@@ -26,6 +32,7 @@ class QuickAddSheet extends StatelessWidget {
         Icons.sticky_note_2_outlined,
         l10n.quickAddNote,
         colors.notes,
+        route: AppRoutes.newNote,
       ),
       _QuickAddOption(
         Icons.event_outlined,
@@ -89,11 +96,14 @@ class QuickAddSheet extends StatelessWidget {
 }
 
 class _QuickAddOption {
-  const new(this.icon, this.label, this.color);
+  const new(this.icon, this.label, this.color, {this.route});
 
   final IconData icon;
   final String label;
   final Color color;
+
+  /// Where the option leads; `null` = not available yet ("Yakında").
+  final String? route;
 }
 
 class _QuickAddTile extends StatelessWidget {
@@ -102,6 +112,13 @@ class _QuickAddTile extends StatelessWidget {
   final _QuickAddOption option;
 
   void _onTap(BuildContext context) {
+    final route = option.route;
+    if (route != null) {
+      final router = GoRouter.of(context);
+      Navigator.of(context).pop();
+      unawaited(router.push(route));
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final text = context.l10n.comingSoon;
     Navigator.of(context).pop();

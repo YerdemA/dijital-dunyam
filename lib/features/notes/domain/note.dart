@@ -45,6 +45,35 @@ abstract class Note with _$Note {
       title.trim().isEmpty &&
       body.trim().isEmpty &&
       checklist.every((i) => i.text.trim().isEmpty);
+
+  /// Checklist with one unchecked item per non-blank body line.
+  /// [newId] creates checklist item ids.
+  Note toChecklist(String Function() newId) {
+    if (kind == NoteKind.checklist) return this;
+    return copyWith(
+      kind: NoteKind.checklist,
+      body: '',
+      checklist: [
+        for (final line in body.split('\n'))
+          if (line.trim().isNotEmpty)
+            ChecklistItem(id: newId(), text: line.trim()),
+      ],
+    );
+  }
+
+  /// Plain text with one line per non-blank checklist item (checked state
+  /// is dropped).
+  Note toText() {
+    if (kind == NoteKind.text) return this;
+    return copyWith(
+      kind: NoteKind.text,
+      checklist: const [],
+      body: checklist
+          .map((i) => i.text.trim())
+          .where((t) => t.isNotEmpty)
+          .join('\n'),
+    );
+  }
 }
 
 @freezed

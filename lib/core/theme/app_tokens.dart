@@ -44,6 +44,21 @@ abstract final class AppSizes {
 
   /// Theme style preview card (Settings → Görünüm).
   static const double previewDot = 10;
+
+  /// Masonry grid: a column is added for every this many logical px.
+  static const double noteCardMinWidth = 180;
+
+  /// Max width of single-column content (editors, forms) on wide windows.
+  static const double editorMaxWidth = 760;
+
+  /// Library hub: a card is never narrower than this (fewer columns).
+  static const double hubCardMinWidth = 300;
+}
+
+/// Non-animation durations.
+abstract final class AppDurations {
+  /// How long an "undo" snackbar stays.
+  static const Duration undoWindow = Duration(seconds: 5);
 }
 
 /// Animation durations (CLAUDE.md: 150–300 ms) and curves.

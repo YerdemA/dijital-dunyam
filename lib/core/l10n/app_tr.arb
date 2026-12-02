@@ -44,10 +44,6 @@
   "@emptyRoutinesMessage": {
     "description": "Empty state on the Routines tab."
   },
-  "emptyLibraryMessage": "Notların, listelerin ve tabloların burada toplanacak.",
-  "@emptyLibraryMessage": {
-    "description": "Empty state on the Library tab."
-  },
   "emptyAddFirst": "İlkini ekle",
   "@emptyAddFirst": {
     "description": "Primary action on empty states."
@@ -211,5 +207,224 @@
   "themeModeDark": "Koyu",
   "@themeModeDark": {
     "description": "Theme mode: dark."
+  },
+  "undo": "Geri al",
+  "@undo": {
+    "description": "Snackbar action that reverts a delete."
+  },
+  "cancel": "Vazgeç",
+  "@cancel": {
+    "description": "Dialog cancel button."
+  },
+  "save": "Kaydet",
+  "@save": {
+    "description": "Dialog save button."
+  },
+  "moreActions": "Diğer işlemler",
+  "@moreActions": {
+    "description": "Tooltip of an overflow menu button."
+  },
+  "libraryNotesTitle": "Notlar",
+  "@libraryNotesTitle": {
+    "description": "Library hub card and notes screen title."
+  },
+  "libraryNotesCount": "{count, plural, =0{Henüz not yok} other{{count} not}}",
+  "@libraryNotesCount": {
+    "description": "Library hub: number of notes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryListsTitle": "Listeler",
+  "@libraryListsTitle": {
+    "description": "Library hub card: lists (books, films...)."
+  },
+  "libraryTablesTitle": "Tablolar",
+  "@libraryTablesTitle": {
+    "description": "Library hub card: tables (class/workout schedules)."
+  },
+  "libraryPeopleTitle": "Kişiler",
+  "@libraryPeopleTitle": {
+    "description": "Library hub card: people (birthdays)."
+  },
+  "notesSearchHint": "Notlarda ara",
+  "@notesSearchHint": {
+    "description": "Search field hint on the notes screen."
+  },
+  "notesEmptyMessage": "Henüz not yok. Aklındakini hemen yaz.",
+  "@notesEmptyMessage": {
+    "description": "Empty state of the notes screen."
+  },
+  "notesNoResults": "Aramana uyan not bulunamadı.",
+  "@notesNoResults": {
+    "description": "Notes search/filter has no results."
+  },
+  "notesPinnedHeader": "Sabitlenenler",
+  "@notesPinnedHeader": {
+    "description": "Section header for pinned notes."
+  },
+  "notesOthersHeader": "Diğerleri",
+  "@notesOthersHeader": {
+    "description": "Section header for the other notes."
+  },
+  "notesAllTags": "Tümü",
+  "@notesAllTags": {
+    "description": "Tag filter chip that shows every note."
+  },
+  "notesManageTags": "Etiketleri düzenle",
+  "@notesManageTags": {
+    "description": "Button / sheet title for renaming and deleting tags."
+  },
+  "newNote": "Yeni not",
+  "@newNote": {
+    "description": "Button that creates a note."
+  },
+  "noteTitleHint": "Başlık",
+  "@noteTitleHint": {
+    "description": "Hint of the note title field."
+  },
+  "noteBodyHint": "Not al…",
+  "@noteBodyHint": {
+    "description": "Hint of the note body field."
+  },
+  "noteUntitled": "Başlıksız not",
+  "@noteUntitled": {
+    "description": "Accessibility label for a note without a title."
+  },
+  "noteChecklistItemHint": "Öğe",
+  "@noteChecklistItemHint": {
+    "description": "Hint of a checklist item field."
+  },
+  "noteChecklistAdd": "Öğe ekle",
+  "@noteChecklistAdd": {
+    "description": "Adds a checklist item."
+  },
+  "noteChecklistRemove": "Öğeyi kaldır",
+  "@noteChecklistRemove": {
+    "description": "Removes a checklist item."
+  },
+  "noteChecklistMore": "+{count} öğe daha",
+  "@noteChecklistMore": {
+    "description": "Note card: hidden checklist items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notePin": "Sabitle",
+  "@notePin": {
+    "description": "Pins a note."
+  },
+  "noteUnpin": "Sabitlemeyi kaldır",
+  "@noteUnpin": {
+    "description": "Unpins a note."
+  },
+  "noteColor": "Renk",
+  "@noteColor": {
+    "description": "Opens the note color picker."
+  },
+  "noteTags": "Etiketler",
+  "@noteTags": {
+    "description": "Opens the note tag picker."
+  },
+  "noteToChecklist": "Yapılacaklar listesine çevir",
+  "@noteToChecklist": {
+    "description": "Converts a text note to a checklist."
+  },
+  "noteToText": "Düz metne çevir",
+  "@noteToText": {
+    "description": "Converts a checklist note to plain text."
+  },
+  "noteDelete": "Sil",
+  "@noteDelete": {
+    "description": "Deletes a note."
+  },
+  "noteDeleted": "Not silindi",
+  "@noteDeleted": {
+    "description": "Snackbar after deleting a note."
+  },
+  "noteEmptyDeleted": "Boş not silindi",
+  "@noteEmptyDeleted": {
+    "description": "Snackbar when an emptied note was removed on close."
+  },
+  "noteColorNone": "Renksiz",
+  "@noteColorNone": {
+    "description": "Note color option: none."
+  },
+  "noteColorYellow": "Sarı",
+  "@noteColorYellow": {
+    "description": "Note color."
+  },
+  "noteColorOrange": "Turuncu",
+  "@noteColorOrange": {
+    "description": "Note color."
+  },
+  "noteColorRed": "Kırmızı",
+  "@noteColorRed": {
+    "description": "Note color."
+  },
+  "noteColorPink": "Pembe",
+  "@noteColorPink": {
+    "description": "Note color."
+  },
+  "noteColorPurple": "Mor",
+  "@noteColorPurple": {
+    "description": "Note color."
+  },
+  "noteColorBlue": "Mavi",
+  "@noteColorBlue": {
+    "description": "Note color."
+  },
+  "noteColorTeal": "Turkuaz",
+  "@noteColorTeal": {
+    "description": "Note color."
+  },
+  "noteColorGreen": "Yeşil",
+  "@noteColorGreen": {
+    "description": "Note color."
+  },
+  "noteColorGrey": "Gri",
+  "@noteColorGrey": {
+    "description": "Note color."
+  },
+  "tagSearchHint": "Etiket ara veya oluştur",
+  "@tagSearchHint": {
+    "description": "Hint of the tag picker field."
+  },
+  "tagCreate": "“{name}” etiketini oluştur",
+  "@tagCreate": {
+    "description": "Creates a new tag.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagNoTags": "Henüz etiket yok.",
+  "@tagNoTags": {
+    "description": "Tag list is empty."
+  },
+  "tagRename": "Yeniden adlandır",
+  "@tagRename": {
+    "description": "Renames a tag."
+  },
+  "tagDelete": "Etiketi sil",
+  "@tagDelete": {
+    "description": "Deletes a tag."
+  },
+  "tagDeleted": "Etiket silindi",
+  "@tagDeleted": {
+    "description": "Snackbar after deleting a tag."
+  },
+  "tagNameExists": "Bu adda bir etiket zaten var.",
+  "@tagNameExists": {
+    "description": "Error when renaming a tag to an existing name."
+  },
+  "tagNameLabel": "Etiket adı",
+  "@tagNameLabel": {
+    "description": "Label of the tag name field."
   }
 }

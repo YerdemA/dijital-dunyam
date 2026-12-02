@@ -35,10 +35,21 @@ abstract interface class NoteRepository {
   /// Returns the existing tag when one with the same normalized name exists.
   Future<Tag> createTag(String name);
 
+  /// Throws [TagNameTakenException] when another live tag has that name.
   Future<void> renameTag(String id, String name);
 
   /// Soft delete; the tag disappears from every note.
   Future<void> deleteTag(String id);
 
   Future<void> restoreTag(String id);
+}
+
+/// Another live tag already has the requested name.
+class TagNameTakenException implements Exception {
+  const new(this.name);
+
+  final String name;
+
+  @override
+  String toString() => 'TagNameTakenException: $name';
 }

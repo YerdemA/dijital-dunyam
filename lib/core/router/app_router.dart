@@ -2,6 +2,8 @@ import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
+import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart';
+import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
@@ -28,7 +30,29 @@ GoRouter appRouter(Ref ref) {
           _branch(AppRoutes.today, const TodayPage()),
           _branch(AppRoutes.calendar, const CalendarPage()),
           _branch(AppRoutes.routines, const RoutinesPage()),
-          _branch(AppRoutes.library, const LibraryPage()),
+          _branch(
+            AppRoutes.library,
+            const LibraryPage(),
+            routes: [
+              GoRoute(
+                path: 'notes',
+                builder: (context, state) => const NotesPage(),
+                routes: [
+                  // Full screen above the navigation bar.
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return NoteEditorPage(
+                        noteId: id == AppRoutes.newNoteId ? null : id,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -42,12 +66,17 @@ GoRouter appRouter(Ref ref) {
   return router;
 }
 
-StatefulShellBranch _branch(String path, Widget page) {
+StatefulShellBranch _branch(
+  String path,
+  Widget page, {
+  List<RouteBase> routes = const [],
+}) {
   return StatefulShellBranch(
     routes: [
       GoRoute(
         path: path,
         pageBuilder: (context, state) => NoTransitionPage(child: page),
+        routes: routes,
       ),
     ],
   );

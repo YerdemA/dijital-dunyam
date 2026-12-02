@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/features/notes/data/drift_note_repository.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_repository.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -236,7 +237,10 @@ void main() {
     test('rename clashes with another live tag are rejected', () async {
       final ev = await repo.createTag('Ev');
       await repo.createTag('İş');
-      expect(() => repo.renameTag(ev.id, 'iş'), throwsArgumentError);
+      expect(
+        () => repo.renameTag(ev.id, 'iş'),
+        throwsA(isA<TagNameTakenException>()),
+      );
       await repo.renameTag(ev.id, 'Yuva');
       expect((await repo.watchTags().first).map((t) => t.name), ['İş', 'Yuva']);
     });

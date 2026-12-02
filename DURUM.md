@@ -2,19 +2,22 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1–2/5 ✓, sıradaki Adım 3)
+**Aktif faz:** Faz 2 — Notlar + Listeler (plan onaylandı 2026-12-02; Adım 1–3/5 ✓, sıradaki Adım 4)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 2 / Adım 2: veri katmanı ✓.**
-  - DB konumu: `core/database/database_location{,_io,_stub}.dart` — `resolveDatabasePath` uygulama destek klasörünü kullanır; Belgeler'deki eski dosya (+ `-wal/-shm/-journal`) ilk açılışta bir kez taşınır, hata olursa geri alınır ve eski yol kullanılır. Windows'ta doğrulandı: `%APPDATA%\com.yerdema\dijital_dunyam\dijital_dunyam.sqlite`, hatırlatıcı korundu. `path_provider` + `path` doğrudan bağımlılık.
-  - Arama: `core/utils/search_text.dart` (`SearchText`: Türkçe küçük harf + ASCII'ye katlama, tüm terimler AND, `LIKE` kaçışı). Kayıtlar `searchText` sütununu saklar.
-  - Şema v3 (`from2To3`): `notes` (başlık, gövde, `NoteKind` text/checklist, checklist JSON, `NoteColor`, sabit, searchText), `tags` (+ `nameKey`), `note_tags` (noteId+tagId benzersiz, yumuşak silinen bağlantı yeniden canlanır), `collections` (ad, `CollectionTemplate`), `collection_items` (alt başlık, `ItemStatus`, puan 1–5 + DB CHECK, not, `coverFile` = yalnızca dosya adı, `finishedAt`, searchText, collectionId indeksi). `drift_schema_v3.json` + steps + `generated/schema_v3.dart`; v2→v3 veri bütünlüğü testi.
-  - Repository'ler: `NoteRepository`/`DriftNoteRepository` (sabitler üstte → güncellenme; etiket filtresi; etiket aynı normalize adla tekilleşir, silinmiş etiket yeniden oluşturulunca bağlantılarıyla döner), `CollectionRepository`/`DriftCollectionRepository` (özetlerde öğe/biten sayısı tek sorguda; liste silinince öğeleri de gizlenir; `done` olunca `finishedAt` damgalanır, çıkınca temizlenir). Provider'lar: `noteRepositoryProvider`, `collectionRepositoryProvider`.
-  - Karar (onaylandı): puan aralığı **1–5** (0 yerine `null` = puansız); not renkleri 9 sabit ad (`NoteColor`), UI'da stile göre çözülecek.
-  - GitHub: `origin` = github.com/YerdemA/dijital-dunyam (gizli), `main` push edildi. CI ilk çalışmada testte düştü (window_manager → `cnativeapi` native asset hook'u Linux'ta GTK 3/X11/Xi başlıkları istiyor) → `ci.yml`'e apt adımı eklendi, CI yeşil ✓.
-  - Testler: 127 yeşil, `flutter analyze --fatal-infos` temiz. Windows'ta gerçek DB v2→v3 geçti (`user_version 3`, 7 tablo).
+- 2026-12-02 — **Faz 2 / Adım 3: Notlar UI ✓.**
+  - Kütüphane hub (`features/library/presentation/library_page.dart`): Notlar kartı canlı sayı gösterir; Listeler / Tablolar / Kişiler "Yakında". Kart en az 300 px (`AppSizes.hubCardMinWidth`), telefonda tek sütun.
+  - Rotalar: `/library/notes` (sekme içinde), `/library/notes/:id` ve `/library/notes/new` (kök navigatörde, tam ekran). `AppRoutes.notes/newNote/note(id)`.
+  - Notlar ekranı (`notes_page.dart`): Türkçe-duyarlı arama, etiket çipleriyle filtre, etiket düzenleme sayfası (yeniden adlandır / sil + geri al), sabitlenenler ayrı başlık altında, sırayı koruyan masonry ızgara (`AppSizes.noteCardMinWidth` 180), uzun bas → alt sayfa / sağ tık → bağlam menüsü (sabitle, renk, sil + geri al). "Yeni not" üst çubukta ikon (sayfada ikinci bir FAB yok).
+  - Editör (`note_editor_page.dart` + `note_editor_session.dart`): kaydet düğmesi yok; metin 600 ms gecikmeyle, sabitle/renk/etiket/tür hemen kaydedilir. Boş yeni not hiç kaydedilmez; boşaltılan mevcut not kapanışta silinir + "Boş not silindi · Geri al". Checklist: Enter yeni satır açar ve odaklar, işaretli maddeler üstü çizili; düz metin ↔ yapılacaklar dönüşümü (`Note.toChecklist/toText`), boş nottan çevirince ilk satır açılır.
+  - Renkler: 9 not rengi `AppPalette.noteHues` (stillerden bağımsız ton) + yüzeyle karıştırma (`noteTintLight/Dark`); `note_colors.dart`. Ortak `showUndoSnackBar` (`core/widgets/undo_snack_bar.dart`, 5 sn, `persist: false`). Hızlı ekle → Not editörü açar.
+  - `renameTag` artık `TagNameTakenException` fırlatır (Error yakalamamak için).
+  - Düzeltme: sekme içinden açılan alt sayfalar/menü alt çubuğun ve "+" düğmesinin arkasında kalıyordu → `useRootNavigator: true` (widget testi yakaladı).
+  - Testler: 160 yeşil (oturum birim testleri, ekran akışları, 320/1280 px taşma yok, 3 stil × açık/koyu). `flutter analyze --fatal-infos` temiz.
+  - Doğrulama: Android emülatörde hub → Notlar → yeni not → checklist → işaretle → sabitle → renk → ızgara, uzun basma menüsü ✓. Windows'ta uygulama ve Notlar ekranı açıldı ✓ (Windows'ta tıklama otomasyonu yapılmadı; etkileşimler 1280 px widget testleriyle kapsandı).
+  - Not: geniş pencerede arama çubuğu tüm genişliğe yayılıyor; Adım 5'teki iki panel düzeninde ele alınacak.
 
 ## Şu an yapılan
 
@@ -25,9 +28,9 @@
 **Faz 2 planı (onaylı, 2026-12-02) — her adım ayrı commit:**
 1. ~~Tema stilleri + Görünüm ayarları~~ ✓ (2026-12-02).
 2. ~~Veri katmanı (DB konumu, şema v3, repository'ler)~~ ✓ (2026-12-02).
-3. Notlar UI: Kütüphane hub kartları (Notlar, Listeler, Tablolar/Kişiler "Yakında"); liste/ızgara, sabitlenenler üstte, etiket filtresi, arama; otomatik kaydeden editör (boş yeni not atılır), renk, etiket, checklist; geri al snackbar'lı silme.
+3. ~~Notlar UI~~ ✓ (2026-12-02).
 4. Listeler UI + kapaklar: kapaklı ızgara, durum filtresi, şablona göre durum etiketleri, öğe formu; kapak `image_picker` + `path_provider` ile uygulama klasörüne kopyalanır (platform soyutlaması arkasında), yoksa baş harf + renk kapağı.
-5. "+" sheet bağlantıları, ≥1200 px iki panel, Ctrl+N / Ctrl+F / Esc, sağ tık; analyze + test + Windows + Android emülatör doğrulaması.
+5. "+" sheet bağlantıları (Not bağlandı; Liste öğesi kaldı), geniş ekranda arama çubuğu genişliği, ≥1200 px iki panel, Ctrl+N / Ctrl+F / Esc, sağ tık; analyze + test + Windows + Android emülatör doğrulaması.
 
 **Faz 2 dışı açık maddeler:**
 - Mümkünse gerçek Android telefonda test bildirimi (üretici pil optimizasyonları).
@@ -61,6 +64,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 2 / Adım 2: DB dosyası uygulama destek klasörüne taşındı, Türkçe arama anahtarı, şema v3 (notes/tags/collections), not + liste repository'leri; 127 test; GitHub remote + CI yeşil.
 - 2026-12-02 — Faz 2 / Adım 1: seçilebilir tema stilleri (Sakin/Sıcak/Lüks × açık/koyu), Görünüm ayarları, `app_settings` + şema v2; 76 test, Android + Windows doğrulandı.
 - 2026-12-02 — Faz 1 Android doğrulaması (Pixel_6 emülatör): izin akışı, test bildirimi, tam saatli alarm, yeniden başlatma sonrası bildirim, açık/koyu tema — hepsi ✓.
 - 2026-12-02 — Faz 1 — Çekirdek: Drift (schemaVersion 1, SyncColumns), reminders repository, NotificationScheduler + kayan pencere planlayıcı/senkronizasyon, izin akışı, Ayarlar > Bildirimler, Android workmanager + boot; 47 test; Windows'ta gerçek bildirim doğrulandı.

@@ -64,7 +64,7 @@ void main() {
 
       await tester.tap(find.text(l10n.navLibrary));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.emptyLibraryMessage), findsOneWidget);
+      expect(find.text(l10n.libraryNotesTitle), findsOneWidget);
     });
 
     testWidgets('keeps the selected tab across a layout change', (
