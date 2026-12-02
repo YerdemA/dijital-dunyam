@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/core/database/database_providers.dart';
-import 'package:dijital_dunyam/core/notifications/local_notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_sync_service.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
+import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,10 +15,20 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'notification_providers.g.dart';
 
 @Riverpod(keepAlive: true)
-NotificationScheduler notificationScheduler(Ref ref) =>
-    LocalNotificationScheduler(
-      strings: notificationStringsFrom(appStringsForNotifications()),
-    );
+NotificationScheduler notificationScheduler(Ref ref) => buildLocalScheduler(
+  appStringsForNotifications(),
+  // Buttons pressed while the app runs (Windows; Android uses the
+  // background handler). The data change triggers a sync.
+  onAction: (action) => unawaited(
+    applyNotificationAction(
+      action,
+      routines: ref.read(routineRepositoryProvider),
+    ).catchError((Object e) {
+      debugPrint('Notification action failed: $e');
+      return false;
+    }),
+  ),
+);
 
 @Riverpod(keepAlive: true)
 NotificationSyncService notificationSyncService(Ref ref) =>
@@ -26,13 +36,14 @@ NotificationSyncService notificationSyncService(Ref ref) =>
       reminders: ref.watch(reminderRepositoryProvider),
       events: ref.watch(eventRepositoryProvider),
       people: ref.watch(personRepositoryProvider),
+      routines: ref.watch(routineRepositoryProvider),
       scheduler: ref.watch(notificationSchedulerProvider),
       l10n: appStringsForNotifications(),
     );
 
 /// Keeps OS notifications in sync with the data. Triggers:
-/// (a) any reminder, event or person change (debounced), (b) app start and
-/// resume,
+/// (a) any reminder, event, person, routine or routine check change
+/// (debounced), (b) app start and resume,
 /// (c) every few hours while a desktop app stays open. Android also runs a
 /// daily background refresh (see `background_refresh_io.dart`) and the
 /// plugin restores alarms after reboot.
@@ -49,12 +60,20 @@ class NotificationSyncController extends _$NotificationSyncController {
         .watch(reminderRepositoryProvider)
         .watchAll()
         .listen((_) => requestSync());
-    // Event and person edits (times, deletes) change occurrences without
-    // touching reminder rows.
+    // Event, person and routine edits (times, deletes, checks) change
+    // occurrences without touching reminder rows.
     final db = ref.watch(appDatabaseProvider);
     final sources = db
-        .tableUpdates(TableUpdateQuery.onAllTables([db.events, db.people]))
+        .tableUpdates(
+          TableUpdateQuery.onAllTables([
+            db.events,
+            db.people,
+            db.routines,
+            db.routineLogs,
+          ]),
+        )
         .listen((_) => requestSync());
+    unawaited(_applyLaunchAction());
     final lifecycle = AppLifecycleListener(onResume: requestSync);
     final periodic = AppPlatform.isDesktop
         ? Timer.periodic(desktopRefresh, (_) => requestSync())
@@ -68,6 +87,22 @@ class NotificationSyncController extends _$NotificationSyncController {
       unawaited(sources.cancel());
     });
     return null;
+  }
+
+  /// A closed Windows app is started by a notification button: apply it.
+  Future<void> _applyLaunchAction() async {
+    try {
+      final action = await ref
+          .read(notificationSchedulerProvider)
+          .takeLaunchAction();
+      if (action == null) return;
+      await applyNotificationAction(
+        action,
+        routines: ref.read(routineRepositoryProvider),
+      );
+    } on Object catch (e) {
+      debugPrint('Launch notification action failed: $e');
+    }
   }
 
   /// Schedules a sync shortly; bursts of changes collapse into one run.

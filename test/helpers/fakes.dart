@@ -28,11 +28,21 @@ class FakeNotificationScheduler implements NotificationScheduler {
   int scheduleCalls = 0;
   int permissionRequests = 0;
 
+  /// Returned once by [takeLaunchAction].
+  String? launchAction;
+
   /// Source keys whose scheduling throws (simulates OS rejection).
   final Set<String> failingKeys = {};
 
   @override
   Future<void> initialize() async {}
+
+  @override
+  Future<String?> takeLaunchAction() async {
+    final action = launchAction;
+    launchAction = null;
+    return action;
+  }
 
   @override
   Future<NotificationPermission> permission() async => permissionState;

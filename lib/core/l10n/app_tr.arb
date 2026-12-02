@@ -108,7 +108,7 @@
   "@exactAlarmDenied": {
     "description": "Exact alarms not allowed."
   },
-  "windowsNotificationInfo": "Windows'ta hatırlatmalar önceden sisteme planlanır, uygulama kapalıyken de gelir. Önümüzdeki 14 günün hatırlatmaları uygulamayı her açtığında güncellenir; uygulamayı uzun süre açmazsan daha ileri tarihli hatırlatmalar eksik kalabilir.",
+  "windowsNotificationInfo": "Windows'ta hatırlatmalar önceden sisteme planlanır, uygulama kapalıyken de gelir. Önümüzdeki 14 günün hatırlatmaları uygulamayı her açtığında güncellenir; uygulamayı uzun süre açmazsan daha ileri tarihli hatırlatmalar eksik kalabilir. Rutin bildirimlerindeki \"Tamamlandı\" ve \"Ertele\" düğmeleri uygulama açıkken hemen çalışır; uygulama kapalıyken düğmeye basınca uygulama açılır ve işlem yapılır.",
   "@windowsNotificationInfo": {
     "description": "Honest explanation of the Windows notification limitation (no background tasks)."
   },
@@ -694,6 +694,34 @@
   "itemDeleted": "Öğe silindi",
   "@itemDeleted": {
     "description": "Snackbar after deleting an item."
+  },
+  "routineActionDone": "Tamamlandı",
+  "@routineActionDone": {
+    "description": "Routine notification button: mark the slot done."
+  },
+  "routineActionSnooze": "10 dk ertele",
+  "@routineActionSnooze": {
+    "description": "Routine notification button: remind again in 10 minutes."
+  },
+  "routineReminderBody": "{time} rutini",
+  "@routineReminderBody": {
+    "description": "Body of a routine notification at its time.",
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
+  "routineReminderSnoozedBody": "Ertelendi · {time} rutini",
+  "@routineReminderSnoozedBody": {
+    "description": "Body of a snoozed routine notification.",
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
   },
   "eventReminderStartsAt": "{time} başlıyor",
   "@eventReminderStartsAt": {

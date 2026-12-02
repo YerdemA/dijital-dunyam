@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/notifications/background/notification_action_background.dart';
 import 'package:dijital_dunyam/core/notifications/local_notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_limits.dart';
 import 'package:dijital_dunyam/core/notifications/notification_planner.dart';
@@ -12,6 +13,8 @@ import 'package:dijital_dunyam/features/birthdays/data/birthday_reminder_source.
 import 'package:dijital_dunyam/features/birthdays/domain/person_repository.dart';
 import 'package:dijital_dunyam/features/calendar/data/event_reminder_source.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event_repository.dart';
+import 'package:dijital_dunyam/features/routines/data/routine_notifications.dart';
+import 'package:dijital_dunyam/features/routines/domain/routine_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -32,12 +35,31 @@ NotificationStrings notificationStringsFrom(AppLocalizations l10n) =>
       channelDescription: l10n.notificationChannelDescription,
     );
 
+/// The OS scheduler, the same in every isolate: Android keeps the background
+/// handler registered whichever isolate initializes the plugin.
+LocalNotificationScheduler buildLocalScheduler(
+  AppLocalizations l10n, {
+  void Function(String action)? onAction,
+}) => LocalNotificationScheduler(
+  strings: notificationStringsFrom(l10n),
+  onAction: onAction,
+  backgroundHandler: onBackgroundNotificationResponse,
+);
+
+/// Applies a notification button (or ignores a plain tap); returns whether
+/// data changed.
+Future<bool> applyNotificationAction(
+  String action, {
+  required RoutineRepository routines,
+}) => RoutineNotificationActions.apply(routines, action);
+
 /// Single place that wires the notification pipeline; used by Riverpod
 /// providers and by the background refresh task, so both behave the same.
 NotificationSyncService buildNotificationSyncService({
   required ReminderRepository reminders,
   required EventRepository events,
   required PersonRepository people,
+  required RoutineRepository routines,
   required NotificationScheduler scheduler,
   required AppLocalizations l10n,
 }) {
@@ -54,7 +76,7 @@ NotificationSyncService buildNotificationSyncService({
       ),
       EventReminderSource(events, l10n),
       BirthdayReminderSource(people, l10n),
-      // Faz 4: the routine source is added here.
+      RoutineReminderSource(routines, l10n),
     ],
   );
 }

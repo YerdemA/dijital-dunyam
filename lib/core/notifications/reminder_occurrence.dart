@@ -1,6 +1,23 @@
 import 'package:dijital_dunyam/core/notifications/notification_id.dart';
 import 'package:flutter/foundation.dart';
 
+/// A button on a notification. [id] comes back to the app when pressed
+/// (see `applyNotificationAction`), so it carries everything needed to act.
+@immutable
+class ReminderAction {
+  const new(this.id, this.label);
+
+  final String id;
+  final String label;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReminderAction && other.id == id && other.label == label;
+
+  @override
+  int get hashCode => Object.hash(id, label);
+}
+
 /// One concrete moment a notification should fire, produced by a
 /// [ReminderSource].
 @immutable
@@ -10,6 +27,7 @@ class ReminderOccurrence {
     required this.fireAtUtc,
     required this.title,
     this.body,
+    this.actions = const [],
   });
 
   /// Stable key of the originating record, e.g. `reminder:<uuid>`.
@@ -17,6 +35,9 @@ class ReminderOccurrence {
   final DateTime fireAtUtc;
   final String title;
   final String? body;
+
+  /// Buttons (Android, Windows), in display order.
+  final List<ReminderAction> actions;
 
   int get id => notificationId(sourceKey, fireAtUtc);
 
@@ -32,10 +53,12 @@ class ReminderOccurrence {
       other.sourceKey == sourceKey &&
       other.fireAtUtc == fireAtUtc &&
       other.title == title &&
-      other.body == body;
+      other.body == body &&
+      listEquals(other.actions, actions);
 
   @override
-  int get hashCode => Object.hash(sourceKey, fireAtUtc, title, body);
+  int get hashCode =>
+      Object.hash(sourceKey, fireAtUtc, title, body, Object.hashAll(actions));
 
   @override
   String toString() => 'ReminderOccurrence($sourceKey @ $fireAtUtc)';

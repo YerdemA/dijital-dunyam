@@ -1,10 +1,10 @@
 import 'package:dijital_dunyam/core/database/app_database.dart';
-import 'package:dijital_dunyam/core/notifications/local_notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/core/reminders/data/drift_reminder_repository.dart';
 import 'package:dijital_dunyam/features/birthdays/data/drift_person_repository.dart';
 import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
+import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -36,9 +36,8 @@ void backgroundCallbackDispatcher() {
         reminders: DriftReminderRepository(db),
         events: DriftEventRepository(db),
         people: DriftPersonRepository(db),
-        scheduler: LocalNotificationScheduler(
-          strings: notificationStringsFrom(l10n),
-        ),
+        routines: DriftRoutineRepository(db),
+        scheduler: buildLocalScheduler(l10n),
         l10n: l10n,
       );
       final result = await service.sync();

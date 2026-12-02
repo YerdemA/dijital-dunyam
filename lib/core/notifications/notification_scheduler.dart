@@ -31,4 +31,9 @@ abstract interface class NotificationScheduler {
 
   /// Pending scheduled notifications: id -> payload (fingerprint).
   Future<Map<int, String?>> pending();
+
+  /// The action (or payload) of the notification that launched the app, once
+  /// per process; `null` when the app was not launched from a notification.
+  /// Windows starts a closed app this way when a button is pressed.
+  Future<String?> takeLaunchAction();
 }
