@@ -8,12 +8,20 @@ import '../../helpers/fakes.dart';
 
 class _ListSource implements ReminderSource {
   List<ReminderOccurrence> items = [];
+  /// The next this many calls throw.
+  int failures = 0;
 
   @override
   Future<List<ReminderOccurrence>> occurrencesBetween(
     DateTime fromUtc,
     DateTime toUtc,
-  ) async => items;
+  ) async {
+    if (failures > 0) {
+      failures--;
+      throw StateError('source failed');
+    }
+    return items;
+  }
 }
 
 void main() {
@@ -50,6 +58,17 @@ void main() {
     final result = await sync();
     expect(result.scheduled, 2);
     expect(scheduler.scheduled.keys, {occ('a', 10).id, occ('b', 20).id});
+  });
+
+  test('a failed run does not block later runs', () async {
+    source
+      ..items = [occ('a', 10)]
+      ..failures = 1;
+    final failed = sync();
+    final next = sync(); // queued behind the failing run
+    await expectLater(failed, throwsStateError);
+    expect((await next).scheduled, 1);
+    expect((await sync()).kept, 1);
   });
 
   test('second run with same data changes nothing', () async {

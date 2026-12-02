@@ -2,38 +2,30 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 1/5 ✓, sıradaki Adım 2)
+**Aktif faz:** Faz 3 — Takvim + Doğum günleri (plan onaylandı 2026-12-02; Adım 2/5 ✓, sıradaki Adım 3)
 **Son güncelleme:** 2026-12-02
 
 ## Son yapılan
 
-- 2026-12-02 — **Faz 3 / Adım 1: veri + tekrar motoru ✓.**
-  - Şema v4 (`from3To4`):
-    - `events` tablosu (`lib/features/calendar/data/events_table.dart`): başlık, not, tüm gün, `startAt`/`endAt`, IANA `timeZone`, `rrule`, `exDates` (JSON), `color`, `searchText`; `events_start` indeksi.
-    - `people` tablosu (`lib/features/birthdays/data/people_table.dart`): ad, ay/gün (CHECK), yıl opsiyonel, not, `searchText`.
-    - Anlık görüntü `drift_schemas/app_database/drift_schema_v4.json`; `schema_v4.dart` üretildi; v3→v4 veri koruma testi yazıldı.
-  - Zaman modeli (`features/calendar/domain/event.dart`):
-    - Saatli etkinlik = UTC an + oluşturulduğu IANA bölge.
-    - Tüm gün etkinlik = *floating date* (tarihin UTC gece yarısı, `end` son gün dahil). Her bölgede aynı tarihte görünür.
-  - Tekrar motoru (`event_recurrence.dart`):
-    - `rrule` 0.2.18 kullanılıyor. Duvar saatinde açılıp `timezone` ile ana çevriliyor; yaz saatinde 09:00 yine 09:00 kalıyor.
-    - COUNT seri başından sayılıyor.
-    - Pencere dışı tekrarlar açılmıyor.
-    - Geçersiz RRULE tekil etkinlik sayılıyor.
-    - `allBetween` sıralı veriyor: aynı günde tüm gün etkinlikler önce.
-    - RFC davranışı korunuyor: aylık 31'i olmayan ayları ve yıllık 29 Şubat artık olmayan yılları atlıyor.
-  - Doğum günleri (`features/birthdays/domain/person.dart`, `Birthdays`):
-    - Geçerlilik kontrolü (29 Şubat; yıl 1900–bu yıl ve artık yıl uyumu).
-    - 29 Şubat artık olmayan yılda 28 Şubat'a düşüyor.
-    - `next`, `ageOn`, `between` hesapları.
-  - Repository'ler:
-    - `DriftEventRepository`: pencere sorgusu = tüm tekrarlayanlar + ±2 gün yakınındaki tekiller; doğrulama; "yalnızca bu tekrarı sil / geri al" (`exclude/includeOccurrence`).
-    - `DriftPersonRepository`: ada göre sıralı; yeni kişide varsayılan "o gün" hatırlatması.
-    - Hatırlatmalar ortak `reminders` tablosunda tutuluyor: `SourceReminders` yardımcısı farkı uyguluyor (kalan satır korunur, çıkan yumuşak silinir, yeni eklenir). Sahibi silinince hatırlatma satırları duruyor, geri alınca aynen dönüyor.
-  - `core/utils/time_zones.dart`: saat dilimi kurulumu bildirim planlayıcısından ortak `TimeZones.init()`'e taşındı (main + planlayıcı + arka plan isolate'i).
-  - Testler: 234 yeşil (+34: tekrar motoru 15, doğum günü hesapları 4, iki repository 11, migration). `flutter analyze --fatal-infos` temiz.
-  - Doğrulama: gerçek v3 veritabanları v4'e geçti. Android emülatörde 1 not ve 1 liste yerinde ✓; Windows'ta hatasız açıldı ✓.
-  - Henüz arayüz yok (Adım 3–4).
+- 2026-12-02 — **Faz 3 / Adım 2: bildirim kaynakları ✓.**
+  - `features/calendar/data/event_reminder_source.dart`:
+    - Saatli etkinlik: başlangıçtan `minutesBefore` önce.
+    - Tüm gün: o günün yerel 09:00'ı eksi süre, duvar saatinde hesaplanıyor (yaz saati geçişinde de 09:00).
+    - Tekrarlar açılıyor, EXDATE atlanıyor, silinen etkinlik bildirim vermiyor.
+    - Gövde metni: "10:00 başlıyor" / "10 Aralık Perşembe 10:00 başlıyor" / "Bugün, tüm gün".
+  - `features/birthdays/data/birthday_reminder_source.dart`:
+    - Yerel 09:00 eksi süre; 29 Şubat artık olmayan yılda 28 Şubat'ta.
+    - Başlık "Doğum günü: {ad}"; gövde "Bugün 36 yaşına giriyor" veya tarih (yıl yoksa yaş yok).
+  - Kaynak anahtarı `event:<id>:<dk>` / `birthday:<id>:<dk>`: aynı ana denk gelen iki hatırlatma birbirini ezmiyor.
+  - Hatırlatma süresi üst sınırı 4 hafta (`SourceReminders.maxMinutesBefore`). Kaynaklar pencerenin bu kadar ötesine bakıyor; böylece pencere dışındaki bir doğum gününün "1 hafta önce" hatırlatması da planlanıyor.
+  - Bağlantılar:
+    - `buildNotificationSyncService` (provider ve Android arka plan isolate'i) iki kaynağı da kullanıyor.
+    - `NotificationSyncController` artık `events`/`people` tablo değişikliklerinde de senkron yapıyor (saat değişikliği, silme).
+  - Düzeltilen eski hata: `NotificationSyncService.sync` zincirinde başarısız bir çalıştırma sonraki tüm senkronları bozuyordu (`catchError` tip hatası). Regresyon testi eklendi.
+  - `TimeZones.device()` / `initForTests()` eklendi; `test/flutter_test_config.dart` tüm testlerde saat dilimini UTC olarak hazırlıyor. Eklenti kanalı testte cevap vermiyor, fake-async'te başka zone'daki future beklenmiyor.
+  - ARB: `eventReminder*`, `birthdayReminder*`.
+  - Testler: 250 yeşil (+16), analyze temiz. Windows'ta açılış senkronu hatasız ✓.
+  - Bildirimin gerçek cihazda doğru günde düşmesi (saat ileri alınarak) Adım 5'te denenecek.
 
 ## Şu an yapılan
 
@@ -49,7 +41,7 @@
    - Hatırlatmalar mevcut `reminders` tablosunda tutulur (`sourceType` event/birthday + `minutesBefore`).
    - Tekrar hesabı `rrule` 0.2.18 paketiyle yapılır (saf Dart). Tekrarlar duvar saatine göre açılır, ardından `timezone` ile gerçek ana çevrilir; böylece yaz saati geçişinde saat kaymaz.
    - Repository'ler ve birim testleri: yaz saati, ayın 31'i, 29 Şubat, haftanın belirli günleri, COUNT/UNTIL, EXDATE.
-2. **Bildirim kaynakları:**
+2. ~~**Bildirim kaynakları:**~~ ✓ (2026-12-02)
    - `EventReminderSource` ve `BirthdayReminderSource`; mevcut senkronizasyon servisine bağlanır.
    - Tüm gün etkinlik ve doğum günü hatırlatması o gün 09:00'da gider. 29 Şubat doğum günü artık yıllarda 28 Şubat'ta kutlanır. Doğum yılı biliniyorsa yaş bildirimde gösterilir.
    - Kayıt değiştiğinde yeniden senkronize edilir. Planlayıcı testleri yazılır.
@@ -108,6 +100,7 @@
 
 ## Geçmiş
 
+- 2026-12-02 — Faz 3 / Adım 1: şema v4 (events, people), tekrar motoru (rrule + timezone, EXDATE), doğum günü hesapları, `SourceReminders`, `TimeZones`; 234 test.
 - 2026-12-02 — Faz 2 / Adım 5: hızlı ekle → Liste öğesi, Listeler iki panel (≥1200 px), Ctrl+N/Ctrl+F/Esc (`PageShortcuts`), arama çubuğu genişliği; 200 test. Faz 2 tamamlandı.
 - 2026-12-02 — Faz 2 / Adım 4: Listeler UI + kapaklar (kapaklı ızgara, durum filtresi, öğe formu, `CoverStore` + image_picker, baş harf kapağı); 187 test; Android + Windows doğrulandı.
 - 2026-12-02 — Faz 2 / Adım 3: Notlar UI (hub, masonry ızgara, etiketler, otomatik kaydeden editör, checklist, renkler, geri al); 160 test; Android + Windows doğrulandı.

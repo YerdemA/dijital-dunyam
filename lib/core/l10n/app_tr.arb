@@ -698,5 +698,88 @@
   "itemDeleted": "Öğe silindi",
   "@itemDeleted": {
     "description": "Snackbar after deleting an item."
+  },
+  "eventReminderStartsAt": "{time} başlıyor",
+  "@eventReminderStartsAt": {
+    "description": "Body of an event reminder on the event's own day.",
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
+  "eventReminderStartsOn": "{date} {time} başlıyor",
+  "@eventReminderStartsOn": {
+    "description": "Body of an event reminder on an earlier day.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
+  "eventReminderAllDayToday": "Bugün, tüm gün",
+  "@eventReminderAllDayToday": {
+    "description": "Body of an all-day event reminder on its day."
+  },
+  "eventReminderAllDayOn": "{date}, tüm gün",
+  "@eventReminderAllDayOn": {
+    "description": "Body of an all-day event reminder on an earlier day.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      }
+    }
+  },
+  "birthdayReminderTitle": "Doğum günü: {name}",
+  "@birthdayReminderTitle": {
+    "description": "Title of a birthday notification.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "birthdayReminderToday": "Bugün",
+  "@birthdayReminderToday": {
+    "description": "Birthday notification body on the day, birth year unknown."
+  },
+  "birthdayReminderTodayAge": "Bugün {age} yaşına giriyor",
+  "@birthdayReminderTodayAge": {
+    "description": "Birthday notification body on the day.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "birthdayReminderOn": "{date}",
+  "@birthdayReminderOn": {
+    "description": "Birthday notification body before the day, birth year unknown.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      }
+    }
+  },
+  "birthdayReminderOnAge": "{date}, {age} yaşına giriyor",
+  "@birthdayReminderOnAge": {
+    "description": "Birthday notification body before the day.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -14,11 +14,17 @@ class SourceReminders {
   final AppDatabase _db;
   final ReminderSourceType type;
 
+  /// Longest lead time a reminder may have (4 weeks). Reminder sources look
+  /// this far past their window for occurrences.
+  static const int maxMinutesBefore = 4 * 7 * 24 * 60;
+
   /// Normalizes user input: distinct, ascending; throws [ArgumentError] for
-  /// negative values.
+  /// values outside `0..maxMinutesBefore`.
   static List<int> normalize(Iterable<int> minutes) {
     for (final m in minutes) {
-      if (m < 0) throw ArgumentError.value(m, 'reminderMinutes');
+      if (m < 0 || m > maxMinutesBefore) {
+        throw ArgumentError.value(m, 'reminderMinutes');
+      }
     }
     return minutes.toSet().toList()..sort();
   }

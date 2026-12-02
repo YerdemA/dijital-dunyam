@@ -6,6 +6,9 @@ import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_sync_service.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
+import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
+import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -21,12 +24,15 @@ NotificationScheduler notificationScheduler(Ref ref) =>
 NotificationSyncService notificationSyncService(Ref ref) =>
     buildNotificationSyncService(
       reminders: ref.watch(reminderRepositoryProvider),
+      events: ref.watch(eventRepositoryProvider),
+      people: ref.watch(personRepositoryProvider),
       scheduler: ref.watch(notificationSchedulerProvider),
       l10n: appStringsForNotifications(),
     );
 
 /// Keeps OS notifications in sync with the data. Triggers:
-/// (a) any reminder change (debounced), (b) app start and resume,
+/// (a) any reminder, event or person change (debounced), (b) app start and
+/// resume,
 /// (c) every few hours while a desktop app stays open. Android also runs a
 /// daily background refresh (see `background_refresh_io.dart`) and the
 /// plugin restores alarms after reboot.
@@ -43,6 +49,12 @@ class NotificationSyncController extends _$NotificationSyncController {
         .watch(reminderRepositoryProvider)
         .watchAll()
         .listen((_) => requestSync());
+    // Event and person edits (times, deletes) change occurrences without
+    // touching reminder rows.
+    final db = ref.watch(appDatabaseProvider);
+    final sources = db
+        .tableUpdates(TableUpdateQuery.onAllTables([db.events, db.people]))
+        .listen((_) => requestSync());
     final lifecycle = AppLifecycleListener(onResume: requestSync);
     final periodic = AppPlatform.isDesktop
         ? Timer.periodic(desktopRefresh, (_) => requestSync())
@@ -53,6 +65,7 @@ class NotificationSyncController extends _$NotificationSyncController {
       periodic?.cancel();
       lifecycle.dispose();
       unawaited(changes.cancel());
+      unawaited(sources.cancel());
     });
     return null;
   }

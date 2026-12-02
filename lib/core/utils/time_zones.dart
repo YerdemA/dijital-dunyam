@@ -24,6 +24,18 @@ abstract final class TimeZones {
       debugPrint('Local timezone unavailable, using UTC: $e');
       tz.setLocalLocation(tz.UTC);
     }
+    _ready = true;
+  }
+
+  /// Set once the device zone is known. Checked synchronously so callers
+  /// never await a future that belongs to another zone (fake-async tests).
+  static bool _ready = false;
+
+  /// The device zone, initializing first if needed (reminder sources may run
+  /// before anything else touched time zones).
+  static Future<tz.Location> device() async {
+    if (!_ready) await init();
+    return tz.local;
   }
 
   /// Loads only the zone database (tests; `tz.local` stays UTC).
@@ -34,6 +46,14 @@ abstract final class TimeZones {
   }
 
   static bool _databaseLoaded = false;
+
+  /// Widget tests: zone database loaded, device zone UTC, and [device] never
+  /// calls the platform plugin (its channel does not answer in tests).
+  @visibleForTesting
+  static void initForTests() {
+    initDatabase();
+    _ready = true;
+  }
 
   /// IANA name of the device zone (e.g. `Europe/Istanbul`).
   static String get localName => tz.local.name;

@@ -45,7 +45,10 @@ class NotificationSyncService {
   Future<void> _last = Future.value();
 
   Future<NotificationSyncResult> sync() {
-    final run = _last.catchError((Object _) {}).then((_) => _run());
+    // A failed run must not block the next ones.
+    final run = _last.then<void>((_) {}, onError: (Object _) {}).then(
+      (_) => _run(),
+    );
     _last = run;
     return run;
   }
