@@ -1,18 +1,564 @@
-import 'package:dijital_dunyam/core/l10n/l10n.dart';
-import 'package:dijital_dunyam/core/theme/theme_context.dart';
-import 'package:dijital_dunyam/core/widgets/tab_placeholder_page.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-class TodayPage extends StatelessWidget {
+import 'package:clock/clock.dart';
+import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/router/routes.dart';
+import 'package:dijital_dunyam/core/theme/app_tokens.dart';
+import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/core/widgets/empty_state.dart';
+import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
+import 'package:dijital_dunyam/features/birthdays/presentation/person_labels.dart';
+import 'package:dijital_dunyam/features/calendar/domain/event.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/calendar_page_providers.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
+import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
+import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
+import 'package:dijital_dunyam/features/routines/presentation/routines_providers.dart';
+import 'package:dijital_dunyam/features/routines/presentation/widgets/routine_check_button.dart';
+import 'package:dijital_dunyam/features/today/presentation/today_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+/// The home tab: today's routines (check them off here), today's events,
+/// birthdays of the coming week and pinned notes. Empty sections are hidden.
+class TodayPage extends ConsumerWidget {
   const new({super.key});
+
+  static const ValueKey<String> addRoutineKey = ValueKey('today.addRoutine');
+  static const ValueKey<String> addEventKey = ValueKey('today.addEvent');
+  static const ValueKey<String> progressKey = ValueKey('today.progress');
+  static const ValueKey<String> routinesKey = ValueKey('today.routines');
+  static const ValueKey<String> eventsKey = ValueKey('today.events');
+  static const ValueKey<String> birthdaysKey = ValueKey('today.birthdays');
+  static const ValueKey<String> notesKey = ValueKey('today.notes');
+  static ValueKey<String> routineKey(String id) =>
+      ValueKey('today.routine.$id');
+  static ValueKey<String> checkKey(String id, int slot) =>
+      ValueKey('today.check.$id.$slot');
+  static ValueKey<String> eventKey(EventOccurrence o) =>
+      ValueKey('today.event.${o.event.id}.${o.start.toIso8601String()}');
+  static ValueKey<String> personKey(String id) => ValueKey('today.person.$id');
+  static ValueKey<String> noteKey(String id) => ValueKey('today.note.$id');
+
+  void _open(BuildContext context, String location) =>
+      unawaited(GoRouter.of(context).push(location));
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final zone = tz.local;
+    final today = CalendarView.dayOf(clock.now(), zone);
+    final routines = ref.watch(routinesProvider);
+    final checks = ref.watch(routineChecksProvider);
+    final events = ref.watch(
+      monthOccurrencesProvider(CalendarView.monthOf(today)),
+    );
+    final people = ref.watch(peopleProvider);
+    final notes = ref.watch(pinnedNotesProvider);
+
+    final Widget body;
+    switch ((routines, checks, events, people, notes)) {
+      case (
+        AsyncData(value: final routineList),
+        AsyncData(value: final checkList),
+        AsyncData(value: final byDay),
+        AsyncData(value: final personList),
+        AsyncData(value: final pinned),
+      ):
+        final due = routinesOn(routineList, checkList, today).due;
+        final occurrences = byDay[today] ?? const <EventOccurrence>[];
+        final birthdays = birthdaysAhead(personList, today);
+        final repo = ref.read(routineRepositoryProvider);
+
+        final routineSection = due.isEmpty
+            ? null
+            : _RoutinesSection(
+                entries: due,
+                onOpen: (id) => _open(context, AppRoutes.routine(id)),
+                onToggle: (id, slot, {required done}) =>
+                    unawaited(repo.setDone(id, today, slot, done: done)),
+              );
+        final eventSection = occurrences.isEmpty
+            ? null
+            : _Section(
+                key: eventsKey,
+                icon: Icons.event_outlined,
+                title: l10n.todayEvents,
+                accent: context.colors.calendar,
+                children: [
+                  for (final o in occurrences)
+                    _EventTile(
+                      key: eventKey(o),
+                      occurrence: o,
+                      subtitle: EventLabels.occurrenceTime(
+                        l10n,
+                        o,
+                        today,
+                        zone,
+                      ),
+                      onTap: () => _open(
+                        context,
+                        AppRoutes.event(o.event.id, occurrence: o.start),
+                      ),
+                    ),
+                ],
+              );
+        final birthdaySection = birthdays.isEmpty
+            ? null
+            : _Section(
+                key: birthdaysKey,
+                icon: Icons.cake_outlined,
+                title: l10n.todayBirthdays,
+                accent: context.colors.birthdays,
+                children: [
+                  for (final b in birthdays)
+                    _BirthdayTile(
+                      key: personKey(b.person.id),
+                      entry: b,
+                      onTap: () =>
+                          _open(context, AppRoutes.person(b.person.id)),
+                    ),
+                ],
+              );
+        final noteSection = pinned.isEmpty
+            ? null
+            : _Section(
+                key: notesKey,
+                icon: Icons.push_pin_outlined,
+                title: l10n.todayPinnedNotes,
+                accent: context.colors.notes,
+                children: [
+                  for (final n in pinned)
+                    _NoteTile(
+                      key: noteKey(n.id),
+                      note: n,
+                      onTap: () => _open(context, AppRoutes.note(n.id)),
+                    ),
+                ],
+              );
+
+        final left = [?routineSection, ?eventSection];
+        final right = [?birthdaySection, ?noteSection];
+        body = left.isEmpty && right.isEmpty
+            ? EmptyState(
+                icon: Icons.wb_sunny_outlined,
+                message: l10n.emptyTodayMessage,
+                accentColor: context.colorScheme.primary,
+                actionLabel: l10n.todayAddRoutine,
+                actionKey: addRoutineKey,
+                onAction: () => _open(context, AppRoutes.newRoutine),
+                secondaryActionLabel: l10n.calendarAddEvent,
+                secondaryActionKey: addEventKey,
+                onSecondaryAction: () =>
+                    _open(context, AppRoutes.newEvent(today)),
+              )
+            : _TodayLayout(today: today, left: left, right: right);
+      case (AsyncError(:final error), _, _, _, _) ||
+          (_, AsyncError(:final error), _, _, _) ||
+          (_, _, AsyncError(:final error), _, _) ||
+          (_, _, _, AsyncError(:final error), _) ||
+          (_, _, _, _, AsyncError(:final error)):
+        body = Center(child: Text('$error'));
+      case _:
+        body = const SizedBox.shrink();
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.navToday),
+        actions: [
+          IconButton(
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+        ],
+      ),
+      body: body,
+    );
+  }
+}
+
+/// Date heading, then the sections: one column, or two on wide windows
+/// (routines + events | birthdays + notes).
+class _TodayLayout extends StatelessWidget {
+  const new({required this.today, required this.left, required this.right});
+
+  final DateTime today;
+  final List<Widget> left;
+  final List<Widget> right;
 
   @override
   Widget build(BuildContext context) {
-    return TabPlaceholderPage(
-      title: context.l10n.navToday,
-      icon: Icons.wb_sunny_outlined,
-      message: context.l10n.emptyTodayMessage,
-      accentColor: context.colorScheme.primary,
+    final heading = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xs,
+        0,
+        AppSpacing.xs,
+        AppSpacing.lg,
+      ),
+      child: Text(
+        EventLabels.dayTitle(context.l10n, today),
+        style: context.textTheme.headlineSmall,
+      ),
+    );
+    Widget column(List<Widget> sections) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.lg,
+      children: sections,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoColumns =
+            left.isNotEmpty &&
+            right.isNotEmpty &&
+            constraints.maxWidth >= AppSizes.todayTwoColumnMinWidth;
+        return Scrollbar(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.xxxl * 2,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: twoColumns
+                      ? AppSizes.editorMaxWidth * 2
+                      : AppSizes.editorMaxWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    heading,
+                    if (twoColumns)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: AppSpacing.lg,
+                        children: [
+                          Expanded(child: column(left)),
+                          Expanded(child: column(right)),
+                        ],
+                      )
+                    else
+                      column([...left, ...right]),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A card with an icon + title header and its rows.
+class _Section extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.accent,
+    required this.children,
+    this.trailing,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final Color accent;
+  final List<Widget> children;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xs,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
+              child: Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  Icon(icon, size: AppSizes.iconSm, color: accent),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(title, style: context.textTheme.titleSmall),
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
+            ),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoutinesSection extends StatelessWidget {
+  const new({
+    required this.entries,
+    required this.onOpen,
+    required this.onToggle,
+  });
+
+  final List<RoutineDayEntry> entries;
+  final ValueChanged<String> onOpen;
+  final void Function(String id, int slot, {required bool done}) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final slots = [for (final e in entries) ...e.slots];
+    final done = slots.where((s) => s.done).length;
+    final accent = context.colors.routines;
+    return _Section(
+      key: TodayPage.routinesKey,
+      icon: Icons.check_circle_outline,
+      title: l10n.todayRoutines,
+      accent: accent,
+      trailing: Text(
+        l10n.routinesProgress(done, slots.length),
+        key: TodayPage.progressKey,
+        style: context.textTheme.labelLarge?.copyWith(color: accent),
+      ),
+      children: [
+        for (final e in entries)
+          _RoutineTile(
+            key: TodayPage.routineKey(e.routine.id),
+            entry: e,
+            onTap: () => onOpen(e.routine.id),
+            onToggle: (slot, {required done}) =>
+                onToggle(e.routine.id, slot, done: done),
+          ),
+      ],
+    );
+  }
+}
+
+class _RoutineTile extends StatelessWidget {
+  const new({
+    required this.entry,
+    required this.onTap,
+    required this.onToggle,
+    super.key,
+  });
+
+  final RoutineDayEntry entry;
+  final VoidCallback onTap;
+  final void Function(int slot, {required bool done}) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final routine = entry.routine;
+    final color = routine.color.resolve(context);
+    final single = entry.slots.length == 1;
+    final allDone = entry.slots.every((s) => s.done);
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.sm,
+          AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              spacing: AppSpacing.md,
+              children: [
+                CircleAvatar(
+                  backgroundColor: color.withValues(alpha: 0.15),
+                  foregroundColor: color,
+                  child: Icon(routine.icon.data),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        routine.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.bodyLarge?.copyWith(
+                          decoration: allDone
+                              ? TextDecoration.lineThrough
+                              : null,
+                          color: allDone
+                              ? context.colorScheme.onSurfaceVariant
+                              : null,
+                        ),
+                      ),
+                      Text(
+                        RoutineLabels.summary(l10n, routine),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (single)
+                  RoutineCheckButton(
+                    key: TodayPage.checkKey(
+                      routine.id,
+                      entry.slots.single.slot,
+                    ),
+                    name: routine.name,
+                    done: entry.slots.single.done,
+                    color: color,
+                    onChanged: (done) =>
+                        onToggle(entry.slots.single.slot, done: done),
+                  ),
+              ],
+            ),
+            if (!single)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.sm,
+                  right: AppSpacing.sm,
+                ),
+                child: RoutineSlotChips(
+                  name: routine.name,
+                  slots: entry.slots,
+                  color: color,
+                  keyOf: (slot) => TodayPage.checkKey(routine.id, slot),
+                  onToggle: onToggle,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EventTile extends StatelessWidget {
+  const new({
+    required this.occurrence,
+    required this.subtitle,
+    required this.onTap,
+    super.key,
+  });
+
+  final EventOccurrence occurrence;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final event = occurrence.event;
+    return ListTile(
+      onTap: onTap,
+      leading: Container(
+        width: AppSizes.eventColorBar,
+        height: AppSizes.iconLg,
+        decoration: BoxDecoration(
+          color: event.color.resolve(context),
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
+      ),
+      minLeadingWidth: AppSizes.eventColorBar,
+      title: Text(event.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(subtitle),
+      trailing: event.rrule == null
+          ? null
+          : Icon(
+              Icons.repeat,
+              size: AppSizes.iconSm,
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+    );
+  }
+}
+
+class _BirthdayTile extends StatelessWidget {
+  const new({required this.entry, required this.onTap, super.key});
+
+  final UpcomingBirthday entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final accent = context.colors.birthdays;
+    final person = entry.person;
+    final isToday = entry.days == 0;
+    return ListTile(
+      onTap: onTap,
+      leading: CircleAvatar(
+        backgroundColor: accent.withValues(alpha: 0.15),
+        foregroundColor: accent,
+        child: isToday
+            ? const Icon(Icons.cake)
+            : Text(person.name.characters.first.toUpperCase()),
+      ),
+      title: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        PersonLabels.upcoming(l10n, person, entry.date, today: isToday),
+      ),
+      trailing: Text(
+        PersonLabels.countdown(l10n, entry.days),
+        style: context.textTheme.labelLarge?.copyWith(
+          color: isToday ? accent : context.colorScheme.onSurfaceVariant,
+          fontWeight: isToday ? FontWeight.w600 : null,
+        ),
+      ),
+    );
+  }
+}
+
+class _NoteTile extends StatelessWidget {
+  const new({required this.note, required this.onTap, super.key});
+
+  final Note note;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = notePreview(note);
+    return ListTile(
+      onTap: onTap,
+      leading: Icon(
+        note.kind == NoteKind.checklist
+            ? Icons.checklist
+            : Icons.sticky_note_2_outlined,
+        color: context.colors.notes,
+      ),
+      title: Text(
+        preview.heading ?? context.l10n.noteUntitled,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: preview.detail == null
+          ? null
+          : Text(preview.detail!, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

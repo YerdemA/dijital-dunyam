@@ -52,6 +52,9 @@ abstract final class AppSizes {
   /// Max width of single-column content (editors, forms) on wide windows.
   static const double editorMaxWidth = 760;
 
+  /// Today tab: two columns from this content width on.
+  static const double todayTwoColumnMinWidth = 840;
+
   /// Search bars stop growing here on wide windows.
   static const double searchBarMaxWidth = 560;
 

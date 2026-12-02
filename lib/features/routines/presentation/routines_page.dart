@@ -14,6 +14,7 @@ import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_providers.dart';
+import 'package:dijital_dunyam/features/routines/presentation/widgets/routine_check_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -301,7 +302,7 @@ class _RoutineCard extends StatelessWidget {
                         ),
                       ),
                       if (due && single)
-                        _CheckButton(
+                        RoutineCheckButton(
                           key: RoutinesPage.checkKey(
                             routine.id,
                             entry.slots.single.slot,
@@ -320,23 +321,13 @@ class _RoutineCard extends StatelessWidget {
                         top: AppSpacing.sm,
                         right: AppSpacing.sm,
                       ),
-                      child: Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          for (final s in entry.slots)
-                            FilterChip(
-                              key: RoutinesPage.checkKey(routine.id, s.slot),
-                              label: Text(RoutineLabels.time(l10n, s.slot)),
-                              selected: s.done,
-                              selectedColor: color.withValues(alpha: 0.25),
-                              checkmarkColor: color,
-                              tooltip: s.done
-                                  ? l10n.routineMarkUndone(routine.name)
-                                  : l10n.routineMarkDone(routine.name),
-                              onSelected: (on) => onToggle(s.slot, done: on),
-                            ),
-                        ],
+                      child: RoutineSlotChips(
+                        name: routine.name,
+                        slots: entry.slots,
+                        color: color,
+                        keyOf: (slot) =>
+                            RoutinesPage.checkKey(routine.id, slot),
+                        onToggle: onToggle,
                       ),
                     ),
                 ],
@@ -344,44 +335,6 @@ class _RoutineCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _CheckButton extends StatelessWidget {
-  const new({
-    required this.name,
-    required this.done,
-    required this.color,
-    required this.onChanged,
-    super.key,
-  });
-
-  final String name;
-  final bool done;
-  final Color color;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return IconButton(
-      tooltip: done ? l10n.routineMarkUndone(name) : l10n.routineMarkDone(name),
-      isSelected: done,
-      onPressed: () => onChanged(!done),
-      iconSize: AppSizes.iconLg,
-      icon: AnimatedSwitcher(
-        duration: AppMotion.normal,
-        transitionBuilder: (child, animation) =>
-            ScaleTransition(scale: animation, child: child),
-        child: done
-            ? Icon(Icons.check_circle, key: const ValueKey(true), color: color)
-            : Icon(
-                Icons.radio_button_unchecked,
-                key: const ValueKey(false),
-                color: context.colorScheme.outline,
-              ),
       ),
     );
   }

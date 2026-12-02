@@ -2,7 +2,8 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:flutter/material.dart';
 
-/// Standard empty state: icon, one-sentence message, optional primary action.
+/// Standard empty state: icon, one-sentence message, optional primary action
+/// (and a second one, e.g. "Rutin ekle" + "Etkinlik ekle" on Today).
 class EmptyState extends StatelessWidget {
   const new({
     required this.icon,
@@ -10,6 +11,10 @@ class EmptyState extends StatelessWidget {
     this.accentColor,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
+    this.actionKey,
+    this.secondaryActionKey,
     super.key,
   });
 
@@ -18,6 +23,10 @@ class EmptyState extends StatelessWidget {
   final Color? accentColor;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
+  final Key? actionKey;
+  final Key? secondaryActionKey;
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +52,26 @@ class EmptyState extends StatelessWidget {
               ),
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: AppSpacing.xl),
-                FilledButton.tonalIcon(
-                  onPressed: onAction,
-                  icon: const Icon(Icons.add),
-                  label: Text(actionLabel!),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    FilledButton.tonalIcon(
+                      key: actionKey,
+                      onPressed: onAction,
+                      icon: const Icon(Icons.add),
+                      label: Text(actionLabel!),
+                    ),
+                    if (secondaryActionLabel != null &&
+                        onSecondaryAction != null)
+                      FilledButton.tonalIcon(
+                        key: secondaryActionKey,
+                        onPressed: onSecondaryAction,
+                        icon: const Icon(Icons.add),
+                        label: Text(secondaryActionLabel!),
+                      ),
+                  ],
                 ),
               ],
             ],

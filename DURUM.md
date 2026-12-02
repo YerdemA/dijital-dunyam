@@ -2,28 +2,19 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 4 — Rutinler + Tablolar ✓ tamamlandı (2026-12-03). Sıradaki: Faz 5 — Bugün, arama, ilk açılış (plan onayı bekliyor)
+**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 1/5 ✓)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 4 / Adım 5: tabloyu görsel olarak paylaşma + doğrulama ✓. Faz 4 tamamlandı.**
-  - `core/sharing/image_exporter.dart`: `ImageExporter` arayüzü + `PlatformImageExporter`.
-    - Android/iOS: `share_plus` paylaşım menüsü.
-    - Masaüstü: `file_selector` "Farklı kaydet" penceresi, `.png` uzantısı eklenir.
-    - `imageExporterProvider`; testlerde `FakeImageExporter` (`TestDeps.exporter`).
-  - `features/tables/presentation/widgets/grid_snapshot.dart`:
-    - `GridSnapshot`: tablonun tamamı %100'de, kaydırmasız, başlığıyla. Sistem yazı boyutundan bağımsız.
-    - `GridImage.capture`: `RepaintBoundary.toImage`, 3× piksel oranı; uzun kenar en çok 6000 px.
-  - `grid_share_page.dart`: düzenleyici menüsü → "Görsel olarak paylaş". Önizleme ekrana sığdırılır; düğme telefonda "Paylaş", masaüstünde "PNG olarak kaydet" ("Görsel kaydedildi."). Dosya adı tablo adından, Windows'un yasakladığı karakterler `-` olur.
-  - Paketler: `share_plus` 13.3.1, `file_selector` 1.1.0 (ikisi de Android/iOS/macOS/Windows destekli).
-  - Testler: 351 yeşil (+4: önizleme tüm hücreleri içeriyor, PNG imzası ve genişliği, masaüstü kaydetme mesajı, dosya adı, piksel oranı sınırı); analyze temiz.
-  - Android emülatörde (5×8 ders programı, 40 dolu hücre test DB'sine SQL ile yazıldı):
-    - Düzenleyicide %100'de 3 gün sığıyor, yazılar okunaklı; %60'ta 5 gün sığıyor.
-    - Önizleme tamam; "Paylaş" Android paylaşım menüsünü görselle açıyor.
-    - Görsel 2016×1680 px, yazılar keskin.
-  - Windows: yeni eklentilerle derlenip açılıyor. Kaydet penceresi denenmedi (masaüstüne tıklama yapılmıyor, gerçek DB'ye veri yazılmıyor); kullanıcı deneyecek.
-  - **Faz 4 bitti sayılır:** bildirimden "Tamamlandı" seriyi artırıyor (Adım 2–3, emülatör) ✓; ders programı telefonda ve görselde okunaklı ✓.
+- 2026-12-03 — **Faz 5 / Adım 1: Bugün paneli ✓.**
+  - `features/today/presentation/today_page.dart`: tarih başlığı + kartlar: bugünkü rutinler (buradan işaretlenir, `2/3` ilerleme, biten üstü çizili), bugünkü etkinlikler (`monthOccurrencesProvider`'dan bugün), yaklaşan doğum günleri (7 gün), sabitlenmiş notlar. Boş bölüm gizli; hepsi boşsa "Rutin ekle / Etkinlik ekle" düğmeli boş durum. İçerik genişliği ≥840 px (`AppSizes.todayTwoColumnMinWidth`) ise iki sütun (rutin+etkinlik | doğum günü+not). Dokununca ilgili ekran açılır, geri gelince Bugün'e dönülür.
+  - `today_providers.dart`: `pinnedNotesProvider`, `birthdaysAhead` (`TodayPanel.birthdayWindowDays = 7`), `notePreview`.
+  - Ortaklaştırılanlar: `routines/presentation/widgets/routine_check_button.dart` (`RoutineCheckButton`, `RoutineSlotChips`; Rutinler sekmesi de bunları kullanıyor); `EmptyState`'e ikinci düğme + düğme anahtarları.
+  - ARB: `todayRoutines`, `todayEvents`, `todayBirthdays`, `todayPinnedNotes`, `todayAddRoutine`; `emptyTodayMessage` yeni metin.
+  - Şema değişmedi. Testler: 361 yeşil (+10: `today_page_test.dart` 5, `today_providers_test.dart` 5); analyze temiz.
+  - Emülatör: test verisiyle (Ilac 2 saat, Kitap, Kosu, Toplanti, Ayse bugün, Deniz yarın) tek sütun düzgün. Windows: gerçek DB boş → boş durum düzgün (veri yazılmadı). Geniş düzen widget testiyle doğrulandı.
+  - Bilinen: gece yarısı açık kalan uygulamada "bugün" bir sonraki yeniden çizimde güncellenir (Rutinler sekmesiyle aynı davranış).
 
 ## Şu an yapılan
 
@@ -31,7 +22,15 @@
 
 ## Sonraki adım
 
-- **Faz 5 — Bugün, arama, ilk açılış** (PLAN.md): Bugün paneli, global arama, tanıtım, boş durumlar. Bitti sayılır: yeni kullanıcı 2 dakikada bir rutin ve bir etkinlik ekleyebiliyor. Önce adım planı çıkarılıp onay alınacak.
+**Faz 5 planı — Bugün, arama, ilk açılış (onaylandı 2026-12-03; Adım 3'teki tanıtım metinleri koda geçmeden kullanıcıya onaylatılacak).** Bitti sayılır: yeni kullanıcı 2 dakikada bir rutin ve bir etkinlik ekleyebiliyor. Her adım ayrı commit:
+1. ~~**Bugün paneli:**~~ ✓ (2026-12-03) tarih başlığı; bölümler: bugünün rutinleri (buradan işaretlenir, ilerleme), bugünkü etkinlikler (saat sırası, tüm gün üstte), yaklaşan doğum günleri (7 gün), sabitlenmiş notlar. Boş bölüm gizlenir; hepsi boşsa "Rutin ekle / Etkinlik ekle" kısayollu boş durum. geniş pencerede iki sütun. Şema değişmez.
+- **Sıradaki: Adım 2 — Global arama.**
+2. **Global arama:** her sekmenin üst çubuğunda arama simgesi + Ctrl+F (kabuk düzeyi) → arama ekranı. Notlar, liste öğeleri, etkinlikler, kişiler, rutinler, tablolar (ad + hücre metinleri; `grids.searchText` doldurulur, şema değişmez) mevcut `searchText` sütunlarında Türkçe duyarsız aranır. Sonuçlar modüle göre gruplu; dokununca ilgili ekran açılır. Repository'lere `search(query)` + birim testleri.
+3. **İlk açılış:** 3 ekranlı tanıtım (her şey tek yerde / hatırlatmalar ve rutinler / veriler cihazında, hesap isteğe bağlı) + Atla + "Başla". `app_settings`'te `onboardingDone`. Bildirim izni artık ilk hatırlatmalı kayıtta istenir (etkinlik, doğum günü, rutin; mevcut `ensureNotificationPermission` bağlanır — şu an yalnızca Ayarlar'dan isteniyor).
+4. **Boş durumlar + ilk deneyim cilası:** tüm boş durumların gözden geçirilmesi (tek cümle + "İlkini ekle"), Bugün'den modüllere kısayollar; bekleyen küçük işler: soğuk açılışta ilk dokunuşun yutulması, Lüks koyu SegmentedButton kontrastı.
+5. **Doğrulama:** "2 dakika" senaryosu: temiz kurulum → tanıtım → bir rutin + bir etkinlik (widget testi adım/dokunuş sayısıyla + emülatörde `pm clear` sonrası süre ölçümü); analyze + test; Android + Windows.
+
+**Faz 5 kararları:** doğum günü penceresi 7 gün (öneriyle ilerlendi). Açık: (1) tanıtımda "Giriş yap" Faz 6'ya kadar gizli mi (öneri: gizli); (2) verisi olan kurulumda tanıtım atlansın mı (öneri: evet); (4) bildirim izni ilk hatırlatmalı kayıtta mı (öneri: evet) — Adım 3'te tanıtım metinleriyle birlikte sorulacak.
 - Kullanıcının deneyebilecekleri (Windows): rutin bildirim düğmeleri; tabloyu "PNG olarak kaydet".
 
 **Faz 4 planı — Rutinler + Tablolar (onaylandı 2026-12-02).** Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Her adım ayrı commit:
@@ -83,6 +82,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 4 / Adım 5: tabloyu PNG olarak paylaşma (Android paylaşım menüsü, masaüstünde kaydet penceresi) ✓; Faz 4 tamamlandı (cfa05b8).
 - 2026-12-03 — Faz 4 / Adım 4: şema v6 (`grids`, `grid_cells`), Tablolar listesi, şablonlar (Ders / Spor / Boş), sabit başlıklı düzenleyici (hücre metni + rengi, satır/sütun işlemleri, zoom), Kütüphane kartı, hızlı ekle "Tablo"; 347 test.
 - 2026-12-03 — Faz 4 / Adım 3: Rutinler ekranı (bugünün rutinleri, işaretleme, seri, son 7 gün), rutin formu, hızlı ekle "Rutin", ortak `ColorSwatchButton`; 319 test; emülatör + Windows.
 - 2026-12-02 — Faz 4 / Adım 2: RoutineReminderSource, bildirim düğmeleri (Tamamlandı / 10 dk ertele; Android arka plan işleyicisi + ActionBroadcastReceiver, Windows açıkken), emülatörde doğrulandı; 311 test.
