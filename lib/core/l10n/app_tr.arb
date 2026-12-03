@@ -32,7 +32,7 @@
   "@quickAddTitle": {
     "description": "Title of the quick-add bottom sheet."
   },
-  "emptyTodayMessage": "Bugün için bir plan yok. Bir rutin ya da etkinlik ekleyerek başla.",
+  "emptyTodayMessage": "Bugün için plan yok; bir rutin ya da etkinlik ekleyerek başla.",
   "@emptyTodayMessage": {
     "description": "Empty state on the Today tab."
   },
@@ -186,7 +186,7 @@
       }
     }
   },
-  "emptyRoutinesMessage": "Henüz bir rutin oluşturmadın.",
+  "emptyRoutinesMessage": "Su içmek, ilaç almak gibi her gün yaptıklarını rutin olarak takip et.",
   "@emptyRoutinesMessage": {
     "description": "Empty state on the Routines tab."
   },
@@ -403,7 +403,7 @@
   "@notesSearchHint": {
     "description": "Search field hint on the notes screen."
   },
-  "notesEmptyMessage": "Henüz not yok. Aklındakini hemen yaz.",
+  "notesEmptyMessage": "Henüz not yok; aklındakini hemen yaz.",
   "@notesEmptyMessage": {
     "description": "Empty state of the notes screen."
   },
@@ -758,7 +758,7 @@
   "@subtitleCustom": {
     "description": "Item subtitle field label for this list type."
   },
-  "itemsEmptyMessage": "Bu liste boş. İlk öğeyi ekle.",
+  "itemsEmptyMessage": "Bu liste henüz boş.",
   "@itemsEmptyMessage": {
     "description": "Empty state of a list."
   },

@@ -112,4 +112,17 @@ void main() {
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.dark);
   });
+
+  test('selected segments and chips stay readable in every style', () {
+    for (final style in AppThemeStyle.values) {
+      for (final brightness in Brightness.values) {
+        final s = AppTheme.of(style, brightness).colorScheme;
+        expect(
+          AppTheme.contrast(s.secondaryContainer, s.onSecondaryContainer),
+          greaterThanOrEqualTo(AppTheme.minSelectedContrast),
+          reason: '${style.name} ${brightness.name}',
+        );
+      }
+    }
+  });
 }

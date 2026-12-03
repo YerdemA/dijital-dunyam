@@ -2,19 +2,17 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 3/5 ✓)
+**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 4/5 ✓)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 5 / Adım 3: İlk açılış tanıtımı + ilk hatırlatmada bildirim izni ✓.**
-  - `features/onboarding/presentation/welcome_page.dart` (`/welcome`): 3 sayfa (onaylı metinler; modül rozetleri 3×2, zil + onay, kilitli telefon), kaydırma, nokta göstergesi, "Atla" (son sayfada gizli), "İleri"/"Başla"; klavye → / Enter ileri, ← geri, Esc atla. "Giriş yap" Faz 6'ya kadar yok (`TODO(auth)`).
-  - `onboarding_controller.dart` (keepAlive, varsayılan `true`; `main` ilk kareden önce `load()` eder). Kayıtlı bayrak yoksa ve `AppDatabase.hasUserData()` (canlı not/liste/etkinlik/kişi/rutin/tablo; hatırlatmalar sayılmaz) doğruysa tanıtım atlanır ve bayrak yazılır. Router `redirect`: bitmediyse `/welcome`.
-  - Ayarlar: `SettingsFlag {onboardingDone, notificationPromptShown}` + `loadFlag`/`saveFlag` (`app_settings`'te `flag.<ad>`).
-  - `features/settings/presentation/first_reminder_prompt.dart`: hatırlatmalı etkinlik/kişi/rutin kaydından sonra, izin yoksa, cihazda bir kez açıklama sayfası + sistem istemi ("Şimdi değil" de bir daha sormaz; Ayarlar'da duruyor). Üç formun `_close`'una bağlandı.
-  - Testler: 384 yeşil (+14: tanıtım 6, izin istemi 3, `has_user_data_test` 4, bayrak 1); analyze temiz.
-  - Emülatör: test DB'si `/sdcard/dd_backup/` klasörüne yedeklendi, sonra silindi (temiz kurulum). Tanıtım 3 sayfa + "Başla" → Bugün boş durumu görüldü. **Emülatör şu an temiz DB ile tanıtım ekranında**; yedek Adım 5'teki "2 dakika" ölçümünden sonra geri yüklenecek.
-  - **Windows'ta açık konu:** İlk çalıştırmada, Ayarlar'daki "Test bildirimi" hatırlatması (1 satır) kullanıcı verisi sayıldı ve gerçek DB'ye `app_settings.flag.onboardingDone = true` yazıldı. Kural düzeltildi (hatırlatmalar sayılmıyor). Bayrağı silme girişimim izin sınıflandırıcısınca engellendi; satır yerinde duruyor, bu yüzden Windows'ta tanıtım görünmüyor. Kullanıcı isterse siler.
+- 2026-12-03 — **Faz 5 / Adım 4: Boş durumlar + ilk deneyim cilası ✓.**
+  - Tüm liste boş durumları gözden geçirildi: hepsinde ikon + tek cümle + "İlkini ekle" var (Notlar, Listeler, liste içi, Doğum günleri, Rutinler, Tablolar, Bugün). İki cümlelik metinler tek cümleye indirildi (`emptyTodayMessage`, `notesEmptyMessage`, `itemsEmptyMessage`); `emptyRoutinesMessage` yol gösterici yapıldı ("Su içmek, ilaç almak gibi…").
+  - Kullanılmayan `core/widgets/tab_placeholder_page.dart` silindi.
+  - Lüks tema kontrastı: Fidelity şemasında `onSecondaryContainer`/`secondaryContainer` ≈ 4.5:1 idi (seçili segment, seçili çip, gezinme göstergesi). `AppTheme.readable`: 7:1 altındaysa `onSurface` kullanılır → Lüks koyu 7.2, açık 13.0; Sakin/Sıcak değişmedi. Test: her stil × mod ≥ 7:1. Emülatörde Lüks koyu "Açık/koyu" seçimi okunaklı.
+  - Soğuk açılışta ilk dokunuşun yutulması bu oturumda tekrarlanmadı (açılıştan hemen sonraki dokunuşlar çalıştı); Adım 5'te temiz kurulumda yine gözlenecek.
+  - Testler: 385 yeşil (+1); analyze temiz.
 
 ## Şu an yapılan
 
@@ -26,9 +24,9 @@
 1. ~~**Bugün paneli:**~~ ✓ (2026-12-03) tarih başlığı; bölümler: bugünün rutinleri (buradan işaretlenir, ilerleme), bugünkü etkinlikler (saat sırası, tüm gün üstte), yaklaşan doğum günleri (7 gün), sabitlenmiş notlar. Boş bölüm gizlenir; hepsi boşsa "Rutin ekle / Etkinlik ekle" kısayollu boş durum. geniş pencerede iki sütun. Şema değişmez.
 2. ~~**Global arama:**~~ ✓ (2026-12-03) her sekmenin üst çubuğunda arama simgesi + Ctrl+F (kabuk düzeyi) → arama ekranı. Notlar, liste öğeleri, etkinlikler, kişiler, rutinler, tablolar (ad + hücre metinleri; `grids.searchText` doldurulur, şema değişmez) mevcut `searchText` sütunlarında Türkçe duyarsız aranır. Sonuçlar modüle göre gruplu; dokununca ilgili ekran açılır. Repository'lere `search(query)` + birim testleri.
 3. ~~**İlk açılış:**~~ ✓ (2026-12-03) 3 ekranlı tanıtım (her şey tek yerde / hatırlatmalar ve rutinler / veriler cihazında, hesap isteğe bağlı) + Atla + "Başla". `app_settings`'te `onboardingDone`. Bildirim izni artık ilk hatırlatmalı kayıtta istenir (etkinlik, doğum günü, rutin; mevcut `ensureNotificationPermission` bağlanır — şu an yalnızca Ayarlar'dan isteniyor).
-4. **Boş durumlar + ilk deneyim cilası:** tüm boş durumların gözden geçirilmesi (tek cümle + "İlkini ekle"), Bugün'den modüllere kısayollar; bekleyen küçük işler: soğuk açılışta ilk dokunuşun yutulması, Lüks koyu SegmentedButton kontrastı.
+4. ~~**Boş durumlar + ilk deneyim cilası:**~~ ✓ (2026-12-03) tüm boş durumların gözden geçirilmesi (tek cümle + "İlkini ekle"), Bugün'den modüllere kısayollar; bekleyen küçük işler: soğuk açılışta ilk dokunuşun yutulması, Lüks koyu SegmentedButton kontrastı.
 5. **Doğrulama:** "2 dakika" senaryosu: temiz kurulum → tanıtım → bir rutin + bir etkinlik (widget testi adım/dokunuş sayısıyla + emülatörde `pm clear` sonrası süre ölçümü); analyze + test; Android + Windows.
-- **Sıradaki: Adım 4 — Boş durumlar + ilk deneyim cilası.**
+- **Sıradaki: Adım 5 — Doğrulama** (emülatör temiz kurulum + süre ölçümü; sonra `/sdcard/dd_backup/` test verisi geri yüklenecek).
 
 **Faz 5 kararları (2026-12-03, onaylı):** doğum günü penceresi 7 gün; tanıtım metinleri onaylı; "Giriş yap" Faz 6'ya kadar gizli; verisi olan kurulumda tanıtım atlanır; bildirim izni ilk hatırlatmalı kayıtta açıklamayla bir kez istenir.
 - Kullanıcının deneyebilecekleri (Windows): rutin bildirim düğmeleri; tabloyu "PNG olarak kaydet".
@@ -44,7 +42,6 @@
 
 - Faz 3 sonrası küçük işler (istenirse):
   - Windows'ta etkinlik hatırlatmasıyla gerçek toast denemesi (ayrı bir test DB'si ile, ör. DB yolunu geçersiz kılan bir geliştirici ayarı).
-  - Lüks koyu temada SegmentedButton seçili etiket kontrastı.
   - Soğuk açılıştan sonraki ilk dokunuşun yutulması (debug'da görüldü).
   - Kalıcı silmede yetim kapak dosyalarının temizliği (Faz 6).
 
@@ -82,6 +79,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 5 / Adım 3: ilk açılış tanıtımı (3 sayfa, veri varsa atlanır), ilk hatırlatmalı kayıtta bir kez bildirim izni; 384 test (e136ec1). Windows DB'de `flag.onboardingDone` satırı duruyor (kullanıcıya bırakıldı).
 - 2026-12-03 — Faz 5 / Adım 2: global arama (tüm modüllerde Türkçe duyarsız, tablolarda hücre metinleri; arama düğmesi + Ctrl+F); 370 test (383fe1f).
 - 2026-12-03 — Faz 5 / Adım 1: Bugün paneli (bugünkü rutinler işaretlenebilir, etkinlikler, 7 günlük doğum günleri, sabitlenmiş notlar, iki düğmeli boş durum, geniş pencerede iki sütun); 361 test (c4ffe8b).
 - 2026-12-03 — Faz 4 / Adım 5: tabloyu PNG olarak paylaşma (Android paylaşım menüsü, masaüstünde kaydet penceresi) ✓; Faz 4 tamamlandı (cfa05b8).
