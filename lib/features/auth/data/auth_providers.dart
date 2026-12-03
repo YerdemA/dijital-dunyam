@@ -1,12 +1,18 @@
 import 'dart:async';
 
+import 'package:dijital_dunyam/core/cloud/cloud_config.dart';
 import 'package:dijital_dunyam/core/cloud/cloud_providers.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
+import 'package:dijital_dunyam/core/l10n/generated/app_localizations.dart';
+import 'package:dijital_dunyam/core/links/app_links.dart';
+import 'package:dijital_dunyam/core/platform/app_platform.dart';
+import 'package:dijital_dunyam/features/auth/data/google_sign_in_flow.dart';
 import 'package:dijital_dunyam/features/auth/data/supabase_auth_repository.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_providers.g.dart';
@@ -15,7 +21,26 @@ part 'auth_providers.g.dart';
 @Riverpod(keepAlive: true)
 AuthRepository? authRepository(Ref ref) {
   final client = ref.watch(cloudClientProvider);
-  return client == null ? null : SupabaseAuthRepository(client);
+  if (client == null) return null;
+  return SupabaseAuthRepository(client, google: _googleFlow(ref));
+}
+
+GoogleSignInFlow? _googleFlow(Ref ref) {
+  const config = CloudConfig.fromEnvironment;
+  if (!config.hasGoogle) return null;
+  if (AppPlatform.supportsNativeGoogleSignIn) {
+    return NativeGoogleSignInFlow(config.googleWebClientId);
+  }
+  if (AppPlatform.supportsBrowserSignIn) {
+    // Built outside a widget: the app's only language.
+    final l10n = lookupAppLocalizations(const Locale('tr'));
+    return BrowserGoogleSignInFlow(
+      ref.watch(linkOpenerProvider),
+      pageTitle: l10n.authBrowserDoneTitle,
+      pageBody: l10n.authBrowserDoneBody,
+    );
+  }
+  return null;
 }
 
 /// The signed-in account; `null` = guest (or no cloud).

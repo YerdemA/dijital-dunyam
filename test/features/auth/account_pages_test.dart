@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'dart:async';
 
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/features/auth/presentation/foreign_data_dialog.da
 import 'package:dijital_dunyam/features/onboarding/presentation/welcome_page.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,6 +67,52 @@ void main() {
     expect(find.text(l10n.authSignedIn), findsOneWidget);
     expect(find.text('a@b.co'), findsOneWidget);
     expect(find.byKey(AccountSection.signOutKey), findsOneWidget);
+  });
+
+  group('Google', () {
+    testWidgets('hidden unless set up for this build', (tester) async {
+      await openSignIn(tester, TestDeps(auth: FakeAuthRepository()));
+      expect(find.byKey(AuthPage.googleKey), findsNothing);
+    });
+
+    testWidgets('one tap signs in and closes the page', (tester) async {
+      final auth = FakeAuthRepository()..google = true;
+      await openSignIn(tester, TestDeps(auth: auth));
+      await tester.tap(find.byKey(AuthPage.googleKey));
+      await tester.pumpAndSettle();
+
+      expect(auth.calls, ['google']);
+      expect(find.byType(AuthPage), findsNothing);
+      expect(find.text(l10n.authSignedIn), findsOneWidget);
+      expect(find.text('google@ornek.com'), findsOneWidget);
+    });
+
+    testWidgets('desktop: waits for the browser; cancel shows no error', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final auth = FakeAuthRepository()
+        ..google = true
+        ..gate = Completer<void>();
+      await openSignIn(tester, TestDeps(auth: auth));
+      await tester.tap(find.byKey(AuthPage.googleKey));
+      await tester.pump();
+      expect(find.text(l10n.authGoogleInBrowser), findsOneWidget);
+
+      await tester.tap(find.byKey(AuthPage.cancelGoogleKey));
+      await tester.pumpAndSettle();
+      expect(auth.calls, ['google', 'cancelGoogle']);
+      expect(find.text(l10n.authGoogleInBrowser), findsNothing);
+      expect(find.text(l10n.authErrorUnknown), findsNothing);
+      expect(find.byType(AuthPage), findsOneWidget);
+      // Ready for another try.
+      expect(
+        tester.widget<OutlinedButton>(find.byKey(AuthPage.googleKey)).enabled,
+        isTrue,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 
   testWidgets('sign up checks the password rule and shows server errors', (

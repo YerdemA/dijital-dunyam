@@ -2521,5 +2521,25 @@
   "markdownRule": "Ayırıcı çizgi",
   "@markdownRule": {
     "description": "Toolbar: divider line."
+  },
+  "authGoogle": "Google ile devam et",
+  "@authGoogle": {
+    "description": "Sign in or sign up with a Google account."
+  },
+  "authOr": "ya da",
+  "@authOr": {
+    "description": "Divider between Google sign-in and the e-mail form."
+  },
+  "authGoogleInBrowser": "Tarayıcıda Google hesabını seç; giriş bitince buraya dönülür.",
+  "@authGoogleInBrowser": {
+    "description": "Desktop: waiting for the browser sign-in."
+  },
+  "authBrowserDoneTitle": "Giriş tamamlandı",
+  "@authBrowserDoneTitle": {
+    "description": "Browser page after Google sign-in (desktop)."
+  },
+  "authBrowserDoneBody": "Bu sekmeyi kapatıp Şebbo'ya dönebilirsin.",
+  "@authBrowserDoneBody": {
+    "description": "Browser page after Google sign-in (desktop)."
   }
 }

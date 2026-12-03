@@ -432,6 +432,34 @@ class FakeAuthRepository implements AuthRepository {
     return _signInAs(email);
   }
 
+  /// Offers "Google ile devam et".
+  bool google = false;
+
+  /// The Google account the picker returns.
+  String googleEmail = 'google@ornek.com';
+
+  @override
+  bool get supportsGoogle => google;
+
+  @override
+  Future<AuthUser> signInWithGoogle() async {
+    calls.add('google');
+    await _check();
+    final user = AuthUser(id: idFor(googleEmail), email: googleEmail);
+    _set(user);
+    return user;
+  }
+
+  @override
+  Future<void> cancelGoogleSignIn() async {
+    calls.add('cancelGoogle');
+    final gate = this.gate;
+    if (gate != null && !gate.isCompleted) {
+      nextFailure = AuthFailure.cancelled;
+      gate.complete();
+    }
+  }
+
   @override
   Future<void> signOut() async {
     calls.add('signOut');

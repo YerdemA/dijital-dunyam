@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/platform/app_platform.dart';
+import 'package:dijital_dunyam/core/platform/window_setup.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
@@ -31,6 +35,8 @@ class AuthPage extends ConsumerStatefulWidget {
   static const ValueKey<String> forgotKey = ValueKey('auth.forgot');
   static const ValueKey<String> resendKey = ValueKey('auth.resend');
   static const ValueKey<String> backKey = ValueKey('auth.back');
+  static const ValueKey<String> googleKey = ValueKey('auth.google');
+  static const ValueKey<String> cancelGoogleKey = ValueKey('auth.cancelGoogle');
 
   static final RegExp _code = RegExp(r'^\d{6,10}$');
 
@@ -54,6 +60,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   _Step _step = _Step.form;
   bool _obscure = true;
   bool _busy = false;
+
+  /// A browser Google sign-in is waiting (desktop).
+  bool _inBrowser = false;
   AuthFailure? _failure;
 
   bool get _signUp => _mode == AuthMode.signUp;
@@ -79,6 +88,8 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       AuthFailure.samePassword => l10n.authErrorSamePassword,
       AuthFailure.rateLimited => l10n.authErrorRateLimited,
       AuthFailure.network => l10n.authErrorNetwork,
+      // Not shown (see _busyRun).
+      AuthFailure.cancelled => l10n.authErrorUnknown,
       AuthFailure.unknown => l10n.authErrorUnknown,
     };
   }
@@ -97,7 +108,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       await action(repository);
     } on AuthException catch (e) {
       debugPrint('Auth failed: $e');
-      if (mounted) setState(() => _failure = e.failure);
+      // Backing out of Google is not an error.
+      if (mounted && e.failure != AuthFailure.cancelled) {
+        setState(() => _failure = e.failure);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -164,6 +178,21 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       await repository.resendSignUpCode(_emailText);
       messenger.showSnackBar(SnackBar(content: Text(l10n.authCodeResent)));
     });
+  }
+
+  Future<void> _google() async {
+    final l10n = context.l10n;
+    var signedIn = false;
+    setState(() => _inBrowser = AppPlatform.supportsBrowserSignIn);
+    await _busyRun((repository) async {
+      await repository.signInWithGoogle();
+      signedIn = true;
+    });
+    if (!mounted) return;
+    setState(() => _inBrowser = false);
+    if (!signedIn) return;
+    bringWindowToFront();
+    await _done(l10n.authSignedIn);
   }
 
   /// Signed in: say so, settle another account's rows, close.
@@ -302,6 +331,35 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     return switch (_step) {
       _Step.form => [
         _hint(l10n.authIntro),
+        if (ref.read(authRepositoryProvider)?.supportsGoogle ?? false) ...[
+          OutlinedButton.icon(
+            key: AuthPage.googleKey,
+            onPressed: _busy ? null : _google,
+            icon: const Icon(Icons.account_circle_outlined),
+            label: Text(l10n.authGoogle),
+          ),
+          if (_inBrowser)
+            Row(
+              children: [
+                Expanded(child: _hint(l10n.authGoogleInBrowser)),
+                TextButton(
+                  key: AuthPage.cancelGoogleKey,
+                  onPressed: () => unawaited(
+                    ref.read(authRepositoryProvider)?.cancelGoogleSignIn(),
+                  ),
+                  child: Text(l10n.cancel),
+                ),
+              ],
+            ),
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              const Expanded(child: Divider()),
+              Text(l10n.authOr, style: context.textTheme.labelMedium),
+              const Expanded(child: Divider()),
+            ],
+          ),
+        ],
         SegmentedButton<AuthMode>(
           key: AuthPage.modeKey,
           segments: [

@@ -44,6 +44,16 @@ abstract final class AppPlatform {
   /// Haptic feedback is meaningful only on phones.
   static bool get supportsHaptics => isMobile;
 
+  /// Google sign-in with the system account picker.
+  // TODO(ios): google_sign_in supports iOS; needs an iOS client id and Sign
+  // in with Apple next to it (App Store rule).
+  static bool get supportsNativeGoogleSignIn => isAndroid;
+
+  /// Browser sign-in that returns to the app through a local address
+  /// (desktop: no system account picker).
+  // TODO(macos): works the same; needs the network.server entitlement.
+  static bool get supportsBrowserSignIn => isWindows || isLinux;
+
   /// The app looks for new versions itself: Windows builds come from GitHub
   /// Releases (CLAUDE.md), phones update through their stores.
   // TODO(macos): same once there is a macOS download outside the App Store;

@@ -30,8 +30,9 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
-          @{ SUPABASE_URL = $env:SUPABASE_URL; SUPABASE_PUBLISHABLE_KEY = $env:SUPABASE_PUBLISHABLE_KEY } |
+          @{ SUPABASE_URL = $env:SUPABASE_URL; SUPABASE_PUBLISHABLE_KEY = $env:SUPABASE_PUBLISHABLE_KEY; GOOGLE_WEB_CLIENT_ID = $env:GOOGLE_WEB_CLIENT_ID } |
             ConvertTo-Json | Set-Content -Encoding utf8 env.json
 
       - name: Version

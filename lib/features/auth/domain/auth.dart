@@ -44,6 +44,10 @@ enum AuthFailure {
   samePassword,
 
   /// No connection to the server.
+  /// The user closed the Google window or the browser sign-in timed out
+  /// (nothing to show).
+  cancelled,
+
   network,
 
   /// Anything else (logged).
@@ -62,9 +66,9 @@ class AuthException implements Exception {
   String toString() => 'AuthException($failure, $detail)';
 }
 
-/// Email + password accounts. Kept provider-neutral so Google / Sign in with
-/// Apple can be added as further methods later (iOS needs Apple whenever
-/// Google is offered — CLAUDE.md).
+/// Email + password and Google accounts. Kept provider-neutral so Sign in
+/// with Apple can be added later (iOS needs Apple whenever Google is offered
+/// — CLAUDE.md).
 abstract interface class AuthRepository {
   /// The current account (emits the current value first), `null` = guest.
   Stream<AuthUser?> watchUser();
@@ -97,6 +101,19 @@ abstract interface class AuthRepository {
     required String code,
     required String newPassword,
   });
+
+  /// Whether "Google ile devam et" is offered (configured and supported on
+  /// this platform).
+  bool get supportsGoogle;
+
+  /// Signs in (or creates the account) with Google: the phone's account
+  /// picker on Android, the browser on desktop. An address that already has
+  /// an e-mail account joins it. Throws [AuthException]
+  /// ([AuthFailure.cancelled] when the user backs out).
+  Future<AuthUser> signInWithGoogle();
+
+  /// Stops a browser sign-in that is waiting (desktop).
+  Future<void> cancelGoogleSignIn();
 
   /// Local data stays on the device.
   Future<void> signOut();

@@ -29,3 +29,15 @@ void setUpWindow() {
   // Windows — verified at 125 % scaling — so tokens are passed as-is.
   window.minimumSize = AppWindow.minimumSize.toNative();
 }
+
+/// Brings the window back to the front (e.g. after signing in in the
+/// browser). Windows may only flash the taskbar button instead.
+void bringWindowToFront() {
+  if (!AppPlatform.supportsWindowManagement) return;
+  final window = WindowManager.instance.getCurrent();
+  if (window == null) return;
+  if (window.isMinimized) window.restore();
+  window
+    ..show()
+    ..focus();
+}

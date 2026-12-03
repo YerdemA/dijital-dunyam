@@ -44,3 +44,22 @@ needs a matching cloud migration in the same commit.
   no deep links. Subjects and templates live in `config.jsonc` → `auth.email`
   and reach the hosted project with `npx supabase config push` (check its
   diff: it must not touch the SMTP settings).
+
+## Google sign-in
+
+- Google Cloud project with an OAuth consent screen (External, basic scopes
+  only) and two kinds of OAuth clients:
+  - **Web application**: redirect URI
+    `https://<project-ref>.supabase.co/auth/v1/callback`. Its client id and
+    secret go to the dashboard only (Authentication → Sign In / Providers →
+    Google); `config.jsonc` does not declare the provider, so `config push`
+    never touches it. The same client id is `GOOGLE_WEB_CLIENT_ID` in
+    `env.json` and in the repo secrets (the Android ID token is issued for
+    it).
+  - **Android**: package `com.yerdema.dijitaldunyam`, one client per signing
+    certificate SHA-1 (Play app signing key, upload key, debug key).
+- Windows signs in in the browser and returns to
+  `http://127.0.0.1:5318[2-4]/auth/callback` (`auth.additional_redirect_urls`
+  in `config.jsonc`).
+- An address that already has an e-mail account is linked to the same user
+  (Supabase links verified e-mails).

@@ -1,14 +1,18 @@
 import 'dart:async';
 
+import 'package:dijital_dunyam/features/auth/data/google_sign_in_flow.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart' as domain;
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// [domain.AuthRepository] on Supabase Auth (email + password).
+/// [domain.AuthRepository] on Supabase Auth (email + password, Google).
 class SupabaseAuthRepository implements domain.AuthRepository {
-  new(this._client);
+  new(this._client, {this._google});
 
   final SupabaseClient _client;
+
+  /// `null` = no Google sign-in in this build / on this platform.
+  final GoogleSignInFlow? _google;
 
   GoTrueClient get _auth => _client.auth;
 
@@ -99,7 +103,28 @@ class SupabaseAuthRepository implements domain.AuthRepository {
   });
 
   @override
+  bool get supportsGoogle => _google != null;
+
+  @override
+  Future<domain.AuthUser> signInWithGoogle() {
+    final google = _google;
+    if (google == null) {
+      throw const domain.AuthException(
+        domain.AuthFailure.unknown,
+        'Google sign-in is not set up',
+      );
+    }
+    return _run(() => google.signIn(_auth));
+  }
+
+  @override
+  Future<void> cancelGoogleSignIn() async {
+    await _google?.cancel();
+  }
+
+  @override
   Future<void> signOut() async {
+    await _google?.signOut();
     try {
       // Default local scope: this device only, works offline too.
       await _auth.signOut();

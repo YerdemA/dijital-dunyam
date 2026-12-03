@@ -1,6 +1,6 @@
 # Şebbo Gizlilik Politikası
 
-**Son güncelleme:** 3 Aralık 2026
+**Son güncelleme:** 4 Aralık 2026
 
 Bu politika, Şebbo uygulamasını (Android ve Windows) kullanırken bilgilerinin nasıl işlendiğini açıklar. Şebbo; notlarını, listelerini, takvimini, doğum günlerini, rutinlerini ve tablolarını tek yerde düzenlemen için geliştirilmiş kişisel bir uygulamadır. Sosyal özellik, reklam veya kullanıcı takibi içermez.
 
@@ -19,6 +19,7 @@ Uygulamanın geliştiricisi ve veri sorumlusu: **Yusuf Erdem Aykaç**
 Hesap isteğe bağlıdır ve yalnızca verilerini yedeklemek ve cihazların arasında eşitlemek için kullanılır. Hesap açarsan şu bilgiler işlenir:
 
 - **Hesap bilgileri:** e-posta adresin ve şifren. Şifren düz metin olarak saklanmaz; yalnızca güvenli bir özeti (hash) tutulur.
+- **Google ile giriş yaparsan:** Google'dan yalnızca e-posta adresin, adın ve profil fotoğrafının adresi gibi temel profil bilgilerin alınır; Google hesabının şifresi Şebbo'ya hiçbir zaman ulaşmaz. Google Drive, Gmail, kişiler gibi başka Google verilerine erişilmez.
 - **İçeriğin:** uygulamaya girdiğin kayıtlar ve liste kapağı olarak seçtiğin görseller.
 - **Teknik kayıtlar:** giriş işlemlerinin güvenliği için hizmet sağlayıcının tuttuğu IP adresi ve zaman bilgisi gibi sınırlı kayıtlar.
 
