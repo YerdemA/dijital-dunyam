@@ -33,6 +33,12 @@ abstract final class AppPlatform {
   /// Haptic feedback is meaningful only on phones.
   static bool get supportsHaptics => isMobile;
 
+  /// The app looks for new versions itself: Windows builds come from GitHub
+  /// Releases (CLAUDE.md), phones update through their stores.
+  // TODO(macos): same once there is a macOS download outside the App Store;
+  // a Microsoft Store (MSIX) build must turn this off.
+  static bool get supportsUpdateCheck => isWindows;
+
   static bool _is(TargetPlatform platform) =>
       !kIsWeb && defaultTargetPlatform == platform;
 }

@@ -14,6 +14,7 @@ import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:dijital_dunyam/features/sync/domain/sync.dart';
+import 'package:dijital_dunyam/features/update/domain/update.dart';
 import 'package:flutter/widgets.dart';
 
 /// Records what would be handed to the OS.
@@ -596,4 +597,18 @@ class FakeDeviceCalendarSource implements DeviceCalendarSource {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+}
+
+/// Release feed with a fixed [release] (`null` = nothing readable).
+class FakeUpdateSource implements UpdateSource {
+  new([this.release]);
+
+  AppRelease? release;
+  int calls = 0;
+
+  @override
+  Future<AppRelease?> latest() async {
+    calls++;
+    return release;
+  }
 }

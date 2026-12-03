@@ -108,6 +108,9 @@ abstract final class AppSizes {
 abstract final class AppDurations {
   /// How long an "undo" snackbar stays.
   static const Duration undoWindow = Duration(seconds: 5);
+
+  /// How long the "new version" snackbar stays.
+  static const Duration noticeWindow = Duration(seconds: 10);
 }
 
 /// Animation durations (CLAUDE.md: 150–300 ms) and curves.

@@ -2,7 +2,7 @@ name: dijital_dunyam
 description: "Şebbo — offline-first personal organizer."
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.13.5
@@ -26,11 +26,13 @@ dependencies:
   flutter_timezone: ^5.1.1
   freezed_annotation: ^3.1.0
   go_router: ^18.1.5
+  http: ^1.6.0
   image_picker: ^1.2.4
   intl: ^0.20.3
   json_annotation: ^4.12.0
   # Material widgets (moved out of the SDK in Flutter 3.50).
   material_ui: ^1.12.0
+  package_info_plus: ^10.2.2
   path: ^1.9.1
   path_provider: ^2.1.6
   riverpod_annotation: ^4.0.8
@@ -39,6 +41,7 @@ dependencies:
   supabase_flutter: ^2.18.3
   timezone: ^0.11.2
   two_dimensional_scrollables: ^0.5.7
+  url_launcher: ^6.3.3
   uuid: ^4.6.0
   # Desktop only (Windows/macOS/Linux); always guarded by AppPlatform.
   window_manager: ^0.7.2

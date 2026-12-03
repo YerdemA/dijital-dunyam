@@ -8,6 +8,7 @@ import '../../helpers/fakes.dart';
 
 class _ListSource implements ReminderSource {
   List<ReminderOccurrence> items = [];
+
   /// The next this many calls throw.
   int failures = 0;
 

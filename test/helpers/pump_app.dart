@@ -12,6 +12,8 @@ import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_contr
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_providers.dart';
+import 'package:dijital_dunyam/features/update/domain/update.dart';
+import 'package:dijital_dunyam/features/update/presentation/update_providers.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
@@ -33,7 +35,10 @@ class TestDeps {
     this.auth,
     this.remote,
     this.phoneCalendar,
-  }) : exporter = exporter ?? FakeFileExporter(),
+    this.updates,
+    AppVersion? version,
+  }) : version = version ?? const AppVersion(0, 1, 0),
+       exporter = exporter ?? FakeFileExporter(),
        importer = importer ?? FakeFileImporter(),
        db = db ?? inMemoryDatabase(),
        covers = covers ?? FakeCoverStore(),
@@ -64,6 +69,15 @@ class TestDeps {
 
   /// The phone's calendar; `null` = none (like Windows).
   final FakeDeviceCalendarSource? phoneCalendar;
+
+  /// New-version feed; `null` = no update check (like phones).
+  final FakeUpdateSource? updates;
+
+  /// The running app's version.
+  final AppVersion version;
+
+  /// Web pages the app opened.
+  final List<Uri> openedLinks = [];
 }
 
 /// Fresh in-memory database; streams close synchronously so widget tests
@@ -96,6 +110,11 @@ extension PumpApp on WidgetTester {
         deviceCalendarSourceProvider.overrideWithValue(
           d.phoneCalendar ?? const NoDeviceCalendarSource(),
         ),
+        updateSourceProvider.overrideWithValue(d.updates),
+        currentVersionProvider.overrideWith((ref) async => d.version),
+        linkOpenerProvider.overrideWithValue((url) async {
+          d.openedLinks.add(url);
+        }),
       ],
     );
     // Same startup order as main(): stored appearance first.

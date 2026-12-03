@@ -14,6 +14,7 @@ import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart'
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
+import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +61,7 @@ class SettingsPage extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.privacy),
             ),
+            const AppVersionTile(),
           ],
         ),
       ),

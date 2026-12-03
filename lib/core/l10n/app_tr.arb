@@ -2337,5 +2337,34 @@
   "authErrorSamePassword": "Yeni şifren eskisinden farklı olmalı.",
   "@authErrorSamePassword": {
     "description": "Auth error: same password."
+  },
+  "updateAvailable": "Şebbo'nun yeni sürümü çıktı: {version}",
+  "@updateAvailable": {
+    "description": "Snackbar: a newer version is available (Windows).",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "İndir",
+  "@updateDownload": {
+    "description": "Opens the download page of the new version."
+  },
+  "aboutVersion": "Sürüm",
+  "@aboutVersion": {
+    "description": "Settings > About: app version row."
+  },
+  "updateAvailableTile": "{current} · Yeni sürüm: {latest}",
+  "@updateAvailableTile": {
+    "description": "Settings > About: current and newer version.",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
   }
 }

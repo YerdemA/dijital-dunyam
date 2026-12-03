@@ -21,6 +21,7 @@ import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart
 import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
+import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -55,8 +56,9 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) => const WelcomePage(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AdaptiveScaffold(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => UpdateNotice(
+          child: AdaptiveScaffold(navigationShell: navigationShell),
+        ),
         branches: [
           _branch(AppRoutes.today, const TodayPage()),
           _branch(

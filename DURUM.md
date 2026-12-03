@@ -52,6 +52,8 @@
   - **Play inceleme test hesabı** açıldı ve e-postası doğrulandı (`yusuferdemaykacc+sebbo-play@gmail.com`); şifre ve Play "Uygulama erişimi" talimatı `ozel/belgeler/play-test-hesabi.md` içinde.
   - Kullanıcı AAB'yi Play kapalı teste gönderdi; test kullanıcıları Google Gruplar ile davet edilecek.
   - **Windows dağıtımı: GitHub Releases** (Microsoft Store ertelendi, kullanıcı kararı): Inno Setup kurulum + taşınabilir zip, `v*` etiketiyle GitHub Actions'ta derlenir (`release-windows.yml`, `windows/installer/sebbo.iss`). Supabase secret'ları repo'ya eklendi. Kurulum bu PC'de sessiz kurulumla denendi (kullanıcı başına, `%LOCALAPPDATA%\Programs\Sebbo`, Başlat menüsü + masaüstü kısayolu, kaldırma kaydı); kurulan uygulama mevcut veriyi açtı. `v0.1.0` yayınlandı. İndirme bölümü web sayfasında (`ozel/web/`, üretici `ozel/belgeler/build_web.py`).
+  - **"Yeni sürüm var" bildirimi (yalnızca Windows, `AppPlatform.supportsUpdateCheck`):** açılışta GitHub API'den son sürüm okunur (`lib/features/update/`); daha yeniyse bir kez snackbar ("İndir" sürüm sayfasını açar) ve Ayarlar > Hakkında'da "Sürüm" satırı (+ İndir). Hata/çevrimdışı = sessiz. Yeni paketler: `http`, `url_launcher`, `package_info_plus` (Android/Windows/iOS/macOS destekli). Testler 477 yeşil. Kurulu exe sürümü `0.1.0+1` ve gerçek API yanıtı doğrulandı; bildirim ilk kez v0.1.1 yayınlanınca görünecek.
+  - **v0.1.1 (+2)** yayınlandı: Windows GitHub Releases + Play kapalı test AAB'si (`ozel/belgeler/play/sebbo-0.1.1+2.aab`). İlk sürüm (0.1.0+1) Play incelemesini geçti (2026-12-03).
   - **Sonraki sürümde:** `pubspec.yaml` `version` artır (Play için `+N` her yüklemede artmalı) → AAB + `vX.Y.Z` etiketi.
 
 ## Sonraki adım
