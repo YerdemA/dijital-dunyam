@@ -1,0 +1,100 @@
+name: Windows release
+
+# Push a tag like v0.1.0 (matching pubspec.yaml's version) to build the
+# Windows installer + portable zip and publish them on GitHub Releases.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Keep in sync with ci.yml and the local toolchain.
+          flutter-version: 3.50.1
+          cache: true
+
+      # Public client values (also inside every app build), from repo secrets.
+      - name: Write env.json
+        shell: pwsh
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          @{ SUPABASE_URL = $env:SUPABASE_URL; SUPABASE_PUBLISHABLE_KEY = $env:SUPABASE_PUBLISHABLE_KEY } |
+            ConvertTo-Json | Set-Content -Encoding utf8 env.json
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $line = Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)' | Select-Object -First 1
+          $v = $line.Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "Tag $env:GITHUB_REF_NAME does not match pubspec version $v"
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+          flutter build windows --release --dart-define-from-file=env.json
+
+      # App-local Visual C++ runtime, so PCs without the redistributable work.
+      - name: Bundle VC++ runtime
+        shell: pwsh
+        run: |
+          $out = 'build\windows\x64\runner\Release'
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" $out
+          }
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build\installer | Out-Null
+          Compress-Archive -Path build\windows\x64\runner\Release\* `
+            -DestinationPath "build\installer\Sebbo-Tasinabilir-${{ steps.version.outputs.version }}.zip"
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" `
+            "/DSourceDir=$PWD\build\windows\x64\runner\Release" `
+            "/DOutputDir=$PWD\build\installer" windows\installer\sebbo.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sebbo-windows-${{ steps.version.outputs.version }}
+          path: build/installer/*
+
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Şebbo ${{ steps.version.outputs.version }} (Windows)
+          files: build/installer/*
+          body: |
+            **Şebbo — Windows**
+
+            - **Sebbo-Kurulum-${{ steps.version.outputs.version }}.exe**: kurulum (yönetici izni gerekmez).
+            - **Sebbo-Tasinabilir-${{ steps.version.outputs.version }}.zip**: kurulumsuz; klasörü açıp `dijital_dunyam.exe` dosyasını çalıştır.
+
+            İlk açılışta Windows "Windows bilgisayarınızı korudu" uyarısı gösterebilir: **Ek bilgi > Yine de çalıştır**. Uygulama henüz imzalı değil.
+
+            Verilerin `%APPDATA%\com.yerdema\dijital_dunyam` klasöründe durur; güncelleme ve kaldırma onları silmez.
