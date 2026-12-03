@@ -50,7 +50,9 @@
   - Commit `44fb998` push edildi; GitHub CI (Flutter 3.50.1) yeşil.
   - **Play görselleri hazır** (`ozel/magaza/gorseller/`): 8 ekran görüntüsü 1080×1920 (Türkçe başlıklı çerçeve; ham çekimler `ham/`), tanıtım görseli 1024×500, simge 512. Çekimler emülatörde, mağaza sürümüyle ve örnek veriyle (yedekten geri yükleme) yapıldı; emülatördeki eski test verisi `/sdcard/dd_backup` içinde duruyor.
   - **Play inceleme test hesabı** açıldı ve e-postası doğrulandı (`yusuferdemaykacc+sebbo-play@gmail.com`); şifre ve Play "Uygulama erişimi" talimatı `ozel/belgeler/play-test-hesabi.md` içinde.
-  - **Sırada (kullanıcı):** Play'de uygulamayı oluştur, AAB'yi kapalı teste yükle, formları doldur, 12 test kullanıcısı ekle.
+  - Kullanıcı AAB'yi Play kapalı teste gönderdi; test kullanıcıları Google Gruplar ile davet edilecek.
+  - **Windows dağıtımı: GitHub Releases** (Microsoft Store ertelendi, kullanıcı kararı): Inno Setup kurulum + taşınabilir zip, `v*` etiketiyle GitHub Actions'ta derlenir (`release-windows.yml`, `windows/installer/sebbo.iss`). Supabase secret'ları repo'ya eklendi. Kurulum bu PC'de sessiz kurulumla denendi (kullanıcı başına, `%LOCALAPPDATA%\Programs\Sebbo`, Başlat menüsü + masaüstü kısayolu, kaldırma kaydı); kurulan uygulama mevcut veriyi açtı. `v0.1.0` yayınlandı. İndirme bölümü web sayfasında (`ozel/web/`, üretici `ozel/belgeler/build_web.py`).
+  - **Sonraki sürümde:** `pubspec.yaml` `version` artır (Play için `+N` her yüklemede artmalı) → AAB + `vX.Y.Z` etiketi.
 
 ## Sonraki adım
 

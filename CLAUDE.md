@@ -79,7 +79,7 @@ test/                       # lib/ yapısını aynalar
 - Adaptif düzen kullanılır: dar ekranda alt NavigationBar, ≥600 px'te NavigationRail, ≥1200 px'te genişletilmiş rail ve liste-detay iki panel. Minimum pencere boyutu ayarlanır.
 - Masaüstü beklentileri karşılanır: fare hover durumları, sağ tık menüsü (kritik yerlerde), klavye kısayolları (Ctrl+N yeni öğe, Ctrl+F arama, Esc kapat) ve kaydırma çubukları.
 - Bildirimler: flutter_local_notifications'ın Windows desteğini ve zamanlanmış bildirim kabiliyetini kurulumda doğrula. Windows bildirimleri uygulama kimliği (AUMID/GUID) gerektirir. Windows'ta workmanager yoktur; bildirimler uygulama açılışında ve değişikliklerde yeniden planlanır. Bu sınırlama ayarlarda kullanıcıya dürüstçe açıklanır.
-- Dağıtım (ileride): MSIX paketi (Microsoft Store veya doğrudan yükleme).
+- Dağıtım: **GitHub Releases** (şimdilik Microsoft Store yerine). `pubspec.yaml` sürümüyle aynı `vX.Y.Z` etiketi push edilince `.github/workflows/release-windows.yml` Inno Setup kurulumu (`windows/installer/sebbo.iss`, kullanıcı başına, yönetici izni gerekmez) ve taşınabilir zip üretip yayınlar. `AppId` asla değişmez. Supabase değerleri repo secret'larından (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) gelir. Dosyalar imzasız: SmartScreen uyarısı beklenir. MSIX yapılandırması `pubspec.yaml`'da duruyor (Store ileride).
 
 **iOS ve macOS (gelecek — şimdiden dikkat edilecekler)**
 - iOS aynı anda en fazla yaklaşık 64 bekleyen yerel bildirime izin verir. Kayan pencere yöntemi bu sınırı zaten gözetir; bu limit kodda sabit olarak tutulur.
