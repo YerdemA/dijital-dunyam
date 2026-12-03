@@ -39,6 +39,21 @@ class ExportFileType {
     extension: 'json',
   );
 
+  static const ExportFileType markdown = ExportFileType(
+    label: 'Markdown',
+    mimeType: 'text/markdown',
+    extension: 'md',
+  );
+
+  /// [name] made safe as a file name (Windows rules), with the extension.
+  String fileName(String name) {
+    final safe = name
+        .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '-')
+        .trim()
+        .replaceAll(RegExp(r'[. ]+$'), '');
+    return '${safe.isEmpty ? '-' : safe}.$extension';
+  }
+
   /// File type name shown in the desktop save dialog filter.
   final String label;
   final String mimeType;

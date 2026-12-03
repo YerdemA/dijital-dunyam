@@ -225,18 +225,9 @@ class SyncEngine {
 
   // Covers -------------------------------------------------------------------
 
-  /// Cover files any list item uses (deleted items too: undo brings them
-  /// back).
-  Future<Set<String>> _usedCovers() async {
-    final rows = await _db
-        .customSelect(
-          'SELECT DISTINCT cover_file FROM collection_items '
-          'WHERE cover_file IS NOT NULL',
-          readsFrom: {_db.collectionItems},
-        )
-        .get();
-    return {for (final r in rows) r.read<String>('cover_file')};
-  }
+  /// Covers and note pictures any row uses (deleted rows too: undo brings
+  /// them back).
+  Future<Set<String>> _usedCovers() => _db.usedImageFiles();
 
   Future<int> _uploadCovers(String userId, Map<String, DateTime> remote) async {
     final local = await _covers.list();

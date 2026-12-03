@@ -423,6 +423,21 @@ void main() {
       expect(b.covers.files['kapak.png'], png);
     });
 
+    test('pictures in notes travel and are kept like covers', () async {
+      await a.db
+          .into(a.db.notes)
+          .insert(
+            NotesCompanion.insert(body: const Value('![](image:resim.png)')),
+          );
+      a.covers.files['resim.png'] = png;
+      a.covers.modified['resim.png'] = DateTime.utc(2020);
+
+      expect((await a.sync()).coversUploaded, 1);
+      expect(a.covers.files.keys, ['resim.png']);
+      expect((await b.sync()).coversDownloaded, 1);
+      expect(b.covers.files['resim.png'], png);
+    });
+
     test('unused covers older than a day are removed on both sides', () async {
       await item(a, 'kapak.png');
       a.covers.files

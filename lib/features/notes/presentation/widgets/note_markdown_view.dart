@@ -13,6 +13,7 @@ class NoteMarkdownView extends StatefulWidget {
     required this.text,
     required this.onToggleTask,
     required this.onOpenLink,
+    this.imageOf,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class NoteMarkdownView extends StatefulWidget {
   /// Source line of the tapped to-do box.
   final ValueChanged<int> onToggleTask;
   final ValueChanged<Uri> onOpenLink;
+
+  /// A stored picture, or `null` when it is not on this device (yet).
+  final ImageProvider? Function(String fileName)? imageOf;
 
   static ValueKey<String> taskKey(int line) =>
       ValueKey('noteMarkdown.task.$line');
@@ -76,9 +80,45 @@ class _NoteMarkdownViewState extends State<NoteMarkdownView> {
                 color: scheme.outlineVariant,
               ),
               MdListItem() => _listItem(context, block),
+              MdImage(:final fileName) => _image(context, fileName),
             },
           ),
       ],
+    );
+  }
+
+  Widget _image(BuildContext context, String fileName) {
+    final scheme = context.colorScheme;
+    final missing = Container(
+      height: AppSizes.minTapTarget * 2,
+      color: scheme.surfaceContainerHighest,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.image_not_supported_outlined,
+        color: scheme.onSurfaceVariant,
+        semanticLabel: context.l10n.noteImageMissing,
+      ),
+    );
+    final image = widget.imageOf?.call(fileName);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxHeight: AppSizes.noteImageMaxHeight,
+        ),
+        child: ClipRRect(
+          borderRadius: context.shapes.mdAll,
+          child: image == null
+              ? missing
+              : Image(
+                  image: image,
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  semanticLabel: context.l10n.noteImage,
+                  errorBuilder: (_, _, _) => missing,
+                ),
+        ),
+      ),
     );
   }
 

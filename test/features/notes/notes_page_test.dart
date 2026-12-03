@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
+import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
 import 'package:dijital_dunyam/features/notes/data/drift_note_repository.dart';
@@ -273,6 +276,52 @@ void main() {
 
     final note = (await tester.runAsync(() => repo.watchNotes().first))!.single;
     expect(note.body, '- [ ] süt\n- [ ] ekmek');
+  });
+
+  testWidgets('editor: a picture is added below the line and shown', (
+    tester,
+  ) async {
+    final (deps, repo) = await openNotes(
+      tester,
+      seed: (repo) => repo.createNote(title: 'Gezi', body: 'Deniz\nKum'),
+    );
+    deps.covers.nextPick = 'resim.jpg';
+    await tester.tap(find.text('Gezi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NoteEditorPage.editKey));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byKey(NoteEditorPage.bodyKey));
+    field.controller!.selection = const TextSelection.collapsed(offset: 2);
+
+    await tester.tap(find.byKey(MarkdownToolbar.buttonKey('image')));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, 'Deniz\n![](image:resim.jpg)\n\nKum');
+
+    await tester.tap(find.byKey(NoteEditorPage.editKey));
+    await tester.pumpAndSettle();
+    // Not on this device (the fake store has no files): a placeholder.
+    expect(find.bySemanticsLabel(l10n.noteImageMissing), findsOneWidget);
+    await back(tester);
+    final note = (await tester.runAsync(() => repo.watchNotes().first))!.single;
+    expect(note.body, contains('![](image:resim.jpg)'));
+  });
+
+  testWidgets('editor: a note is exported as a Markdown file', (tester) async {
+    final (deps, _) = await openNotes(
+      tester,
+      seed: (repo) => repo.createNote(title: 'Plan: Pazar', body: '- [ ] süt'),
+    );
+    await tester.tap(find.text('Plan: Pazar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NoteEditorPage.menuKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NoteEditorPage.exportKey));
+    await tester.pumpAndSettle();
+
+    final export = deps.exporter.exports.single;
+    expect(export.type, ExportFileType.markdown);
+    expect(export.fileName, 'Plan- Pazar.md');
+    expect(utf8.decode(export.bytes), '# Plan: Pazar\n\n- [ ] süt');
   });
 
   testWidgets('editor: tags can be created and attached', (tester) async {

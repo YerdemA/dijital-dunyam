@@ -10,10 +10,13 @@ typedef MarkdownEdit = TextEditingValue Function(TextEditingValue value);
 /// Formatting buttons under the note text (edit mode). Users never need to
 /// know the Markdown signs: each button writes them.
 class MarkdownToolbar extends StatelessWidget {
-  const new({required this.onEdit, super.key});
+  const new({required this.onEdit, this.onImage, super.key});
 
   /// Applies an edit to the body (keeps focus and selection).
   final ValueChanged<MarkdownEdit> onEdit;
+
+  /// Picks a picture to add below the cursor's line; no button when `null`.
+  final VoidCallback? onImage;
 
   static ValueKey<String> buttonKey(String name) =>
       ValueKey('markdownToolbar.$name');
@@ -100,6 +103,13 @@ class MarkdownToolbar extends StatelessWidget {
               child: ExcludeFocus(
                 child: Row(
                   children: [
+                    if (onImage case final pick?)
+                      IconButton(
+                        key: buttonKey('image'),
+                        tooltip: l10n.markdownImage,
+                        icon: const Icon(Icons.image_outlined),
+                        onPressed: pick,
+                      ),
                     for (final (name, icon, tooltip, edit) in buttons)
                       IconButton(
                         key: buttonKey(name),

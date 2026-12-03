@@ -1,14 +1,19 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/links/app_links.dart';
+import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/core/utils/image_refs.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
+import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_providers.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_export.dart';
 import 'package:dijital_dunyam/features/notes/domain/note_markdown.dart';
 import 'package:dijital_dunyam/features/notes/domain/note_repository.dart';
 import 'package:dijital_dunyam/features/notes/presentation/markdown_editing.dart';
@@ -23,7 +28,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _EditorMenu { convert, delete }
+enum _EditorMenu { convert, export, delete }
 
 /// Full-screen note editor. Saves automatically; there is no save button.
 class NoteEditorPage extends ConsumerStatefulWidget {
@@ -38,6 +43,7 @@ class NoteEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> colorKey = ValueKey('noteEditor.color');
   static const ValueKey<String> tagsKey = ValueKey('noteEditor.tags');
   static const ValueKey<String> menuKey = ValueKey('noteEditor.menu');
+  static const ValueKey<String> exportKey = ValueKey('noteEditor.export');
   static const ValueKey<String> addItemKey = ValueKey('noteEditor.addItem');
   static const ValueKey<String> editKey = ValueKey('noteEditor.edit');
   static const ValueKey<String> readViewKey = ValueKey('noteEditor.read');
@@ -216,6 +222,42 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     if (!_bodyFocus.hasFocus) _bodyFocus.requestFocus();
   }
 
+  Future<void> _addImage() async {
+    final String? name;
+    try {
+      name = await ref.read(coverStoreProvider).pickAndStore();
+    } on Object catch (e, s) {
+      debugPrint('Note image not added: $e\n$s');
+      _messenger.showSnackBar(SnackBar(content: Text(_l10n.noteImageFailed)));
+      return;
+    }
+    if (name == null || !mounted) return;
+    _applyEdit((v) => MarkdownEditing.insertLine(v, ImageRefs.markdown(name!)));
+  }
+
+  Future<void> _export() async {
+    final exporter = ref.read(fileExporterProvider);
+    final note = _s.note;
+    final text = NoteExport.markdown(note, imagePlaceholder: _l10n.noteImage);
+    final title = note.title.trim();
+    try {
+      final result = await exporter.export(
+        utf8.encode(text),
+        fileName: ExportFileType.markdown.fileName(
+          title.isEmpty ? _l10n.noteUntitled : title,
+        ),
+        type: ExportFileType.markdown,
+        dialogTitle: _l10n.noteExport,
+      );
+      if (result == FileExportResult.saved) {
+        _messenger.showSnackBar(SnackBar(content: Text(_l10n.noteExported)));
+      }
+    } on Object catch (e, s) {
+      debugPrint('Note export failed: $e\n$s');
+      _messenger.showSnackBar(SnackBar(content: Text(_l10n.noteExportFailed)));
+    }
+  }
+
   Future<void> _delete() async {
     final navigator = Navigator.of(context);
     _deleted = true;
@@ -338,6 +380,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                 tooltip: l10n.moreActions,
                 onSelected: (value) => switch (value) {
                   _EditorMenu.convert => _convert(),
+                  _EditorMenu.export => unawaited(_export()),
                   _EditorMenu.delete => unawaited(_delete()),
                 },
                 itemBuilder: (_) => [
@@ -354,6 +397,14 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                             ? l10n.noteToChecklist
                             : l10n.noteToText,
                       ),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: NoteEditorPage.exportKey,
+                    value: _EditorMenu.export,
+                    child: ListTile(
+                      leading: const Icon(Icons.download_outlined),
+                      title: Text(l10n.noteExport),
                     ),
                   ),
                   PopupMenuItem(
@@ -414,6 +465,9 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                                     onOpenLink: (url) => unawaited(
                                       ref.read(linkOpenerProvider)(url),
                                     ),
+                                    imageOf: ref
+                                        .watch(coverStoreProvider)
+                                        .image,
                                   ),
                                 ),
                               )
@@ -480,7 +534,11 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                   ),
                 ),
               ),
-              if (textNote && _editing) MarkdownToolbar(onEdit: _applyEdit),
+              if (textNote && _editing)
+                MarkdownToolbar(
+                  onEdit: _applyEdit,
+                  onImage: () => unawaited(_addImage()),
+                ),
             ],
           ),
         ),

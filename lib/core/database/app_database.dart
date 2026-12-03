@@ -3,6 +3,7 @@ import 'package:dijital_dunyam/core/database/database_location.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/reminders/data/reminders_table.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
+import 'package:dijital_dunyam/core/utils/image_refs.dart';
 import 'package:dijital_dunyam/features/birthdays/data/people_table.dart';
 import 'package:dijital_dunyam/features/calendar/data/events_table.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
@@ -112,6 +113,26 @@ class AppDatabase extends _$AppDatabase {
     }
     return changed;
   });
+
+  /// Image files rows refer to: list covers and pictures in notes (deleted
+  /// rows too, so undo brings them back). Sync and backups carry these.
+  /// [includeDeleted] `false` leaves out deleted rows (backups).
+  Future<Set<String>> usedImageFiles({bool includeDeleted = true}) async {
+    final notDeleted = includeDeleted ? '' : ' AND deleted_at IS NULL';
+    final covers = await customSelect(
+      'SELECT DISTINCT cover_file FROM collection_items '
+      'WHERE cover_file IS NOT NULL$notDeleted',
+      readsFrom: {collectionItems},
+    ).get();
+    final notes = await customSelect(
+      "SELECT body FROM notes WHERE body LIKE '%](image:%'$notDeleted",
+      readsFrom: {this.notes},
+    ).get();
+    return {
+      for (final r in covers) r.read<String>('cover_file'),
+      for (final r in notes) ...ImageRefs.inText(r.read<String>('body')),
+    };
+  }
 
   /// Rows (not deleted) that belong to an account other than [userId]: left
   /// on this device by an earlier sign-in. They are not synced until the

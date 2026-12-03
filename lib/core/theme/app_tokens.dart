@@ -36,6 +36,9 @@ abstract final class AppSizes {
   /// Max width for readable centered content (e.g. empty states).
   static const double readableMaxWidth = 420;
 
+  /// Tallest a picture in a note is shown.
+  static const double noteImageMaxHeight = 420;
+
   /// Width of the extended navigation rail.
   static const double railExtendedWidth = 220;
 

@@ -49,11 +49,9 @@ class DriftBackupRepository implements BackupRepository {
       data[table.actualTableName] = [for (final r in rows) r.data];
     }
 
+    // List covers and note pictures of rows that are not deleted.
     final covers = <String, String>{};
-    for (final row in data[_db.collectionItems.actualTableName]!) {
-      final name = row['cover_file'];
-      if (name is! String || row['deleted_at'] != null) continue;
-      if (covers.containsKey(name)) continue;
+    for (final name in await _db.usedImageFiles(includeDeleted: false)) {
       final bytes = await _covers.read(name);
       if (bytes != null) covers[name] = base64Encode(bytes);
     }

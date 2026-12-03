@@ -2522,6 +2522,34 @@
   "@markdownRule": {
     "description": "Toolbar: divider line."
   },
+  "markdownImage": "Görsel ekle",
+  "@markdownImage": {
+    "description": "Toolbar: add a picture from the gallery or a file."
+  },
+  "noteImage": "Görsel",
+  "@noteImage": {
+    "description": "A picture in a note (screen readers; stands for the picture in exported files)."
+  },
+  "noteImageMissing": "Görsel bu cihazda yok",
+  "@noteImageMissing": {
+    "description": "A picture in a note that is not on this device (yet)."
+  },
+  "noteImageFailed": "Görsel eklenemedi",
+  "@noteImageFailed": {
+    "description": "Snackbar: adding a picture failed."
+  },
+  "noteExport": "Markdown olarak dışa aktar",
+  "@noteExport": {
+    "description": "Note menu: save or share the note as a .md file."
+  },
+  "noteExported": "Not kaydedildi",
+  "@noteExported": {
+    "description": "Snackbar: the .md file was saved (desktop)."
+  },
+  "noteExportFailed": "Not dışa aktarılamadı",
+  "@noteExportFailed": {
+    "description": "Snackbar: exporting the note failed."
+  },
   "authGoogle": "Google ile devam et",
   "@authGoogle": {
     "description": "Sign in or sign up with a Google account."

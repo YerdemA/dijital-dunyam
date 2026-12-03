@@ -1,3 +1,6 @@
+import 'package:dijital_dunyam/core/utils/image_refs.dart';
+import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_export.dart';
 import 'package:dijital_dunyam/features/notes/domain/note_markdown.dart';
 import 'package:dijital_dunyam/features/notes/presentation/markdown_editing.dart';
 import 'package:flutter/services.dart';
@@ -184,6 +187,15 @@ void main() {
       expect(MarkdownEditing.insertRule(v('a\nb', 0)).text, 'a\n---\n\nb');
     });
 
+    test('a picture goes on its own line below the cursor', () {
+      final added = MarkdownEditing.insertLine(
+        v('a\nb', 1),
+        ImageRefs.markdown('x.png'),
+      );
+      expect(added.text, 'a\n![](image:x.png)\n\nb');
+      expect(added.selection.baseOffset, 'a\n![](image:x.png)\n'.length);
+    });
+
     test('Enter continues lists and ends them on an empty item', () {
       TextEditingValue? enter(String before) => MarkdownEditing.continueList(
         v(before, before.length),
@@ -196,6 +208,61 @@ void main() {
       final end = enter('a\n- ');
       expect(end?.text, 'a\n');
       expect(end?.selection, const TextSelection.collapsed(offset: 2));
+    });
+  });
+
+  group('pictures', () {
+    test('a reference on its own line is a picture; inline it is text', () {
+      final blocks = NoteMarkdown.parse(
+        'Önce\n  ![](image:a-1.png)  \nmetin ![](image:b.png) içinde',
+      );
+      expect(blocks, hasLength(3));
+      expect((blocks[1] as MdImage).fileName, 'a-1.png');
+      expect(blocks[2], isA<MdParagraph>());
+      expect(NoteMarkdown.plain('![](image:a.png)\nYazı'), 'Yazı');
+    });
+
+    test('files a text refers to', () {
+      expect(
+        ImageRefs.inText('![](image:a.png)\n![x](image:b.jpg) [](image:c)'),
+        {'a.png', 'b.jpg'},
+      );
+      // A name cannot leave the image folder.
+      expect(ImageRefs.inText('![](image:../x.png)'), isEmpty);
+    });
+  });
+
+  group('export', () {
+    final at = DateTime.utc(2026, 12, 4);
+    Note note({String title = '', String body = ''}) =>
+        Note(id: 'n', title: title, body: body, createdAt: at, updatedAt: at);
+
+    test('title as a heading, pictures as a word', () {
+      expect(
+        NoteExport.markdown(
+          note(title: 'Gezi', body: '**Plan**\n![](image:a.png)\n'),
+          imagePlaceholder: 'Görsel',
+        ),
+        '# Gezi\n\n**Plan**\n_Görsel_',
+      );
+      expect(
+        NoteExport.markdown(note(body: 'Yalnızca metin'), imagePlaceholder: ''),
+        'Yalnızca metin',
+      );
+    });
+
+    test('checklists become to-do boxes', () {
+      final list = note(title: 'Market').copyWith(
+        kind: NoteKind.checklist,
+        checklist: const [
+          ChecklistItem(id: '1', text: 'Süt', done: true),
+          ChecklistItem(id: '2', text: 'Ekmek'),
+        ],
+      );
+      expect(
+        NoteExport.markdown(list, imagePlaceholder: ''),
+        '# Market\n\n- [x] Süt\n- [ ] Ekmek',
+      );
     });
   });
 }

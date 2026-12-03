@@ -1,8 +1,10 @@
+import 'package:dijital_dunyam/core/utils/image_refs.dart';
 import 'package:flutter/foundation.dart';
 
 /// The small Markdown dialect of notes: headings, bold/italic/strikethrough,
 /// inline code, links, bullet/numbered lists, to-do boxes, quotes, code
-/// blocks and dividers. Line based so a to-do box maps to its source line.
+/// blocks, dividers and pictures (`![](image:<file>)` on their own line).
+/// Line based so a to-do box maps to its source line.
 ///
 /// Unlike strict Markdown, single line breaks are kept: notes are typed on
 /// phones, where a new line means a new line.
@@ -60,6 +62,12 @@ abstract final class NoteMarkdown {
         continue;
       }
       if (quote.isNotEmpty) flush();
+      final image = ImageRefs.pattern.firstMatch(line);
+      if (image != null && line.trim() == image[0]) {
+        flush();
+        blocks.add(MdImage(image[1]!));
+        continue;
+      }
       final heading = _heading.firstMatch(line);
       if (heading != null) {
         flush();
@@ -146,7 +154,7 @@ abstract final class NoteMarkdown {
         MdParagraph(:final text) => inlinePlain(text),
         MdQuote(:final text) => inlinePlain(text),
         MdCode(:final text) => text,
-        MdRule() => '',
+        MdRule() || MdImage() => '',
         MdListItem(:final kind, :final text, :final checked, :final number) =>
           switch (kind) {
             MdListKind.bullet => '• ${inlinePlain(text)}',
@@ -349,6 +357,13 @@ class MdCode extends MdBlock {
 @immutable
 class MdRule extends MdBlock {
   const new();
+}
+
+/// A picture from the image store.
+@immutable
+class MdImage extends MdBlock {
+  const new(this.fileName);
+  final String fileName;
 }
 
 enum MdListKind { bullet, ordered, task }

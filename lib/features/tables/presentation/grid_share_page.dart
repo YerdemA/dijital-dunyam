@@ -25,13 +25,7 @@ class GridSharePage extends ConsumerStatefulWidget {
   static const ValueKey<String> previewKey = ValueKey('gridShare.preview');
 
   /// "9-A Ders programı.png" (characters Windows forbids replaced).
-  static String fileName(String name) {
-    final safe = name
-        .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '-')
-        .trim()
-        .replaceAll(RegExp(r'[. ]+$'), '');
-    return '${safe.isEmpty ? '-' : safe}.png';
-  }
+  static String fileName(String name) => ExportFileType.png.fileName(name);
 
   @override
   ConsumerState<GridSharePage> createState() => _GridSharePageState();

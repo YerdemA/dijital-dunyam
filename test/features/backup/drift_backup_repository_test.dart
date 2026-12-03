@@ -159,6 +159,29 @@ void main() {
       expect(json['covers'], {'cover-1.jpg': base64Encode(cover)});
     });
 
+    test('carries pictures of live notes too', () async {
+      await source
+          .into(source.notes)
+          .insert(
+            NotesCompanion.insert(
+              body: const Value('Önce\n![](image:resim.png)\nSonra'),
+            ),
+          );
+      await source
+          .into(source.notes)
+          .insert(
+            NotesCompanion.insert(
+              body: const Value('![](image:silinmis.png)'),
+              deletedAt: Value(t0),
+            ),
+          );
+      sourceCovers.files
+        ..['resim.png'] = cover
+        ..['silinmis.png'] = cover;
+      final json = decode(await sourceRepo.export());
+      expect(json['covers'], {'resim.png': base64Encode(cover)});
+    });
+
     test('a missing cover file is skipped', () async {
       await seed(source);
       final json = decode(await sourceRepo.export());

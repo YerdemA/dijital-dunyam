@@ -145,14 +145,19 @@ abstract final class MarkdownEditing {
   }
 
   /// A divider line below the cursor's line.
-  static TextEditingValue insertRule(TextEditingValue value) {
+  static TextEditingValue insertRule(TextEditingValue value) =>
+      insertLine(value, '---');
+
+  /// [line] on its own line below the cursor's line; the cursor goes to the
+  /// line after it.
+  static TextEditingValue insertLine(TextEditingValue value, String line) {
     final sel = _selection(value);
     var end = value.text.indexOf('\n', sel.end);
     if (end < 0) end = value.text.length;
-    const rule = '\n---\n';
+    final inserted = '\n$line\n';
     return TextEditingValue(
-      text: value.text.replaceRange(end, end, rule),
-      selection: TextSelection.collapsed(offset: end + rule.length),
+      text: value.text.replaceRange(end, end, inserted),
+      selection: TextSelection.collapsed(offset: end + inserted.length),
     );
   }
 
