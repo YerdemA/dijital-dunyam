@@ -47,7 +47,10 @@
   - **Bulgu + düzeltme:** `Runner.rc`'de `ProductName` "Sebbo" yapılınca Windows veri klasörü `com.yerdema\Sebbo` oldu (eski kullanıcıların verisi görünmezdi). `ProductName` yeniden `dijital_dunyam`; CLAUDE.md'ye not. Test sırasında oluşan `%APPDATA%\com.yerdema\Sebbo` klasörü artık kullanılmıyor (silinebilir). Eski klasördeki DB v6→v7 sorunsuz geçti.
   - **Simge: 6 "Parçalar"** (kullanıcı seçti): Android adaptif + eski boyutlar, Windows `app_icon.ico`, MSIX `assets/icon/sebbo_logo.png`, Play 512 (`ozel/magaza/gorseller/`). Kaynaklar `ozel/simge-fikirleri/secilen/`.
   - PC'den telefona eşitleme de kullanıcıca denendi ✓ (yeniden giriş + PC'de düzenleme → telefonda göründü). Paket adı `com.yerdema.dijitaldunyam` kalıyor (kullanıcı, 2026-12-03).
-  - **Sırada:** Play tanıtım görseli + ekran görüntüleri (emülatörde örnek veriyle), Play inceleme için test hesabı; 12 test kullanıcısını kullanıcı toplayacak.
+  - Commit `44fb998` push edildi; GitHub CI (Flutter 3.50.1) yeşil.
+  - **Play görselleri hazır** (`ozel/magaza/gorseller/`): 8 ekran görüntüsü 1080×1920 (Türkçe başlıklı çerçeve; ham çekimler `ham/`), tanıtım görseli 1024×500, simge 512. Çekimler emülatörde, mağaza sürümüyle ve örnek veriyle (yedekten geri yükleme) yapıldı; emülatördeki eski test verisi `/sdcard/dd_backup` içinde duruyor.
+  - **Play inceleme test hesabı** açıldı ve e-postası doğrulandı (`yusuferdemaykacc+sebbo-play@gmail.com`); şifre ve Play "Uygulama erişimi" talimatı `ozel/belgeler/play-test-hesabi.md` içinde.
+  - **Sırada (kullanıcı):** Play'de uygulamayı oluştur, AAB'yi kapalı teste yükle, formları doldur, 12 test kullanıcısı ekle.
 
 ## Sonraki adım
 
