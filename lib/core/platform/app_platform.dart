@@ -18,6 +18,17 @@ abstract final class AppPlatform {
   static bool get isMobile => isAndroid || isIOS;
   static bool get isDesktop => isWindows || isMacOS || isLinux;
 
+  /// Product name of the platform, for support mails (not translated).
+  static String get name => switch (defaultTargetPlatform) {
+    _ when kIsWeb => 'Web',
+    TargetPlatform.android => 'Android',
+    TargetPlatform.iOS => 'iOS',
+    TargetPlatform.windows => 'Windows',
+    TargetPlatform.macOS => 'macOS',
+    TargetPlatform.linux => 'Linux',
+    TargetPlatform.fuchsia => 'Fuchsia',
+  };
+
   /// Native window control (min size, title...) via window_manager.
   static bool get supportsWindowManagement => isDesktop;
 

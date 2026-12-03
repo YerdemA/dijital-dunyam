@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/update/domain/update.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_providers.dart';

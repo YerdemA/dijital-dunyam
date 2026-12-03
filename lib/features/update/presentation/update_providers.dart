@@ -4,7 +4,6 @@ import 'package:dijital_dunyam/features/update/domain/update.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 part 'update_providers.g.dart';
 
@@ -33,13 +32,6 @@ Future<AppRelease?> availableUpdate(Ref ref) async {
   final latest = await source.latest();
   return latest != null && latest.version > current ? latest : null;
 }
-
-typedef LinkOpener = Future<void> Function(Uri url);
-
-/// Opens a web page in the default browser (tests record it instead).
-@Riverpod(keepAlive: true)
-LinkOpener linkOpener(Ref ref) =>
-    (url) => launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// The "new version" snackbar was shown in this run (once per start).
 @Riverpod(keepAlive: true)

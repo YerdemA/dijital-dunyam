@@ -2398,5 +2398,50 @@
   "deviceCalendarOnThisPhone": "Bu telefonda",
   "@deviceCalendarOnThisPhone": {
     "description": "Group of calendars stored only on this phone."
+  },
+  "feedbackSend": "Geri bildirim gönder",
+  "@feedbackSend": {
+    "description": "Settings > About: write an e-mail to the developer."
+  },
+  "feedbackSendSubtitle": "Öneri, soru ya da hata: e-postayla yaz",
+  "@feedbackSendSubtitle": {
+    "description": "Subtitle of the feedback row."
+  },
+  "feedbackIssue": "GitHub'da hata bildir",
+  "@feedbackIssue": {
+    "description": "Settings > About: open a GitHub issue."
+  },
+  "feedbackIssueSubtitle": "GitHub hesabın varsa",
+  "@feedbackIssueSubtitle": {
+    "description": "Subtitle of the GitHub issue row."
+  },
+  "feedbackMailSubject": "Şebbo geri bildirim",
+  "@feedbackMailSubject": {
+    "description": "Subject of the feedback e-mail."
+  },
+  "feedbackMailBody": "\n\n\n—\nŞebbo {version} · {platform}",
+  "@feedbackMailBody": {
+    "description": "Body of the feedback e-mail: room to write, then app version and platform.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackNoMailApp": "E-posta uygulaması açılamadı. Adres: {email}",
+  "@feedbackNoMailApp": {
+    "description": "Snackbar when no mail app can open the feedback mail.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackCopyAddress": "Kopyala",
+  "@feedbackCopyAddress": {
+    "description": "Snackbar action: copy the e-mail address."
   }
 }

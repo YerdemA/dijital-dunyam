@@ -1,6 +1,7 @@
 import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
+import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
@@ -78,6 +79,9 @@ class TestDeps {
 
   /// Web pages the app opened.
   final List<Uri> openedLinks = [];
+
+  /// Whether opening a link succeeds (`false` = no app for it).
+  bool linksOpen = true;
 }
 
 /// Fresh in-memory database; streams close synchronously so widget tests
@@ -114,6 +118,7 @@ extension PumpApp on WidgetTester {
         currentVersionProvider.overrideWith((ref) async => d.version),
         linkOpenerProvider.overrideWithValue((url) async {
           d.openedLinks.add(url);
+          return d.linksOpen;
         }),
       ],
     );
