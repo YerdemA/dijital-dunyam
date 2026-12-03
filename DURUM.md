@@ -2,21 +2,21 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 4/5 ✓)
+**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış ✓ (5/5) — sıradaki faz için plan onayı bekleniyor
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 5 / Adım 4: Boş durumlar + ilk deneyim cilası ✓.**
-  - Tüm liste boş durumları gözden geçirildi: hepsinde ikon + tek cümle + "İlkini ekle" var (Notlar, Listeler, liste içi, Doğum günleri, Rutinler, Tablolar, Bugün). İki cümlelik metinler tek cümleye indirildi (`emptyTodayMessage`, `notesEmptyMessage`, `itemsEmptyMessage`); `emptyRoutinesMessage` yol gösterici yapıldı ("Su içmek, ilaç almak gibi…").
-  - Kullanılmayan `core/widgets/tab_placeholder_page.dart` silindi.
-  - Lüks tema kontrastı: Fidelity şemasında `onSecondaryContainer`/`secondaryContainer` ≈ 4.5:1 idi (seçili segment, seçili çip, gezinme göstergesi). `AppTheme.readable`: 7:1 altındaysa `onSurface` kullanılır → Lüks koyu 7.2, açık 13.0; Sakin/Sıcak değişmedi. Test: her stil × mod ≥ 7:1. Emülatörde Lüks koyu "Açık/koyu" seçimi okunaklı.
-  - Soğuk açılışta ilk dokunuşun yutulması bu oturumda tekrarlanmadı (açılıştan hemen sonraki dokunuşlar çalıştı); Adım 5'te temiz kurulumda yine gözlenecek.
-  - Testler: 385 yeşil (+1); analyze temiz.
+- 2026-12-03 — **Faz 5 / Adım 5: Doğrulama ✓ — Faz 5 bitti.**
+  - Widget testi `test/features/first_run_test.dart`: temiz kurulum → tanıtım (3 × İleri/Başla) → Bugün boş durumundan "Rutin ekle" → ad + Kaydet → hızlı ekle → Etkinlik → başlık + Kaydet → Bugün'de rutin ve etkinlik. Toplam 8 dokunuş + 2 metin girişi.
+  - Emülatör, release derlemesi, DB silinerek temiz kurulum: aynı akış adb ile ~16 sn (uygulama açılışı 3,8 sn dahil); DB'de 1 rutin + 1 etkinlik + `flag.onboardingDone` doğrulandı. Gerçek kullanıcı için okuma/yazma süresiyle 2 dakikanın rahatça altında.
+  - İlk dokunuşun yutulması: yalnızca debug derlemesinde, tanıtımdan Bugün'e geçişten hemen sonra bir kez görüldü; işaretçi günlüğünde olay Flutter'a ulaşıyor, tekrar denemede çalıştı. Release'te hızlı dokunuşlarla (0,6 sn aralık) hiç görülmedi → debug'a özgü sayıldı, kod değişikliği yapılmadı.
+  - Windows: açılış + Bugün boş durumu (yeni metin) sorunsuz. Emülatör test verisi `/sdcard/dd_backup/`'tan geri yüklendi.
+  - Testler: 386 yeşil (+1); analyze temiz.
 
 ## Şu an yapılan
 
-- (boş)
+- (boş) — 2026-12-03 oturumu Faz 5 bitişiyle kapandı. Yarın: Faz 6 adım planını çıkar, onay al (kod yazmadan önce).
 
 ## Sonraki adım
 
@@ -25,8 +25,8 @@
 2. ~~**Global arama:**~~ ✓ (2026-12-03) her sekmenin üst çubuğunda arama simgesi + Ctrl+F (kabuk düzeyi) → arama ekranı. Notlar, liste öğeleri, etkinlikler, kişiler, rutinler, tablolar (ad + hücre metinleri; `grids.searchText` doldurulur, şema değişmez) mevcut `searchText` sütunlarında Türkçe duyarsız aranır. Sonuçlar modüle göre gruplu; dokununca ilgili ekran açılır. Repository'lere `search(query)` + birim testleri.
 3. ~~**İlk açılış:**~~ ✓ (2026-12-03) 3 ekranlı tanıtım (her şey tek yerde / hatırlatmalar ve rutinler / veriler cihazında, hesap isteğe bağlı) + Atla + "Başla". `app_settings`'te `onboardingDone`. Bildirim izni artık ilk hatırlatmalı kayıtta istenir (etkinlik, doğum günü, rutin; mevcut `ensureNotificationPermission` bağlanır — şu an yalnızca Ayarlar'dan isteniyor).
 4. ~~**Boş durumlar + ilk deneyim cilası:**~~ ✓ (2026-12-03) tüm boş durumların gözden geçirilmesi (tek cümle + "İlkini ekle"), Bugün'den modüllere kısayollar; bekleyen küçük işler: soğuk açılışta ilk dokunuşun yutulması, Lüks koyu SegmentedButton kontrastı.
-5. **Doğrulama:** "2 dakika" senaryosu: temiz kurulum → tanıtım → bir rutin + bir etkinlik (widget testi adım/dokunuş sayısıyla + emülatörde `pm clear` sonrası süre ölçümü); analyze + test; Android + Windows.
-- **Sıradaki: Adım 5 — Doğrulama** (emülatör temiz kurulum + süre ölçümü; sonra `/sdcard/dd_backup/` test verisi geri yüklenecek).
+5. ~~**Doğrulama:**~~ ✓ (2026-12-03) "2 dakika" senaryosu: temiz kurulum → tanıtım → bir rutin + bir etkinlik (widget testi adım/dokunuş sayısıyla + emülatörde `pm clear` sonrası süre ölçümü); analyze + test; Android + Windows.
+- **Faz 5 tamamlandı.** Sıradaki: Faz 6 — Hesap, senkron, yayın (`docs/PLAN.md` §6: Supabase Auth, RLS, senkronizasyon, JSON yedek, gizlilik politikası, Play kapalı test, Windows MSIX) için adım planı çıkarılıp onay alınacak.
 
 **Faz 5 kararları (2026-12-03, onaylı):** doğum günü penceresi 7 gün; tanıtım metinleri onaylı; "Giriş yap" Faz 6'ya kadar gizli; verisi olan kurulumda tanıtım atlanır; bildirim izni ilk hatırlatmalı kayıtta açıklamayla bir kez istenir.
 - Kullanıcının deneyebilecekleri (Windows): rutin bildirim düğmeleri; tabloyu "PNG olarak kaydet".
@@ -42,7 +42,6 @@
 
 - Faz 3 sonrası küçük işler (istenirse):
   - Windows'ta etkinlik hatırlatmasıyla gerçek toast denemesi (ayrı bir test DB'si ile, ör. DB yolunu geçersiz kılan bir geliştirici ayarı).
-  - Soğuk açılıştan sonraki ilk dokunuşun yutulması (debug'da görüldü).
   - Kalıcı silmede yetim kapak dosyalarının temizliği (Faz 6).
 
 **Faz 3 kararları (2026-12-02):** saatlik gün/hafta zaman çizelgesi yok (ay + ajanda); tekrarlayan etkinlikte tekil işlem yalnızca silme (EXDATE), düzenleme tüm seriye uygulanır.
@@ -79,6 +78,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 5 / Adım 4: boş durum metinleri tek cümle, `TabPlaceholderPage` silindi, Lüks tema seçili renk kontrastı ≥ 7:1 (`AppTheme.readable`); 385 test (a83df48).
 - 2026-12-03 — Faz 5 / Adım 3: ilk açılış tanıtımı (3 sayfa, veri varsa atlanır), ilk hatırlatmalı kayıtta bir kez bildirim izni; 384 test (e136ec1). Windows DB'de `flag.onboardingDone` satırı duruyor (kullanıcıya bırakıldı).
 - 2026-12-03 — Faz 5 / Adım 2: global arama (tüm modüllerde Türkçe duyarsız, tablolarda hücre metinleri; arama düğmesi + Ctrl+F); 370 test (383fe1f).
 - 2026-12-03 — Faz 5 / Adım 1: Bugün paneli (bugünkü rutinler işaretlenebilir, etkinlikler, 7 günlük doğum günleri, sabitlenmiş notlar, iki düğmeli boş durum, geniş pencerede iki sütun); 361 test (c4ffe8b).
