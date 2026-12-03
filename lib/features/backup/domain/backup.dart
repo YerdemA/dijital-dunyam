@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 /// Why a file could not be read as a backup.
 enum BackupError {
-  /// Not a Dijital Dünyam backup, or damaged.
+  /// Not a Şebbo backup, or damaged.
   invalid,
 
   /// Made by a newer app version (format or database schema).

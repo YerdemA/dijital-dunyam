@@ -4,10 +4,10 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// First-launch introduction: three short pages, "Atla" anywhere, "Başla" at
 /// the end. Keyboard: → / Enter next, ← back, Esc skips.

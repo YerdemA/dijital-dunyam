@@ -6,8 +6,8 @@ import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_table.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The whole table (title, headers, every cell) laid out at 100 %, without
 /// scrolling: what an exported image shows.

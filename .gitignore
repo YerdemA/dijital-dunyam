@@ -60,3 +60,9 @@ env.json
 supabase/.secrets
 supabase/.temp/
 supabase/.branches/
+
+# Private: store assets, texts and documents (never committed).
+/ozel/
+
+# Gradle output of the Android host project
+/android/build/

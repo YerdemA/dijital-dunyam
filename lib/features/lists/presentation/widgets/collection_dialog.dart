@@ -3,7 +3,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/lists/presentation/list_labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Name + type of a list. Returns `null` when cancelled.
 Future<({String name, CollectionTemplate template})?> showCollectionDialog(

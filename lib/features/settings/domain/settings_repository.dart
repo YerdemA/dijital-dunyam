@@ -7,6 +7,12 @@ enum SettingsFlag {
 
   /// The notification permission was asked for after the first reminder.
   notificationPromptShown,
+
+  /// The user answered "show the phone's calendar here?" (either way).
+  deviceCalendarAsked,
+
+  /// Phone calendar events are shown in the calendar (Android).
+  deviceCalendarShown,
 }
 
 /// Device-local preferences (not synced to the cloud).

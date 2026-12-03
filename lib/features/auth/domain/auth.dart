@@ -34,6 +34,15 @@ enum AuthFailure {
   /// Too many attempts; try again later.
   rateLimited,
 
+  /// The emailed code is wrong or expired.
+  invalidCode,
+
+  /// Sign in before the sign-up code was entered.
+  emailNotConfirmed,
+
+  /// A new password equal to the old one.
+  samePassword,
+
   /// No connection to the server.
   network,
 
@@ -65,11 +74,37 @@ abstract interface class AuthRepository {
   /// Throws [AuthException].
   Future<AuthUser> signIn({required String email, required String password});
 
-  /// Creates the account and signs in. Throws [AuthException].
-  Future<AuthUser> signUp({required String email, required String password});
+  /// Creates the account. Returns the signed-in user, or `null` when a
+  /// confirmation code was emailed (finish with [verifySignUp]). Throws
+  /// [AuthException].
+  Future<AuthUser?> signUp({required String email, required String password});
+
+  /// Confirms a new account with the emailed code and signs in. Throws
+  /// [AuthException].
+  Future<AuthUser> verifySignUp({required String email, required String code});
+
+  /// Emails a new sign-up code. Throws [AuthException].
+  Future<void> resendSignUpCode(String email);
+
+  /// Emails a password reset code (silently nothing for an unknown address).
+  /// Throws [AuthException].
+  Future<void> sendPasswordReset(String email);
+
+  /// Sets a new password with the emailed reset code and signs in. Throws
+  /// [AuthException].
+  Future<AuthUser> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
 
   /// Local data stays on the device.
   Future<void> signOut();
+
+  /// Deletes the account and everything stored with it in the cloud (rows
+  /// and cover images), then signs out. Device data is not touched. Throws
+  /// [AuthException].
+  Future<void> deleteAccount();
 }
 
 /// Client-side password rule; mirrors the server (`supabase/config.jsonc`:

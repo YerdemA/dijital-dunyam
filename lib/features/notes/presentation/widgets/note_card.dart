@@ -3,7 +3,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Note preview in the notes grid. [onMenu] opens the note's actions: with
 /// the pointer position for a right click, `null` for a long press.

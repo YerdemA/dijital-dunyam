@@ -331,6 +331,23 @@ void main() {
     });
   });
 
+  test("another account's rows stay on the device, unsent", () async {
+    await a.db
+        .into(a.db.notes)
+        .insert(
+          NotesCompanion.insert(
+            id: const Value(n1),
+            title: const Value('Eski hesap'),
+            userId: const Value('u2'),
+            updatedAt: Value(t(0)),
+          ),
+        );
+
+    expect((await a.sync()).pushed, 0);
+    expect(remote.rows('notes'), isEmpty);
+    expect((await a.note(n1))!.userId, 'u2');
+  });
+
   group('failures', () {
     test('offline: rows stay dirty and the next run sends them', () async {
       await a.addNote(n1, 'Market', t(0));

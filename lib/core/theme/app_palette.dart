@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Raw colors of one visual style — the ONLY place where hex color values
 /// live (CLAUDE.md "Tema").

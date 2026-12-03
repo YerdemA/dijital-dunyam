@@ -4,8 +4,8 @@ import 'package:dijital_dunyam/core/theme/app_theme.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/core/theme/app_typography.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';

@@ -6,8 +6,8 @@ import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/features/backup/data/drift_backup_repository.dart';
 import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -54,7 +54,7 @@ void main() {
 
     final export = exporter.exports.single;
     expect(export.type, ExportFileType.json);
-    expect(export.fileName, startsWith('dijital-dunyam-yedek-'));
+    expect(export.fileName, startsWith('sebbo-yedek-'));
     expect(export.fileName, endsWith('.json'));
     final json = jsonDecode(utf8.decode(export.bytes)) as Map<String, Object?>;
     expect(json['format'], DriftBackupRepository.format);

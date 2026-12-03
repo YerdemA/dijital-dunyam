@@ -2,8 +2,8 @@ import 'package:dijital_dunyam/core/theme/app_palette.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 2:3 cover: the stored image, or initials on a color derived from the
 /// title (stable for the same title).

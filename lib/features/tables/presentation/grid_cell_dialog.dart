@@ -4,7 +4,7 @@ import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/color_swatch_button.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keys of the cell dialog.
 abstract final class GridCellDialogKeys {

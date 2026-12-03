@@ -3,7 +3,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lets the user pick a note color. Returns `null` when dismissed, otherwise
 /// the choice (whose `color` may be `null` = no color).

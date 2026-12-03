@@ -1,5 +1,5 @@
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows "[message] · Geri al" (CLAUDE.md: deletes use undo, not a
 /// confirmation dialog). Replaces a snackbar that is already visible.

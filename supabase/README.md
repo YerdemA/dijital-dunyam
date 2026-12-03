@@ -32,3 +32,15 @@ npx supabase db lint --remote
 
 A device-schema change (Drift `schemaVersion`) that touches a synced table
 needs a matching cloud migration in the same commit.
+
+## E-mail (SMTP, confirmation, password reset)
+
+- SMTP is the developer's Gmail (app password), entered only in the dashboard
+  (Authentication → Emails → SMTP Settings: `smtp.gmail.com`, port 465,
+  sender name `Şebbo`). Gmail sends at most ~500 mails a day: enough for a
+  small user base; move to Resend/Brevo with a domain when it grows.
+- Confirmations are on and both mails carry a 6-digit code
+  (`templates/confirmation.html`, `templates/recovery.html`); the app has
+  no deep links. Subjects and templates live in `config.jsonc` → `auth.email`
+  and reach the hosted project with `npx supabase config push` (check its
+  diff: it must not touch the SMTP settings).

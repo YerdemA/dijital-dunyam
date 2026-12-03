@@ -5,8 +5,8 @@ import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_providers.dart';
 import 'package:dijital_dunyam/features/sync/domain/sync.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';

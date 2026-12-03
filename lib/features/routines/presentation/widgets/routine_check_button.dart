@@ -2,7 +2,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Round check of a routine with one slot today (routines tab, Today tab).
 class RoutineCheckButton extends StatelessWidget {

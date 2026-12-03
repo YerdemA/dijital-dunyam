@@ -3,8 +3,8 @@ import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_snapshot.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Opens the image preview of a table, with "Paylaş" (phone) or
 /// "PNG olarak kaydet" (desktop).

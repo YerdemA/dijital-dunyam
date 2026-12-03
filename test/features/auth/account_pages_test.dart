@@ -1,13 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
 import 'package:dijital_dunyam/features/auth/presentation/auth_page.dart';
+import 'package:dijital_dunyam/features/auth/presentation/foreign_data_dialog.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/welcome_page.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -90,6 +93,101 @@ void main() {
     expect(auth.accounts, contains('new@b.co'));
   });
 
+  group('emailed codes', () {
+    Future<void> submitCode(WidgetTester tester, String code) async {
+      await tester.enterText(find.byKey(AuthPage.codeKey), code);
+      await tester.tap(find.byKey(AuthPage.submitKey));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sign up asks for the code, then signs in', (tester) async {
+      final auth = FakeAuthRepository()..confirmations = true;
+      await openSignIn(tester, TestDeps(auth: auth));
+      await tester.tap(find.text(l10n.authSignUpTitle).first);
+      await tester.pumpAndSettle();
+      await fill(tester, 'new@b.co', 'abc12345');
+
+      expect(find.text(l10n.authVerifyBody('new@b.co')), findsOneWidget);
+      expect(auth.mails, ['signup new@b.co']);
+      expect(auth.currentUser, isNull);
+
+      await submitCode(tester, '12');
+      expect(find.text(l10n.authCodeInvalid), findsOneWidget);
+      await submitCode(tester, '999999');
+      expect(find.text(l10n.authErrorInvalidCode), findsOneWidget);
+
+      await tester.tap(find.byKey(AuthPage.resendKey));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.authCodeResent), findsOneWidget);
+      expect(auth.mails, hasLength(2));
+
+      await submitCode(tester, FakeAuthRepository.code);
+      expect(find.byType(AuthPage), findsNothing);
+      expect(auth.currentUser?.email, 'new@b.co');
+      expect(find.byKey(AccountSection.signOutKey), findsOneWidget);
+    });
+
+    testWidgets('signing in before confirming sends a fresh code', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository()
+        ..accounts['a@b.co'] = 'abc12345'
+        ..unconfirmed.add('a@b.co');
+      await openSignIn(tester, TestDeps(auth: auth));
+      await fill(tester, 'a@b.co', 'abc12345');
+
+      expect(find.text(l10n.authVerifyBody('a@b.co')), findsOneWidget);
+      expect(auth.mails, ['signup a@b.co']);
+      await submitCode(tester, FakeAuthRepository.code);
+      expect(auth.currentUser?.email, 'a@b.co');
+    });
+
+    testWidgets('forgotten password: code + new password', (tester) async {
+      final auth = FakeAuthRepository()..accounts['a@b.co'] = 'abc12345';
+      await openSignIn(tester, TestDeps(auth: auth));
+      await tester.enterText(find.byKey(AuthPage.emailKey), 'a@b.co');
+      await tester.tap(find.byKey(AuthPage.forgotKey));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.authResetIntro), findsOneWidget);
+      expect(find.byKey(AuthPage.passwordKey), findsNothing);
+
+      await tester.tap(find.byKey(AuthPage.submitKey));
+      await tester.pumpAndSettle();
+      expect(auth.mails, ['recovery a@b.co']);
+      expect(find.text(l10n.authResetBody('a@b.co')), findsOneWidget);
+
+      Future<void> reset(String password) async {
+        await tester.enterText(
+          find.byKey(AuthPage.codeKey),
+          FakeAuthRepository.code,
+        );
+        await tester.enterText(find.byKey(AuthPage.newPasswordKey), password);
+        await tester.tap(find.byKey(AuthPage.submitKey));
+        await tester.pumpAndSettle();
+      }
+
+      await reset('short');
+      expect(find.text(l10n.authPasswordWeak), findsOneWidget);
+      await reset('abc12345');
+      expect(find.text(l10n.authErrorSamePassword), findsOneWidget);
+      await reset('yeni12345');
+      expect(find.byType(AuthPage), findsNothing);
+      expect(find.text(l10n.authPasswordChanged), findsOneWidget);
+      expect(auth.accounts['a@b.co'], 'yeni12345');
+    });
+
+    testWidgets('"change email" goes back to the form', (tester) async {
+      final auth = FakeAuthRepository();
+      await openSignIn(tester, TestDeps(auth: auth));
+      await tester.tap(find.byKey(AuthPage.forgotKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AuthPage.backKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(AuthPage.passwordKey), findsOneWidget);
+      expect(find.byKey(AuthPage.modeKey), findsOneWidget);
+    });
+  });
+
   testWidgets('sign out keeps the data and shows the sign-in tile again', (
     tester,
   ) async {
@@ -129,6 +227,147 @@ void main() {
     }
     expect(notes!.single.userId, FakeAuthRepository.idFor('a@b.co'));
     expect(notes.single.isDirty, isTrue);
+  });
+
+  group('another account left data here', () {
+    /// Real database work under the fake clock: let it run, then pump.
+    Future<void> waitFor(WidgetTester tester, bool Function() done) async {
+      for (var i = 0; i < 100 && !done(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<TestDeps> signInOver(WidgetTester tester) async {
+      final deps = TestDeps(
+        auth: FakeAuthRepository()..accounts['a@b.co'] = 'abc12345',
+      );
+      await tester.runAsync(
+        () => deps.db
+            .into(deps.db.notes)
+            .insert(
+              NotesCompanion.insert(
+                title: const Value('Eski hesap'),
+                userId: const Value('someone-else'),
+              ),
+            ),
+      );
+      await openSignIn(tester, deps);
+      await tester.enterText(find.byKey(AuthPage.emailKey), 'a@b.co');
+      await tester.enterText(find.byKey(AuthPage.passwordKey), 'abc12345');
+      await tester.tap(find.byKey(AuthPage.submitKey));
+      await waitFor(
+        tester,
+        () => find.text(l10n.foreignDataTitle).evaluate().isNotEmpty,
+      );
+      expect(find.text(l10n.foreignDataTitle), findsOneWidget);
+      return deps;
+    }
+
+    Future<List<NoteRow>> notes(WidgetTester tester, TestDeps deps) async =>
+        (await tester.runAsync(() => deps.db.select(deps.db.notes).get()))!;
+
+    testWidgets('the user moves it to the new account', (tester) async {
+      final deps = await signInOver(tester);
+      await tester.tap(find.byKey(ForeignDataKeys.move));
+      await waitFor(tester, () => find.byType(AuthPage).evaluate().isEmpty);
+
+      final rows = await notes(tester, deps);
+      expect(rows.single.userId, FakeAuthRepository.idFor('a@b.co'));
+      expect(find.byType(AuthPage), findsNothing);
+      expect(find.byKey(ForeignDataKeys.tile), findsNothing);
+    });
+
+    testWidgets('the user removes it from this device', (tester) async {
+      final deps = await signInOver(tester);
+      await tester.tap(find.byKey(ForeignDataKeys.remove));
+      await waitFor(tester, () => find.byType(AuthPage).evaluate().isEmpty);
+
+      expect(await notes(tester, deps), isEmpty);
+      expect(find.text(l10n.foreignDataRemoved), findsOneWidget);
+    });
+  });
+
+  group('delete account', () {
+    const user = AuthUser(id: 'u1', email: 'a@b.co');
+
+    Future<TestDeps> openDelete(WidgetTester tester) async {
+      final deps = TestDeps(auth: FakeAuthRepository(signedIn: user));
+      await tester.runAsync(
+        () => deps.db
+            .into(deps.db.notes)
+            .insert(
+              NotesCompanion.insert(
+                title: const Value('Market'),
+                userId: const Value('u1'),
+              ),
+            ),
+      );
+      await openSettings(tester, deps);
+      await tester.ensureVisible(find.byKey(AccountSection.deleteKey));
+      await tester.tap(find.byKey(AccountSection.deleteKey));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.accountDeleteTitle), findsOneWidget);
+      return deps;
+    }
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('keeps device data as guest data by default', (tester) async {
+      final deps = await openDelete(tester);
+      await tester.tap(find.byKey(AccountSection.deleteConfirmKey));
+      await settle(tester);
+
+      expect(deps.auth!.deleted, ['u1']);
+      final notes = await tester.runAsync(
+        () => deps.db.select(deps.db.notes).get(),
+      );
+      expect(notes!.single.userId, isNull);
+      expect(find.text(l10n.accountDeleted), findsOneWidget);
+      expect(find.byKey(AccountSection.signInKey), findsOneWidget);
+    });
+
+    testWidgets('can wipe this device too', (tester) async {
+      final deps = await openDelete(tester);
+      deps.covers.files['kapak.png'] = Uint8List(1);
+      await tester.tap(find.byKey(AccountSection.deleteWipeKey));
+      await tester.pump();
+      await tester.tap(find.byKey(AccountSection.deleteConfirmKey));
+      await settle(tester);
+
+      final notes = await tester.runAsync(
+        () => deps.db.select(deps.db.notes).get(),
+      );
+      expect(notes, isEmpty);
+      expect(deps.covers.files, isEmpty);
+    });
+
+    testWidgets('cancel deletes nothing; a failure is reported', (
+      tester,
+    ) async {
+      final deps = await openDelete(tester);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+      expect(deps.auth!.deleted, isEmpty);
+
+      deps.auth!.nextFailure = AuthFailure.network;
+      await tester.tap(find.byKey(AccountSection.deleteKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AccountSection.deleteConfirmKey));
+      await settle(tester);
+      expect(deps.auth!.deleted, isEmpty);
+      expect(find.text(l10n.accountDeleteFailed), findsOneWidget);
+    });
   });
 
   group('first launch', () {

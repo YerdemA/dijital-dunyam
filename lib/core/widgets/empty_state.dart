@@ -1,6 +1,6 @@
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Standard empty state: icon, one-sentence message, optional primary action
 /// (and a second one, e.g. "Rutin ekle" + "Etkinlik ekle" on Today).

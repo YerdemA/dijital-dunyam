@@ -17,9 +17,9 @@ import 'package:dijital_dunyam/features/notes/presentation/note_preview.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/search/presentation/search_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Global search over notes, events, routines, birthdays, list items and

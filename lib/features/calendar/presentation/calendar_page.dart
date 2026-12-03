@@ -9,15 +9,18 @@ import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
+import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Month grid (Monday first, swipeable) + the selected day's agenda; side by
@@ -324,7 +327,9 @@ class _MonthGrid extends ConsumerWidget {
     final byDay = ref.watch(monthOccurrencesProvider(month)).value ?? const {};
     final birthdays =
         ref.watch(monthBirthdaysProvider(month)).value ?? const {};
+    final phone = ref.watch(monthDeviceEventsProvider(month)).value ?? const {};
     final birthdayColor = context.colors.birthdays;
+    final phoneColor = context.colorScheme.outline;
     final days = CalendarView.gridDays(month);
     return Column(
       children: [
@@ -346,6 +351,8 @@ class _MonthGrid extends ConsumerWidget {
                           birthdayColor,
                         for (final o in byDay[day] ?? const <EventOccurrence>[])
                           o.event.color.resolve(context),
+                        for (final e in phone[day] ?? const <DeviceEvent>[])
+                          Color(e.color ?? phoneColor.toARGB32()),
                       ],
                       onTap: () => onSelect(day),
                     ),
@@ -475,6 +482,11 @@ class _Agenda extends ConsumerWidget {
             .watch(monthBirthdaysProvider(CalendarView.monthOf(day)))
             .value?[day] ??
         const <Person>[];
+    final phone =
+        ref
+            .watch(monthDeviceEventsProvider(CalendarView.monthOf(day)))
+            .value?[day] ??
+        const <DeviceEvent>[];
 
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -489,12 +501,15 @@ class _Agenda extends ConsumerWidget {
       ),
     );
 
-    if (!async.hasValue) return Column(children: [header]);
-    if (list.isEmpty && people.isEmpty) {
+    if (!async.hasValue) {
+      return Column(children: [header, const DeviceCalendarPrompt()]);
+    }
+    if (list.isEmpty && people.isEmpty && phone.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           header,
+          const DeviceCalendarPrompt(),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
@@ -523,6 +538,7 @@ class _Agenda extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: AppSpacing.xxxl * 2),
         children: [
           header,
+          const DeviceCalendarPrompt(),
           for (final person in people)
             ListTile(
               key: CalendarPage.birthdayKey(person.id),
@@ -551,6 +567,7 @@ class _Agenda extends ConsumerWidget {
               onTap: () => onOpen(o),
               onMenu: (position) => onMenu(o, position),
             ),
+          for (final e in phone) DeviceEventTile(event: e, day: day),
         ],
       ),
     );

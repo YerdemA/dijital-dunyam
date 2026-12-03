@@ -8,6 +8,16 @@ void main() {
       SupabaseAuthRepository.mapFailure(e);
 
   test('maps server error codes to user-facing failures', () {
+    for (final (code, failure) in [
+      ('otp_expired', domain.AuthFailure.invalidCode),
+      ('email_not_confirmed', domain.AuthFailure.emailNotConfirmed),
+      ('same_password', domain.AuthFailure.samePassword),
+    ]) {
+      expect(
+        map(AuthApiException('x', statusCode: '400', code: code)),
+        failure,
+      );
+    }
     expect(
       map(
         const AuthApiException(

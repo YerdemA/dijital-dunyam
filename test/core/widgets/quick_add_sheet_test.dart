@@ -5,8 +5,8 @@ import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_app.dart';
 

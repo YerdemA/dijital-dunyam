@@ -258,7 +258,9 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // On since 2026-12-03 (Gmail SMTP, set in the dashboard): the app asks
+      // for the emailed code.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -282,16 +284,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Confirmations stay off until a production SMTP is set up (Faz 6 /
-      // Adım 6, decided 2026-12-03). Templates cannot be changed on the free
-      // plan with the default sender; with SMTP, enable the code-based reset
-      // (no deep links on Android/Windows):
-      // "template": {
-      //   "recovery": {
-      //     "subject": "Dijital Dünyam şifre sıfırlama kodu",
-      //     "content_path": "./supabase/templates/recovery.html"
-      //   }
-      // },
+      // Code-based emails (no deep links on Android/Windows). The hosted
+      // project gets the same subjects and templates through the Management
+      // API (supabase/README.md); SMTP itself is set in the dashboard.
+      "template": {
+        "confirmation": {
+          "subject": "Şebbo doğrulama kodun",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Şebbo şifre sıfırlama kodun",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

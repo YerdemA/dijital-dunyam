@@ -14,8 +14,8 @@ import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/recurrence_sheet.dart';
 import 'package:dijital_dunyam/features/settings/presentation/first_reminder_prompt.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Create / edit an event. Leaving with a title saves (like the other

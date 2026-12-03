@@ -14,8 +14,8 @@ import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine_repository.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/settings/presentation/first_reminder_prompt.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Create / edit a routine. Leaving with a name and valid fields saves (like

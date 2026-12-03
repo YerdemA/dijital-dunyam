@@ -1,5 +1,5 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Key of the field in [showTextInputDialog].
 const ValueKey<String> textInputDialogFieldKey = ValueKey('textInput.field');

@@ -13,9 +13,9 @@ import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// People ordered by their next birthday: days left and the age they turn.

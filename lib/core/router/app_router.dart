@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/features/birthdays/presentation/people_page.dart'
 import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
+import 'package:dijital_dunyam/features/legal/presentation/privacy_policy_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/collection_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/item_form_page.dart';
@@ -40,7 +41,9 @@ GoRouter appRouter(Ref ref) {
       final done = ref.read(onboardingControllerProvider);
       final atWelcome = state.matchedLocation == AppRoutes.welcome;
       // Signing in is offered from the introduction's last page.
-      final signingIn = state.matchedLocation == AppRoutes.signIn;
+      final signingIn =
+          state.matchedLocation == AppRoutes.signIn ||
+          state.matchedLocation == AppRoutes.privacy;
       if (!done && !atWelcome && !signingIn) return AppRoutes.welcome;
       if (done && atWelcome) return AppRoutes.today;
       return null;
@@ -187,6 +190,11 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.signIn,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AuthPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const PrivacyPolicyPage(),
       ),
       GoRoute(
         path: AppRoutes.search,

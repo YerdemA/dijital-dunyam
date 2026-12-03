@@ -121,6 +121,9 @@ class NoteEditorSession extends ChangeNotifier {
       if (_dirty) await _save();
       return;
     }
+    // An emptied note is not stored: closing deletes it with its last
+    // content, so "Geri al" brings that back (typing again saves as usual).
+    if (draft.isBlank) return;
     _dirty = false;
     await _repository.updateNote(draft);
   }

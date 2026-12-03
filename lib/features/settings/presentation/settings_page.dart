@@ -5,17 +5,23 @@ import 'package:dijital_dunyam/core/notifications/notification_permission_contro
 import 'package:dijital_dunyam/core/notifications/presentation/notification_permission_sheet.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
+import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
 import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsPage extends ConsumerWidget {
   const new({super.key});
+
+  static const ValueKey<String> privacyKey = ValueKey('settings.privacy');
 
   static const ValueKey<String> testButtonKey = ValueKey(
     'testNotificationButton',
@@ -37,10 +43,23 @@ class SettingsPage extends ConsumerWidget {
             ],
             _SectionHeader(l10n.appearanceSectionTitle),
             const AppearanceSection(),
+            if (ref.watch(deviceCalendarSourceProvider).isAvailable) ...[
+              _SectionHeader(l10n.calendarSectionTitle),
+              const DeviceCalendarSwitch(),
+            ],
             _SectionHeader(l10n.notificationsSectionTitle),
             const _NotificationSettings(),
             _SectionHeader(l10n.backupSectionTitle),
             const BackupSection(),
+            _SectionHeader(l10n.aboutSectionTitle),
+            ListTile(
+              key: privacyKey,
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l10n.privacyPolicy),
+              subtitle: Text(l10n.privacyPolicySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.privacy),
+            ),
           ],
         ),
       ),

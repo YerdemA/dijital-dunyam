@@ -25,6 +25,11 @@ abstract final class AppPlatform {
   /// notifications are rescheduled on app start and on data changes.
   static bool get supportsBackgroundTasks => isMobile;
 
+  /// Reading the phone's own calendar (device_calendar_plus).
+  // TODO(ios): the plugin supports iOS (EventKit); enable with the
+  // NSCalendarsFullAccessUsageDescription text in Info.plist.
+  static bool get supportsDeviceCalendar => isAndroid;
+
   /// Haptic feedback is meaningful only on phones.
   static bool get supportsHaptics => isMobile;
 

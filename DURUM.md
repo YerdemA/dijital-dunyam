@@ -1,8 +1,8 @@
-# DURUM — Dijital Dünyam
+# DURUM — Şebbo (iç ad: Dijital Dünyam)
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 6 — Hesap, senkron, yayın (4/6)
+**Aktif faz:** Faz 6 — Hesap, senkron, yayın (Adım 5 ve 6 sürüyor)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
@@ -28,7 +28,26 @@
 
 ## Şu an yapılan
 
-- (boş) — Adım 1–4 tek commit'te (`876409a`; ortak dosyalar nedeniyle ayrı commit'ler derlenmezdi). Push edilmedi.
+- 2026-12-03 — **Faz 6 / Adım 5–6 + kullanıcı istekleri** (commit'lendi ve push edildi)
+  - **Flutter 3.50.1'e geçildi:** `material_ui`/`cupertino_ui` importları, CI `flutter-version: 3.50.1`, AGP 9.1.1 (3.50 en az bunu istiyor).
+  - **Ad: Şebbo** (arayüz, Android etiketi, Windows pencere başlığı, yedek dosya adı `sebbo-yedek-`). İç kimlikler değişmedi.
+  - **Başka hesap:** cihazda başka hesabın verisi varsa girişte sorulur ("Bu hesaba aktar" / "Bu cihazdan kaldır"). Ayarlar'da uyarı satırı. Misafir verisi otomatik sahiplenilir.
+  - **Hesap silme:** `public.delete_account()` (migration `20261204090000`, **buluta gönderildi**), önce Storage kapakları silinir. Ayarlar > Hesap > "Hesabı sil" (+ "Bu cihazdaki verileri de sil"). Gerçek sunucuda doğrulandı: satır 0, kapak 0, kullanıcı 0.
+  - **Gizlilik politikası:** `docs/legal/gizlilik-politikasi.md` (KVKK; uygulama içinde Ayarlar > Hakkında ve kayıt ekranında). Ad ve e-posta yer tutucu.
+  - **Telefon takvimi** (`device_calendar_plus`, yalnızca Android, yalnızca okuma): takvimde bir kez "gösterilsin mi?" kartı; ajanda satırı ve ay noktaları; Ayarlar > Takvim anahtarı; izin reddedilirse "Ayarları aç".
+  - Not düzenleyici: boşaltılan not artık kaydedilmeden silinir (Geri al içeriği geri getirir).
+  - Android yayın: upload anahtarı (`ozel/belgeler/imzalama/`), `key.properties` ile imzalama, `USE_EXACT_ALARM`. Windows: `msix_config` (Store kimliği yer tutucu).
+  - `ozel/` (git dışı): 6 simge fikri (`simge-fikirleri/simge-fikirleri.html`), yayın rehberi (`belgeler/yayin-rehberi.md`), mağaza metinleri, veri güvenliği yanıtları, gizlilik/hesap silme web sayfaları (`web/`).
+  - Testler 466 yeşil (+ takvim testleri), analyze temiz.
+  - **E-posta (ücretsiz yol):** Gmail SMTP (kullanıcı panelde girer). Uygulamada kodlu akışlar: kayıt sonrası 6 haneli kod, doğrulanmamış girişte yeni kod, "Şifremi unuttum" (kod + yeni şifre). Şablonlar `supabase/templates/`, `config.jsonc`'de onay açık; buluta `config push` SMTP girildikten sonra yapılacak (diff yalnızca onay + 2 konu).
+  - **Web sayfaları yayında (GitHub Pages, `gh-pages` dalı, depo artık public):** https://yerdema.github.io/dijital-dunyam/gizlilik/ ve /hesap-silme/. Kaynak `ozel/web/`. Geçmişte gizli anahtar yok (tarandı).
+  - Release APK telefonda (Xiaomi 2201117SG), Windows release açık; Windows gerçek DB'si önce `ozel/belgeler/yedek-windows-db-2026-12-03/` içine yedeklendi (boştu). AAB: `ozel/belgeler/play/sebbo-0.1.0+1.aab`.
+  - **SMTP + onay canlı:** Gmail SMTP kullanıcıca girildi; `config push` ile onay + Türkçe şablonlar yüklendi (SMTP'ye dokunulmadı). Kod e-postası spam'e düşmedi.
+  - **Adım 5 gerçek cihaz testi (telefon release + Windows release, kullanıcının hesabı):** telefonda not + etkinlik → Windows'a geldi; telefonda düzenleme ve silme → Windows'a geçti; etkinlik hatırlatması telefonda tam zamanlı alarm olarak kuruldu, silinince iptal edildi. Doğrulama: telefon ekranı + Windows DB salt okunur.
+  - **Bulgu + düzeltme:** `Runner.rc`'de `ProductName` "Sebbo" yapılınca Windows veri klasörü `com.yerdema\Sebbo` oldu (eski kullanıcıların verisi görünmezdi). `ProductName` yeniden `dijital_dunyam`; CLAUDE.md'ye not. Test sırasında oluşan `%APPDATA%\com.yerdema\Sebbo` klasörü artık kullanılmıyor (silinebilir). Eski klasördeki DB v6→v7 sorunsuz geçti.
+  - **Simge: 6 "Parçalar"** (kullanıcı seçti): Android adaptif + eski boyutlar, Windows `app_icon.ico`, MSIX `assets/icon/sebbo_logo.png`, Play 512 (`ozel/magaza/gorseller/`). Kaynaklar `ozel/simge-fikirleri/secilen/`.
+  - PC'den telefona eşitleme de kullanıcıca denendi ✓ (yeniden giriş + PC'de düzenleme → telefonda göründü). Paket adı `com.yerdema.dijitaldunyam` kalıyor (kullanıcı, 2026-12-03).
+  - **Sırada:** Play tanıtım görseli + ekran görüntüleri (emülatörde örnek veriyle), Play inceleme için test hesabı; 12 test kullanıcısını kullanıcı toplayacak.
 
 ## Sonraki adım
 
@@ -65,12 +84,16 @@
 
 ## Bekleyen kararlar
 
-- [ ] Başka bir hesapla giriş yapılınca cihazdaki önceki hesabın verileri de yeni hesaba geçiyor (tahmin, 2026-12-03). Alternatif: çıkışta "verileri bu cihazdan sil" seçeneği ya da farklı hesapta uyarı.
-- [ ] Geniş pencerede Notlar için de iki panel (ızgara | editör) istenir mi? Şu an yalnızca Listeler iki panelli (tahminle karar, 2026-12-02).
-- [ ] Mağaza adı: henüz karar yok (varsayılan `Dijital Dünyam`). Paket adı `com.yerdema.dijitaldunyam` kesinleşti (2026-12-03).
+- [x] ~~Uygulama simgesi~~ → **6 "Parçalar"** (2026-12-03, şimdilik).
+- [x] ~~Gizlilik politikası adı/e-postası~~ → Yusuf Erdem Aykaç, kişisel Gmail; GitHub Pages'te yayında (2026-12-03).
+- [ ] Microsoft Store kimlik değerleri (`msix_config`).
+- [x] ~~Başka hesapla giriş~~ → **Kullanıcıya sorulur** (2026-12-03).
+- [x] ~~Mağaza adı~~ → **Şebbo** ("Şebbo: Hayatınızı Planlayın") (2026-12-03).
+- [x] ~~Telefon takvimi~~ → **Kullanıcıya sorulur**, yalnızca okuma (2026-12-03).
+- [x] ~~Flutter 3.50~~ → **Geçildi** (2026-12-03).
+- [x] Tasarım soruları şimdilik Claude'da; kullanıcı denedikçe istek iletecek (2026-12-03).
+- [ ] Geniş pencerede Notlar için de iki panel? Şimdilik hayır, Claude'un kararı (2026-12-03); kullanıcı isterse eklenir.
 - [ ] Doğum günlerini rehberden içe aktarma (yalnızca Android) olacak mı?
-- [ ] Telefon takvimindeki etkinlikler gösterilecek mi?
-- [ ] Flutter 3.50'ye ne zaman geçilecek? (window_manager 0.7.x ve very_good_analysis 11.1 bunu bekliyor; geçişte CI'daki `flutter-version` de güncellenmeli)
 - [x] ~~`USE_EXACT_ALARM`?~~ → **Kullanılacak** (2026-12-03); Faz 6 / Adım 6'da manifest + Play beyanı.
 - [ ] Windows bildirim AUMID'i `Yerdema.DijitalDunyam` ve GUID `4a7699c2-…` olarak sabitlendi (tahmin). Değişirse Windows onu yeni uygulama sayar; MSIX'e geçerken (Faz 6) gözden geçir.
 - [x] ~~Tahminle ilerlenenler~~ → **Onaylandı** (2026-12-02): liste puanı 1–5 (puansız = boş); varsayılan stil Sakin; fontlar Inter / Nunito / Manrope; Lüks seçilince mod Koyu; palet `app_palette.dart`.

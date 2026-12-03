@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
+import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
@@ -331,13 +332,32 @@ class FakeAuthRepository implements AuthRepository {
     if (accounts[email] != password) {
       throw const AuthException(AuthFailure.invalidCredentials);
     }
+    if (unconfirmed.contains(email)) {
+      throw const AuthException(AuthFailure.emailNotConfirmed);
+    }
+    return _signInAs(email);
+  }
+
+  /// Sign up emails a code (like the server with confirmations on).
+  bool confirmations = false;
+
+  /// Accounts waiting for their sign-up code.
+  final Set<String> unconfirmed = {};
+
+  /// The code every email carries.
+  static const String code = '123456';
+
+  /// Emails sent: `signup EMAIL` / `recovery EMAIL`.
+  final List<String> mails = [];
+
+  AuthUser _signInAs(String email) {
     final user = AuthUser(id: idFor(email), email: email);
     _set(user);
     return user;
   }
 
   @override
-  Future<AuthUser> signUp({
+  Future<AuthUser?> signUp({
     required String email,
     required String password,
   }) async {
@@ -347,14 +367,78 @@ class FakeAuthRepository implements AuthRepository {
       throw const AuthException(AuthFailure.emailInUse);
     }
     accounts[email] = password;
-    final user = AuthUser(id: idFor(email), email: email);
-    _set(user);
-    return user;
+    if (confirmations) {
+      unconfirmed.add(email);
+      mails.add('signup $email');
+      return null;
+    }
+    return _signInAs(email);
+  }
+
+  @override
+  Future<AuthUser> verifySignUp({
+    required String email,
+    required String code,
+  }) async {
+    calls.add('verifySignUp $email');
+    await _check();
+    if (code != FakeAuthRepository.code || !unconfirmed.remove(email)) {
+      throw const AuthException(AuthFailure.invalidCode);
+    }
+    return _signInAs(email);
+  }
+
+  @override
+  Future<void> resendSignUpCode(String email) async {
+    calls.add('resend $email');
+    await _check();
+    mails.add('signup $email');
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    calls.add('reset $email');
+    await _check();
+    if (accounts.containsKey(email)) mails.add('recovery $email');
+  }
+
+  @override
+  Future<AuthUser> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    calls.add('resetPassword $email');
+    await _check();
+    if (code != FakeAuthRepository.code || !accounts.containsKey(email)) {
+      throw const AuthException(AuthFailure.invalidCode);
+    }
+    if (accounts[email] == newPassword) {
+      throw const AuthException(AuthFailure.samePassword);
+    }
+    accounts[email] = newPassword;
+    return _signInAs(email);
   }
 
   @override
   Future<void> signOut() async {
     calls.add('signOut');
+    _set(null);
+  }
+
+  /// Ids of deleted accounts.
+  final List<String> deleted = [];
+
+  @override
+  Future<void> deleteAccount() async {
+    final failure = nextFailure;
+    nextFailure = null;
+    if (failure != null) throw AuthException(failure, 'fake');
+    final user = _user;
+    if (user == null) return;
+    calls.add('deleteAccount');
+    deleted.add(user.id);
+    accounts.remove(user.email);
     _set(null);
   }
 }
@@ -476,4 +560,40 @@ class FakeSyncRemote implements SyncRemote {
     final mine = covers[userId] ?? {};
     names.forEach(mine.remove);
   }
+}
+
+/// A phone calendar with [events]; [nextAccess] answers the permission
+/// request.
+class FakeDeviceCalendarSource implements DeviceCalendarSource {
+  new({this.current = DeviceCalendarAccess.notAsked});
+
+  DeviceCalendarAccess current;
+
+  /// What the system dialog answers.
+  DeviceCalendarAccess nextAccess = DeviceCalendarAccess.granted;
+
+  final List<DeviceEvent> events = [];
+  final List<String> opened = [];
+  int settingsOpened = 0;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<DeviceCalendarAccess> access() async => current;
+
+  @override
+  Future<DeviceCalendarAccess> request() async => current = nextAccess;
+
+  @override
+  Future<List<DeviceEvent>> eventsBetween(DateTime from, DateTime to) async => [
+    for (final e in events)
+      if (e.start.isBefore(to) && !e.end.isBefore(from)) e,
+  ];
+
+  @override
+  Future<void> open(String id) async => opened.add(id);
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }

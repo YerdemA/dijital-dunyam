@@ -1,5 +1,5 @@
 import 'package:dijital_dunyam/core/theme/app_palette.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic, app-specific colors that Material's [ColorScheme] does not cover
 /// (module accents, background layers), resolved for one style + brightness.

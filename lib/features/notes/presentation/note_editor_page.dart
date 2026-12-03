@@ -14,8 +14,8 @@ import 'package:dijital_dunyam/features/notes/presentation/note_editor_session.d
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/widgets/note_color_sheet.dart';
 import 'package:dijital_dunyam/features/notes/presentation/widgets/tag_sheets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _EditorMenu { convert, delete }
 

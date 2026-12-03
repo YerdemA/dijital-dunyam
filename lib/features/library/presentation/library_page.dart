@@ -7,9 +7,9 @@ import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Library hub: one card per collection-type module.
 class LibraryPage extends ConsumerWidget {

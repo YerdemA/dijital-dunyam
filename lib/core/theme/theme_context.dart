@@ -1,6 +1,6 @@
 import 'package:dijital_dunyam/core/theme/app_colors.dart';
 import 'package:dijital_dunyam/core/theme/app_shapes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Convenience accessors so screens can write `context.colors.notes`.
 extension ThemeContext on BuildContext {

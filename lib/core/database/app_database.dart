@@ -92,9 +92,11 @@ class AppDatabase extends _$AppDatabase {
     gridCells,
   ];
 
-  /// Gives every local row to [userId] and marks the changed ones for upload
-  /// (guest data joins the account at sign-in; rows made while signed in
-  /// get their owner here too). Returns the number of rows changed.
+  /// Gives rows without an owner to [userId] and marks them for upload:
+  /// guest data joins the account at sign-in, and rows made while signed in
+  /// (repositories leave `user_id` empty) get their owner here. Rows of
+  /// another account are left alone (see [foreignRowCount]). Returns the
+  /// number of rows changed.
   ///
   /// `updated_at` is kept: ownership is not an edit, so it must not win
   /// over a newer copy on another device.
@@ -103,12 +105,91 @@ class AppDatabase extends _$AppDatabase {
     for (final table in syncedTables) {
       changed += await customUpdate(
         'UPDATE "${table.actualTableName}" '
-        'SET user_id = ?, is_dirty = 1 WHERE user_id IS NOT ?',
+        'SET user_id = ?, is_dirty = 1 WHERE user_id IS NULL',
+        variables: [Variable<String>(userId)],
+        updates: {table},
+      );
+    }
+    return changed;
+  });
+
+  /// Rows (not deleted) that belong to an account other than [userId]: left
+  /// on this device by an earlier sign-in. They are not synced until the
+  /// user moves ([claimForeignData]) or removes ([deleteForeignData]) them.
+  Future<int> foreignRowCount(String userId) async {
+    var count = 0;
+    for (final table in syncedTables) {
+      final row = await customSelect(
+        'SELECT COUNT(*) AS c FROM "${table.actualTableName}" '
+        'WHERE user_id IS NOT NULL AND user_id <> ? AND deleted_at IS NULL',
+        variables: [Variable<String>(userId)],
+        readsFrom: {table},
+      ).getSingle();
+      count += row.read<int>('c');
+    }
+    return count;
+  }
+
+  /// Moves another account's rows to [userId] (they are uploaded next sync).
+  Future<int> claimForeignData(String userId) => transaction(() async {
+    var changed = 0;
+    for (final table in syncedTables) {
+      changed += await customUpdate(
+        'UPDATE "${table.actualTableName}" SET user_id = ?, is_dirty = 1 '
+        'WHERE user_id IS NOT NULL AND user_id <> ?',
         variables: [Variable<String>(userId), Variable<String>(userId)],
         updates: {table},
       );
     }
     return changed;
+  });
+
+  /// Deletes another account's rows from this device for good (that
+  /// account keeps what it synced). Children go first.
+  Future<int> deleteForeignData(String userId) => transaction(() async {
+    var deleted = 0;
+    for (final table in syncedTables.reversed) {
+      deleted += await customUpdate(
+        'DELETE FROM "${table.actualTableName}" '
+        'WHERE user_id IS NOT NULL AND user_id <> ?',
+        variables: [Variable<String>(userId)],
+        updates: {table},
+        updateKind: UpdateKind.delete,
+      );
+    }
+    return deleted;
+  });
+
+  /// After [userId]'s account is deleted, its rows on this device become
+  /// guest data again (synced to the next account the user signs in with).
+  Future<int> releaseAccountData(String userId) => transaction(() async {
+    var changed = 0;
+    for (final table in syncedTables) {
+      changed += await customUpdate(
+        'UPDATE "${table.actualTableName}" SET user_id = NULL, is_dirty = 1 '
+        'WHERE user_id = ?',
+        variables: [Variable<String>(userId)],
+        updates: {table},
+      );
+    }
+    return changed;
+  });
+
+  /// Deletes every synced row and the sync bookkeeping from this device
+  /// (settings such as the theme stay). Children go first.
+  Future<void> wipeUserData() => transaction(() async {
+    for (final table in syncedTables.reversed) {
+      await customUpdate(
+        'DELETE FROM "${table.actualTableName}"',
+        updates: {table},
+        updateKind: UpdateKind.delete,
+      );
+    }
+    await customUpdate(
+      "DELETE FROM app_settings WHERE name LIKE 'sync.%'",
+      updates: {appSettings},
+      updateKind: UpdateKind.delete,
+    );
   });
 
   @override

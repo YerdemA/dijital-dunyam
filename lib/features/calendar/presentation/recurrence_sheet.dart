@@ -3,7 +3,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/calendar/domain/recurrence_spec.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keys of the recurrence sheet.
 abstract final class RecurrenceSheetKeys {

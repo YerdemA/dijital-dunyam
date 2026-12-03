@@ -13,8 +13,8 @@ import 'package:dijital_dunyam/features/lists/domain/collection_repository.dart'
 import 'package:dijital_dunyam/features/lists/presentation/list_labels.dart';
 import 'package:dijital_dunyam/features/lists/presentation/widgets/item_cover.dart';
 import 'package:dijital_dunyam/features/lists/presentation/widgets/rating_stars.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Create / edit one list item. Leaving with a valid title saves (like the
 /// note editor); "Kaydet" does the same explicitly.

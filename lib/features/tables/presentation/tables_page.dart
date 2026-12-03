@@ -12,9 +12,9 @@ import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
 import 'package:dijital_dunyam/features/tables/presentation/new_grid_flow.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The user's tables (inside the Library tab).
 class TablesPage extends ConsumerWidget {

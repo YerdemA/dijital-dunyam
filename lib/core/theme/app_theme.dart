@@ -4,7 +4,7 @@ import 'package:dijital_dunyam/core/theme/app_shapes.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds [ThemeData] for a visual style and brightness from tokens.
 abstract final class AppTheme {

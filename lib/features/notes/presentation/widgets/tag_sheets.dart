@@ -9,8 +9,8 @@ import 'package:dijital_dunyam/features/notes/data/notes_providers.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/notes/domain/note_repository.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Picks the tags of one note. [onChanged] is called on every toggle.
 Future<void> showTagPickerSheet(

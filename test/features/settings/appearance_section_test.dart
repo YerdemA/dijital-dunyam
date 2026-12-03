@@ -3,8 +3,8 @@ import 'package:dijital_dunyam/core/theme/app_shapes.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_app.dart';
 

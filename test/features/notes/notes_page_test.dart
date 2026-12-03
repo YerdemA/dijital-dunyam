@@ -8,8 +8,8 @@ import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/widgets/note_card.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';

@@ -1,6 +1,6 @@
 {
   "@@locale": "tr",
-  "appTitle": "Dijital Dünyam",
+  "appTitle": "Şebbo",
   "@appTitle": {
     "description": "App name (task switcher title)."
   },
@@ -76,7 +76,7 @@
   "@welcomeTitle3": {
     "description": "First-launch introduction, page 3 title."
   },
-  "welcomeBody3": "Her şey bu cihazda saklanır, internet gerekmez. Hesap yalnızca yedekleme içindir; istersen sonra açarsın.",
+  "welcomeBody3": "Her şey bu cihazda saklanır, internet gerekmez. Hesap isteğe bağlıdır: verilerini yedekler ve cihazların arasında eşitler.",
   "@welcomeBody3": {
     "description": "First-launch introduction, page 3 text."
   },
@@ -1909,7 +1909,7 @@
   "@backupImportSubtitle": {
     "description": "Settings: how a restore works (merge, no deletes)."
   },
-  "backupFileName": "dijital-dunyam-yedek-{date}",
+  "backupFileName": "sebbo-yedek-{date}",
   "@backupFileName": {
     "description": "Backup file name without extension; date is yyyy-MM-dd. Lowercase ASCII, no spaces.",
     "placeholders": {
@@ -1918,7 +1918,7 @@
       }
     }
   },
-  "backupShareTitle": "Dijital Dünyam yedeği",
+  "backupShareTitle": "Şebbo yedeği",
   "@backupShareTitle": {
     "description": "Share sheet / save dialog title for the backup file."
   },
@@ -1967,7 +1967,7 @@
   "@backupNothingNew": {
     "description": "Snackbar when a restore changed nothing."
   },
-  "backupInvalid": "Bu dosya bir Dijital Dünyam yedeği değil.",
+  "backupInvalid": "Bu dosya bir Şebbo yedeği değil.",
   "@backupInvalid": {
     "description": "Snackbar for a file that is not a (valid) backup."
   },
@@ -2112,5 +2112,230 @@
   "syncStatusError": "Eşitlenemedi. Biraz sonra tekrar denenecek.",
   "@syncStatusError": {
     "description": "Account: sync failed (server)."
+  },
+  "foreignDataTitle": "Başka bir hesabın verileri var",
+  "@foreignDataTitle": {
+    "description": "Dialog title: rows of another account on this device."
+  },
+  "foreignDataBody": "Bu cihazdaki {count} kayıt, daha önce burada giriş yapılmış başka bir hesaba ait. Bu hesaba aktarırsan kayıtlar bu hesapla eşitlenir. Bu cihazdan kaldırırsan silinir; diğer hesapla daha önce eşitlenmiş olanlar o hesapta kalır.",
+  "@foreignDataBody": {
+    "description": "Dialog body: what moving or removing does.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foreignDataMove": "Bu hesaba aktar",
+  "@foreignDataMove": {
+    "description": "Dialog: move the rows to this account."
+  },
+  "foreignDataRemove": "Bu cihazdan kaldır",
+  "@foreignDataRemove": {
+    "description": "Dialog: delete the rows from this device."
+  },
+  "foreignDataMoved": "Kayıtlar bu hesaba aktarıldı.",
+  "@foreignDataMoved": {
+    "description": "Snackbar after moving."
+  },
+  "foreignDataRemoved": "Kayıtlar bu cihazdan kaldırıldı.",
+  "@foreignDataRemoved": {
+    "description": "Snackbar after removing."
+  },
+  "foreignDataTile": "Başka bir hesaba ait {count} kayıt bekliyor",
+  "@foreignDataTile": {
+    "description": "Settings > Account: undecided rows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foreignDataTileSubtitle": "Bu kayıtlar eşitlenmiyor. Ne yapılacağını seç.",
+  "@foreignDataTileSubtitle": {
+    "description": "Settings > Account: undecided rows, subtitle."
+  },
+  "accountDelete": "Hesabı sil",
+  "@accountDelete": {
+    "description": "Settings > Account: delete account button."
+  },
+  "accountDeleteTitle": "Hesabın silinsin mi?",
+  "@accountDeleteTitle": {
+    "description": "Delete account dialog title."
+  },
+  "accountDeleteBody": "Hesabın ve buluttaki tüm verilerin (kayıtlar ve kapak görselleri) kalıcı olarak silinir. Bu işlem geri alınamaz.",
+  "@accountDeleteBody": {
+    "description": "Delete account dialog body."
+  },
+  "accountDeleteWipeDevice": "Bu cihazdaki verileri de sil",
+  "@accountDeleteWipeDevice": {
+    "description": "Delete account dialog: also wipe device data."
+  },
+  "accountDeleteWipeDeviceHint": "Seçmezsen veriler bu cihazda hesapsız olarak kalır.",
+  "@accountDeleteWipeDeviceHint": {
+    "description": "Delete account dialog: what happens otherwise."
+  },
+  "accountDeleteConfirm": "Hesabı kalıcı olarak sil",
+  "@accountDeleteConfirm": {
+    "description": "Delete account dialog: confirm button."
+  },
+  "accountDeleted": "Hesabın silindi.",
+  "@accountDeleted": {
+    "description": "Snackbar after deleting the account."
+  },
+  "accountDeleteFailed": "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.",
+  "@accountDeleteFailed": {
+    "description": "Snackbar when deleting the account failed."
+  },
+  "aboutSectionTitle": "Hakkında",
+  "@aboutSectionTitle": {
+    "description": "Settings: about section header."
+  },
+  "privacyPolicy": "Gizlilik politikası",
+  "@privacyPolicy": {
+    "description": "Privacy policy title."
+  },
+  "privacyPolicySubtitle": "Hangi bilgilerin nasıl işlendiği",
+  "@privacyPolicySubtitle": {
+    "description": "Settings: privacy policy tile subtitle."
+  },
+  "authConsent": "Hesap oluşturarak Gizlilik Politikası'nı kabul etmiş ve verilerinin Almanya'daki sunucularda saklanmasına açık rıza vermiş olursun.",
+  "@authConsent": {
+    "description": "Sign-up: consent note."
+  },
+  "authReadPrivacy": "Gizlilik politikasını oku",
+  "@authReadPrivacy": {
+    "description": "Sign-up: open the privacy policy."
+  },
+  "deviceCalendarPromptTitle": "Telefon takvimin de burada görünsün mü?",
+  "@deviceCalendarPromptTitle": {
+    "description": "Calendar: opt-in card title."
+  },
+  "deviceCalendarPromptBody": "Telefonundaki takvim etkinlikleri Şebbo'da yalnızca gösterilir; değiştirilmez ve hiçbir yere gönderilmez.",
+  "@deviceCalendarPromptBody": {
+    "description": "Calendar: opt-in card body."
+  },
+  "deviceCalendarPromptShow": "Göster",
+  "@deviceCalendarPromptShow": {
+    "description": "Calendar: opt-in card, show."
+  },
+  "deviceCalendarPromptDismiss": "Şimdi değil",
+  "@deviceCalendarPromptDismiss": {
+    "description": "Calendar: opt-in card, not now."
+  },
+  "calendarSectionTitle": "Takvim",
+  "@calendarSectionTitle": {
+    "description": "Settings: calendar section header."
+  },
+  "deviceCalendarSwitch": "Telefon takvimini göster",
+  "@deviceCalendarSwitch": {
+    "description": "Settings: phone calendar switch."
+  },
+  "deviceCalendarSwitchSubtitle": "Etkinlikler yalnızca okunur; değiştirilmez ve hiçbir yere gönderilmez.",
+  "@deviceCalendarSwitchSubtitle": {
+    "description": "Settings: phone calendar switch subtitle."
+  },
+  "deviceCalendarDenied": "Takvim izni kapalı. Telefonun ayarlarından açabilirsin.",
+  "@deviceCalendarDenied": {
+    "description": "Snackbar: calendar permission denied for good."
+  },
+  "deviceCalendarOpenSettings": "Ayarları aç",
+  "@deviceCalendarOpenSettings": {
+    "description": "Snackbar action: open app settings."
+  },
+  "deviceCalendarEventLabel": "Telefon takvimi · {when}",
+  "@deviceCalendarEventLabel": {
+    "description": "Agenda: phone calendar event subtitle.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "authForgotPassword": "Şifremi unuttum",
+  "@authForgotPassword": {
+    "description": "Auth: link to reset the password."
+  },
+  "authVerifyTitle": "E-postanı doğrula",
+  "@authVerifyTitle": {
+    "description": "Auth: sign-up code step title."
+  },
+  "authVerifyBody": "{email} adresine 6 haneli bir kod gönderdik. Hesabını açmak için kodu gir.",
+  "@authVerifyBody": {
+    "description": "Auth: sign-up code step text.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authCodeLabel": "Kod",
+  "@authCodeLabel": {
+    "description": "Auth: emailed code field."
+  },
+  "authCodeInvalid": "E-postadaki 6 haneli kodu gir.",
+  "@authCodeInvalid": {
+    "description": "Auth: code field validation."
+  },
+  "authVerifyAction": "Doğrula",
+  "@authVerifyAction": {
+    "description": "Auth: confirm the sign-up code."
+  },
+  "authResendCode": "Kodu tekrar gönder",
+  "@authResendCode": {
+    "description": "Auth: send the code again."
+  },
+  "authCodeResent": "Yeni kod gönderildi.",
+  "@authCodeResent": {
+    "description": "Snackbar: code sent again."
+  },
+  "authChangeEmail": "E-postayı değiştir",
+  "@authChangeEmail": {
+    "description": "Auth: back to the email form."
+  },
+  "authResetTitle": "Şifreni sıfırla",
+  "@authResetTitle": {
+    "description": "Auth: password reset title."
+  },
+  "authResetIntro": "Hesabının e-posta adresini yaz. Sana 6 haneli bir kod gönderelim.",
+  "@authResetIntro": {
+    "description": "Auth: password reset, email step."
+  },
+  "authSendCode": "Kod gönder",
+  "@authSendCode": {
+    "description": "Auth: send the reset code."
+  },
+  "authResetBody": "{email} adresi kayıtlıysa bu adrese 6 haneli bir kod gönderdik. Kodu ve yeni şifreni gir.",
+  "@authResetBody": {
+    "description": "Auth: password reset, code step.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authNewPasswordLabel": "Yeni şifre",
+  "@authNewPasswordLabel": {
+    "description": "Auth: new password field."
+  },
+  "authResetAction": "Şifreyi değiştir",
+  "@authResetAction": {
+    "description": "Auth: set the new password."
+  },
+  "authPasswordChanged": "Şifren değiştirildi ve giriş yaptın.",
+  "@authPasswordChanged": {
+    "description": "Snackbar: password reset done."
+  },
+  "authErrorInvalidCode": "Kod hatalı ya da süresi dolmuş.",
+  "@authErrorInvalidCode": {
+    "description": "Auth error: wrong or expired code."
+  },
+  "authErrorEmailNotConfirmed": "E-posta adresin henüz doğrulanmadı.",
+  "@authErrorEmailNotConfirmed": {
+    "description": "Auth error: email not confirmed."
+  },
+  "authErrorSamePassword": "Yeni şifren eskisinden farklı olmalı.",
+  "@authErrorSamePassword": {
+    "description": "Auth error: same password."
   }
 }

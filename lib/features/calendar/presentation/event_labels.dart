@@ -1,10 +1,11 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/theme/app_palette.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/calendar/domain/recurrence_spec.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 extension EventColorTheme on EventColor? {
@@ -77,6 +78,31 @@ abstract final class EventLabels {
 
     if (o.start == o.end) return part(o.start);
     return l10n.eventTimeRange(part(o.start), part(o.end));
+  }
+
+  /// "Telefon takvimi · 14:00 – 15:00" for a phone calendar event.
+  static String deviceEventTime(
+    AppLocalizations l10n,
+    DeviceEvent e,
+    DateTime day,
+    tz.Location zone,
+  ) {
+    if (e.isAllDay) return l10n.deviceCalendarEventLabel(l10n.eventAllDay);
+    String part(DateTime utc) {
+      final local = tz.TZDateTime.from(utc, zone);
+      final sameDay =
+          local.year == day.year &&
+          local.month == day.month &&
+          local.day == day.day;
+      return sameDay
+          ? time(l10n, local)
+          : DateFormat.MMMd(l10n.localeName).add_Hm().format(local);
+    }
+
+    final when = e.start == e.end
+        ? part(e.start)
+        : l10n.eventTimeRange(part(e.start), part(e.end));
+    return l10n.deviceCalendarEventLabel(when);
   }
 
   /// Summary of a rule: "Her hafta: Pzt, Çar, 10 kez".

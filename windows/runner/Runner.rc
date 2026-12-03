@@ -90,11 +90,13 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.yerdema" "\0"
-            VALUE "FileDescription", "dijital_dunyam" "\0"
+            VALUE "FileDescription", "Sebbo" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "dijital_dunyam" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.yerdema. All rights reserved." "\0"
             VALUE "OriginalFilename", "dijital_dunyam.exe" "\0"
+            // ProductName names the data folder (%APPDATA%\com.yerdema\<ProductName>,
+            // path_provider): it must stay "dijital_dunyam" or existing data is lost.
             VALUE "ProductName", "dijital_dunyam" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

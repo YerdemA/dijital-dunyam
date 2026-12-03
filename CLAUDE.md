@@ -11,6 +11,7 @@ Ayrıntılı ürün planı `docs/PLAN.md` dosyasında, anlık durum `DURUM.md` d
 
 ## Proje özeti
 
+- **Uygulama adı: Şebbo** (2026-12-04; mağazada "Şebbo: Hayatınızı Planlayın"). İç adlar değişmez: Dart paketi `dijital_dunyam`, Android paketi `com.yerdema.dijitaldunyam`, DB dosyası, Windows `Runner.rc` içindeki `CompanyName`/`ProductName` (veri klasörü `%APPDATA%\com.yerdema\dijital_dunyam` bunlardan türetilir), yedek biçimi kimliği ve Windows bildirim AUMID'i (değişirse veri ya da bildirim kimliği kaybolur).
 - Tek kullanıcılı, sosyal özelliği olmayan kişisel bir organizasyon uygulaması. Modüller: Notlar, Listeler (kitap/film vb.), Takvim, Doğum günleri, Rutinler, Tablolar (ders/spor programı).
 - **MVP platformları: Android + Windows.** Gelecek platformlar: iOS ve macOS (web opsiyonel). Kod, bu platformların sonradan eklenmesini zorlaştırmayacak şekilde yazılır.
 - Offline-first: Asıl veri cihazdaki Drift (SQLite) veritabanındadır. Hesap isteğe bağlıdır ve yalnızca Supabase ile yedekleme/senkronizasyon içindir (Faz 6).
@@ -21,7 +22,7 @@ Ayrıntılı ürün planı `docs/PLAN.md` dosyasında, anlık durum `DURUM.md` d
 
 | Katman | Araç |
 | --- | --- |
-| UI | Flutter (stable), Material 3 + özel tema |
+| UI | Flutter 3.50 (stable), Material 3 + özel tema. Material widget'ları `package:material_ui/material_ui.dart` ile import edilir (`package:flutter/material.dart` 3.50'de kullanımdan kalktı); yerelleştirme delegeleri `app.dart`'ta material_ui/cupertino_ui'den gelir |
 | Durum | Riverpod + riverpod_generator (kod üretimi) |
 | Navigasyon | go_router (StatefulShellRoute ile sekmeler) |
 | Yerel DB | Drift + drift_flutter (`driftDatabase()`; Android, Windows, iOS, macOS ve web'i tek API ile kapsar) |
@@ -29,7 +30,8 @@ Ayrıntılı ürün planı `docs/PLAN.md` dosyasında, anlık durum `DURUM.md` d
 | Bildirim | flutter_local_notifications + timezone + flutter_timezone |
 | Arka plan | workmanager (yalnızca Android/iOS); Windows'ta yeniden planlama uygulama açılışında yapılır |
 | Pencere (Windows) | window_manager (minimum boyut, başlık) |
-| Bulut (Faz 6) | supabase_flutter |
+| Bulut (Faz 6) | supabase_flutter (hesap, eşitleme, kapaklar; şema `supabase/migrations/`) |
+| Telefon takvimi | device_calendar_plus (yalnızca okuma, isteğe bağlı; `AppPlatform.supportsDeviceCalendar`) |
 | Kalite | very_good_analysis veya flutter_lints, GitHub Actions |
 
 Yeni bir paket eklemeden önce pub.dev'deki güncel sürümü ve **Android + Windows** desteğini kontrol et. Ayrıca iOS/macOS desteğini not et. Yalnızca mobil çalışan bir paket gerekiyorsa platform soyutlamasının arkasına koy (aşağıya bak).
@@ -103,6 +105,7 @@ test/                       # lib/ yapısını aynalar
 - **Üretilen dosyalar commit'lenmez (Faz 0 kararı, 2026-12-01):** `*.g.dart`, `*.freezed.dart` ve `lib/core/l10n/generated/` `.gitignore`'dadır; CI ve klon sonrası `flutter gen-l10n` + `build_runner build` ile üretilir. İstisna: `dart run drift_dev make-migrations` çıktıları **commit'lenir**: şema anlık görüntüleri (`drift_schemas/*.json`), `lib/core/database/app_database.steps.dart` ve `test/drift/app_database/generated/` (build_runner bunları üretmez; derleme ve migration testleri için gerekli).
 - Tema: 3 seçilebilir stil (`AppThemeStyle`: Sakin/Sıcak/Lüks) × açık/koyu. Ham renkler yalnızca `lib/core/theme/app_palette.dart` içinde (stil başına `StylePalette`); boşluk/boyut/süre tokenları `app_tokens.dart` içinde; köşe radius'u stile bağlıdır ve `context.shapes` (`AppShapes`) ile okunur. Ekranlar `context.colors`, `context.colorScheme`, `context.shapes`, `AppSpacing` vb. kullanır; her yeni ekran üç stilde ve iki modda çalışmalıdır.
 - Windows'ta `windows/runner/*.cpp` dosyalarına ASCII dışı karakter yazılmaz (MSVC `/utf-8` olmadan derler); `ü` gibi kaçış kullanılır.
+- **`ozel/` klasörü** git'e yüklenmez: mağaza görselleri ve metinleri, simge fikirleri, yayın rehberi, imzalama anahtarı (`ozel/belgeler/imzalama/`), web sayfaları. Android sürüm imzası `android/key.properties` ile yapılır (gitignore'da; yoksa debug imzası kullanılır).
 - Gizli anahtarlar (Supabase URL/anon key dahil) koda yazılmaz. `--dart-define-from-file=env.json` kullanılır ve `env.json` dosyası `.gitignore`'a eklenir.
 
 ## Sık kullanılan komutlar

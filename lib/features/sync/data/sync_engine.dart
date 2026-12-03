@@ -44,7 +44,7 @@ class SyncEngine {
 
     final remoteCovers = await _remote.listCovers(userId);
     final up = await _uploadCovers(userId, remoteCovers);
-    final pushed = await _push();
+    final pushed = await _push(userId);
     final (pulled, skipped) = await _pull();
     final down = await _downloadCovers(userId, remoteCovers);
     await _removeUnusedCovers(userId, remoteCovers);
@@ -59,13 +59,15 @@ class SyncEngine {
     );
   }
 
-  /// Whether any local row waits for upload.
-  Future<bool> hasDirtyRows() async {
+  /// Whether any local row waits for upload (unowned rows are claimed by
+  /// the next run).
+  Future<bool> hasDirtyRows(String userId) async {
     for (final table in _db.syncedTables) {
       final row = await _db
           .customSelect(
             'SELECT 1 FROM "${table.actualTableName}" '
-            'WHERE is_dirty = 1 LIMIT 1',
+            'WHERE user_id IS NULL OR (is_dirty = 1 AND user_id = ?) LIMIT 1',
+            variables: [Variable<String>(userId)],
             readsFrom: {table},
           )
           .getSingleOrNull();
@@ -76,7 +78,9 @@ class SyncEngine {
 
   // Push ---------------------------------------------------------------------
 
-  Future<int> _push() async {
+  /// Sends the account's dirty rows (another account's rows wait for the
+  /// user's decision, see `AppDatabase.foreignRowCount`).
+  Future<int> _push(String userId) async {
     var pushed = 0;
     for (final table in _db.syncedTables) {
       final name = table.actualTableName;
@@ -85,8 +89,10 @@ class SyncEngine {
         final rows = await _db
             .customSelect(
               'SELECT rowid AS _rowid, * FROM "$name" '
-              'WHERE is_dirty = 1 AND rowid > ? ORDER BY rowid LIMIT ?',
+              'WHERE is_dirty = 1 AND user_id = ? AND rowid > ? '
+              'ORDER BY rowid LIMIT ?',
               variables: [
+                Variable<String>(userId),
                 Variable<int>(afterRowId),
                 const Variable<int>(pushBatch),
               ],

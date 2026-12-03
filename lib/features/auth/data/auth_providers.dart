@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/core/cloud/cloud_providers.dart';
+import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/features/auth/data/supabase_auth_repository.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,7 +15,7 @@ part 'auth_providers.g.dart';
 @Riverpod(keepAlive: true)
 AuthRepository? authRepository(Ref ref) {
   final client = ref.watch(cloudClientProvider);
-  return client == null ? null : SupabaseAuthRepository(client.auth);
+  return client == null ? null : SupabaseAuthRepository(client);
 }
 
 /// The signed-in account; `null` = guest (or no cloud).
@@ -22,7 +24,7 @@ Stream<AuthUser?> authUser(Ref ref) =>
     ref.watch(authRepositoryProvider)?.watchUser() ?? Stream.value(null);
 
 /// Whenever an account is signed in (sign in, sign up, restored session),
-/// this device's rows are given to it and marked for upload.
+/// this device's guest rows are given to it and marked for upload.
 ///
 /// Read once at startup (`main.dart`).
 @Riverpod(keepAlive: true)
@@ -40,4 +42,42 @@ void accountDataClaimer(Ref ref) {
           ),
     );
   }, fireImmediately: true);
+}
+
+/// Rows another account left on this device (see
+/// `AppDatabase.foreignRowCount`) and what to do with them.
+class ForeignData {
+  new(this._db);
+
+  final AppDatabase _db;
+
+  Future<int> count(String userId) => _db.foreignRowCount(userId);
+
+  /// Live count for [userId] (re-read whenever a synced table changes).
+  Stream<int> watchCount(String userId) async* {
+    yield await count(userId);
+    await for (final _ in _db.tableUpdates(
+      TableUpdateQuery.onAllTables(_db.syncedTables),
+    )) {
+      yield await count(userId);
+    }
+  }
+
+  /// The rows join [userId]'s account (uploaded next sync).
+  Future<void> move(String userId) => _db.claimForeignData(userId);
+
+  /// The rows are deleted from this device (the other account keeps what it
+  /// synced).
+  Future<void> remove(String userId) => _db.deleteForeignData(userId);
+}
+
+@Riverpod(keepAlive: true)
+ForeignData foreignData(Ref ref) => ForeignData(ref.watch(appDatabaseProvider));
+
+/// How many rows of another account wait for a decision (0 when signed out).
+@riverpod
+Stream<int> foreignRowCount(Ref ref) {
+  final user = ref.watch(authUserProvider).value;
+  if (user == null) return Stream.value(0);
+  return ref.watch(foreignDataProvider).watchCount(user.id).distinct();
 }

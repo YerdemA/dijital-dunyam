@@ -5,6 +5,8 @@ import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
+import 'package:dijital_dunyam/features/calendar/data/plugin_device_calendar_source.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
@@ -30,6 +32,7 @@ class TestDeps {
     FakeFileImporter? importer,
     this.auth,
     this.remote,
+    this.phoneCalendar,
   }) : exporter = exporter ?? FakeFileExporter(),
        importer = importer ?? FakeFileImporter(),
        db = db ?? inMemoryDatabase(),
@@ -58,6 +61,9 @@ class TestDeps {
 
   /// The cloud for sync; `null` = no sync.
   final FakeSyncRemote? remote;
+
+  /// The phone's calendar; `null` = none (like Windows).
+  final FakeDeviceCalendarSource? phoneCalendar;
 }
 
 /// Fresh in-memory database; streams close synchronously so widget tests
@@ -87,6 +93,9 @@ extension PumpApp on WidgetTester {
         fileImporterProvider.overrideWithValue(d.importer),
         authRepositoryProvider.overrideWithValue(d.auth),
         syncRemoteProvider.overrideWithValue(d.remote),
+        deviceCalendarSourceProvider.overrideWithValue(
+          d.phoneCalendar ?? const NoDeviceCalendarSource(),
+        ),
       ],
     );
     // Same startup order as main(): stored appearance first.

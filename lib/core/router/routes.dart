@@ -9,6 +9,9 @@ abstract final class AppRoutes {
   /// Sign in / create an account (optional; builds with a cloud only).
   static const String signIn = '/sign-in';
 
+  /// Privacy policy (Settings > Hakkında, sign-up screen).
+  static const String privacy = '/privacy';
+
   /// First-launch introduction.
   static const String welcome = '/welcome';
 

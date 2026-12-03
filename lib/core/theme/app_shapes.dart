@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Corner radius scale of the active style.
 ///

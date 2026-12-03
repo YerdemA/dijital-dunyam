@@ -1,7 +1,7 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App bar button that opens the global search (Ctrl+F does the same).
 class SearchButton extends StatelessWidget {

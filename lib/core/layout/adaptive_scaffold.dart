@@ -4,8 +4,8 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
 import 'package:dijital_dunyam/core/widgets/search_button.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Adaptive app shell around the tab branches.
 ///

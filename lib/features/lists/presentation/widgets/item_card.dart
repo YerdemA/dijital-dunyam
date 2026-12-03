@@ -5,7 +5,7 @@ import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/lists/presentation/list_labels.dart';
 import 'package:dijital_dunyam/features/lists/presentation/widgets/item_cover.dart';
 import 'package:dijital_dunyam/features/lists/presentation/widgets/rating_stars.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cover, status, title, subtitle and rating of one list item.
 class ItemCard extends StatelessWidget {

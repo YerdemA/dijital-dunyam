@@ -3,7 +3,7 @@ import 'package:dijital_dunyam/core/theme/app_palette.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension RoutineColorTheme on RoutineColor? {
   /// `null` → the routines accent of the current theme.

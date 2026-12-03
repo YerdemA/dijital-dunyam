@@ -1,5 +1,5 @@
 name: dijital_dunyam
-description: "Dijital Dünyam — offline-first personal organizer."
+description: "Şebbo — offline-first personal organizer."
 publish_to: 'none'
 
 version: 0.1.0+1
@@ -10,6 +10,10 @@ environment:
 
 dependencies:
   clock: ^1.1.3
+  # GlobalCupertinoLocalizations for MaterialApp (Flutter 3.50).
+  cupertino_ui: ^1.1.7
+  # Phone calendar (read-only, opt-in). Android/iOS only: AppPlatform.
+  device_calendar_plus: ^0.12.0
   drift: ^2.35.4
   drift_flutter: ^0.3.1
   file_selector: ^1.1.0
@@ -25,6 +29,8 @@ dependencies:
   image_picker: ^1.2.4
   intl: ^0.20.3
   json_annotation: ^4.12.0
+  # Material widgets (moved out of the SDK in Flutter 3.50).
+  material_ui: ^1.12.0
   path: ^1.9.1
   path_provider: ^2.1.6
   riverpod_annotation: ^4.0.8
@@ -35,7 +41,7 @@ dependencies:
   two_dimensional_scrollables: ^0.5.7
   uuid: ^4.6.0
   # Desktop only (Windows/macOS/Linux); always guarded by AppPlatform.
-  window_manager: ^0.6.0
+  window_manager: ^0.7.2
   # Android/iOS only; always guarded by AppPlatform.supportsBackgroundTasks.
   workmanager: ^0.10.10
 
@@ -46,6 +52,8 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.3
   json_serializable: ^6.15.2
+  # Windows MSIX package (`dart run msix:create`, config below).
+  msix: ^3.18.0
   riverpod_generator: ^4.0.10
   riverpod_lint: ^3.2.0
   very_good_analysis: ^11.0.0
@@ -55,6 +63,8 @@ flutter:
   generate: true
 
   assets:
+    # Shown in the app (Settings > Hakkında); same file as the web page.
+    - docs/legal/gizlilik-politikasi.md
     - assets/fonts/inter/OFL.txt
     - assets/fonts/nunito/OFL.txt
     - assets/fonts/manrope/OFL.txt
@@ -70,3 +80,25 @@ flutter:
     - family: Manrope
       fonts:
         - asset: assets/fonts/manrope/Manrope.ttf
+
+# Windows MSIX (`flutter build windows` then `dart run msix:create`).
+# Before the Store release, replace identity_name, publisher and
+# publisher_display_name with the values Partner Center gives
+# (Product management > Product identity).
+msix_config:
+  display_name: Şebbo
+  publisher_display_name: Yerdema
+  identity_name: Yerdema.Sebbo
+  msix_version: 1.0.0.0
+  languages: tr-tr
+  capabilities: internetClient
+  output_name: sebbo
+  logo_path: assets/icon/sebbo_logo.png
+  # Store builds are signed by Microsoft; `store: false` makes a test package
+  # signed with a local certificate.
+  store: true
+  # Notification activation (same GUID as WindowsNotificationIdentity).
+  toast_activator:
+    clsid: "4a7699c2-4a28-46af-bcb0-121a80abc736"
+    arguments: "msix-args"
+    display_name: Şebbo

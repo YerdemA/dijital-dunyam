@@ -120,7 +120,10 @@ class SyncController extends _$SyncController {
       return;
     }
     final engine = ref.read(syncEngineProvider);
-    if (engine != null && await engine.hasDirtyRows()) await _run();
+    final userId = _userId;
+    if (engine != null && userId != null && await engine.hasDirtyRows(userId)) {
+      await _run();
+    }
   }
 
   /// Starts a run now (or right after the current one).

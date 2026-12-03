@@ -16,9 +16,9 @@ import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/presentation/widgets/routine_check_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Today's routines (check them off, streak, last 7 days), then the ones not

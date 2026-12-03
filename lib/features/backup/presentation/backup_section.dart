@@ -6,9 +6,9 @@ import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/backup/data/backup_providers.dart';
 import 'package:dijital_dunyam/features/backup/domain/backup.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Settings: export a backup file and restore (merge) one.
 class BackupSection extends ConsumerStatefulWidget {
@@ -17,7 +17,7 @@ class BackupSection extends ConsumerStatefulWidget {
   static const ValueKey<String> exportKey = ValueKey('backupExport');
   static const ValueKey<String> importKey = ValueKey('backupImport');
 
-  /// `dijital-dunyam-yedek-2026-12-03.json` (local date).
+  /// `sebbo-yedek-2026-12-03.json` (local date).
   static String fileName(AppLocalizations l10n, DateTime now) =>
       '${l10n.backupFileName(DateFormat('yyyy-MM-dd').format(now))}'
       '.${ExportFileType.json.extension}';
