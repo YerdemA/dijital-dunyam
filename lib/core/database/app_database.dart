@@ -47,6 +47,32 @@ class AppDatabase extends _$AppDatabase {
 
   static const String fileName = 'dijital_dunyam';
 
+  /// Whether the user already keeps anything here (a live note, list, event,
+  /// person, routine or table). Used to skip the first-launch introduction
+  /// on an existing install. Reminders do not count: theirs belong to those
+  /// records, and standalone ones only come from the test notification.
+  Future<bool> hasUserData() async {
+    final tables = <TableInfo<Table, Object?>>[
+      notes,
+      collections,
+      events,
+      people,
+      routines,
+      grids,
+    ];
+    final query = tables
+        .map(
+          (t) =>
+              'SELECT 1 FROM "${t.actualTableName}" WHERE deleted_at IS NULL',
+        )
+        .join(' UNION ALL ');
+    final rows = await customSelect(
+      'SELECT EXISTS($query) AS found',
+      readsFrom: tables.toSet(),
+    ).getSingle();
+    return rows.read<bool>('found');
+  }
+
   @override
   int get schemaVersion => 6;
 

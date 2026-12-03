@@ -6,6 +6,7 @@ import 'package:dijital_dunyam/core/platform/window_setup.dart';
 import 'package:dijital_dunyam/core/theme/font_licenses.dart';
 import 'package:dijital_dunyam/core/utils/time_zones.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
+import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,8 @@ Future<void> main() async {
   final container = ProviderContainer();
   // The stored theme is applied before the first frame (no light/dark flash).
   await container.read(appearanceControllerProvider.notifier).load();
+  // First launch opens on the introduction (decided before the first frame).
+  await container.read(onboardingControllerProvider.notifier).load();
   // Cover images are shown synchronously, so their folder is resolved now.
   await container.read(coverStoreProvider).init();
   // Calendar wall times need the zone database and the device zone.

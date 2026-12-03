@@ -2,19 +2,19 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 2/5 ✓)
+**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 3/5 ✓)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 5 / Adım 2: Global arama ✓.**
-  - Repository'ler: `searchPeople`, `searchRoutines`, `searchEvents` (seri bazında, en yeni başlangıç önce), `searchItems` (tüm listeler; silinmiş listenin öğeleri hariç), `searchGrids`; notlar mevcut `watchNotes(query:)`. Ortak `core/database/search_filter.dart` (`searchFilter`: her kelime `searchText`'te LIKE, Türkçe duyarsız). Boş sorgu → boş liste.
-  - Tablolar: `grids.searchText` artık ad + dolu hücre metinleri (satır/sütun etiketleri hariç); her değişiklikte (`_touch`) yeniden hesaplanır. Şema değişmedi. Satır/sütun silme/geri alma sırası buna göre düzeltildi.
-  - `features/search/presentation/`: `search_page.dart` (`/search`, kök navigator; 200 ms gecikmeli sorgu, temizle düğmesi, Esc kapatır; sonuçlar modüle göre gruplu + "N sonuç"; dokununca kayıt açılır, geri gelince sonuçlar duruyor), `search_providers.dart`.
-  - Giriş: `core/widgets/search_button.dart` Bugün, Rutinler ve Kütüphane üst çubuğunda; Ctrl+F kabuk düzeyinde (Notlar/liste ekranlarının kendi arama kutusu önceliklidir). Takvim üst çubuğu dolu olduğu için orada düğme yok (Ctrl+F çalışır).
-  - `notePreview` → `features/notes/presentation/note_preview.dart` (Bugün + arama ortak).
-  - Testler: 370 yeşil (+9: `repository_search_test.dart` 5, `search_page_test.dart` 4); analyze temiz. Emülatörde arama, sonuçtan kişi formuna gidip dönme denendi.
-  - Bilinen: bu sürümden önce hücre girilmiş tablolarda hücre metinleri ancak tablo bir sonraki değiştiğinde aranabilir olur (yalnızca emülatör test DB'si etkileniyor; Windows DB'sinde tablo yok).
+- 2026-12-03 — **Faz 5 / Adım 3: İlk açılış tanıtımı + ilk hatırlatmada bildirim izni ✓.**
+  - `features/onboarding/presentation/welcome_page.dart` (`/welcome`): 3 sayfa (onaylı metinler; modül rozetleri 3×2, zil + onay, kilitli telefon), kaydırma, nokta göstergesi, "Atla" (son sayfada gizli), "İleri"/"Başla"; klavye → / Enter ileri, ← geri, Esc atla. "Giriş yap" Faz 6'ya kadar yok (`TODO(auth)`).
+  - `onboarding_controller.dart` (keepAlive, varsayılan `true`; `main` ilk kareden önce `load()` eder). Kayıtlı bayrak yoksa ve `AppDatabase.hasUserData()` (canlı not/liste/etkinlik/kişi/rutin/tablo; hatırlatmalar sayılmaz) doğruysa tanıtım atlanır ve bayrak yazılır. Router `redirect`: bitmediyse `/welcome`.
+  - Ayarlar: `SettingsFlag {onboardingDone, notificationPromptShown}` + `loadFlag`/`saveFlag` (`app_settings`'te `flag.<ad>`).
+  - `features/settings/presentation/first_reminder_prompt.dart`: hatırlatmalı etkinlik/kişi/rutin kaydından sonra, izin yoksa, cihazda bir kez açıklama sayfası + sistem istemi ("Şimdi değil" de bir daha sormaz; Ayarlar'da duruyor). Üç formun `_close`'una bağlandı.
+  - Testler: 384 yeşil (+14: tanıtım 6, izin istemi 3, `has_user_data_test` 4, bayrak 1); analyze temiz.
+  - Emülatör: test DB'si `/sdcard/dd_backup/` klasörüne yedeklendi, sonra silindi (temiz kurulum). Tanıtım 3 sayfa + "Başla" → Bugün boş durumu görüldü. **Emülatör şu an temiz DB ile tanıtım ekranında**; yedek Adım 5'teki "2 dakika" ölçümünden sonra geri yüklenecek.
+  - **Windows'ta açık konu:** İlk çalıştırmada, Ayarlar'daki "Test bildirimi" hatırlatması (1 satır) kullanıcı verisi sayıldı ve gerçek DB'ye `app_settings.flag.onboardingDone = true` yazıldı. Kural düzeltildi (hatırlatmalar sayılmıyor). Bayrağı silme girişimim izin sınıflandırıcısınca engellendi; satır yerinde duruyor, bu yüzden Windows'ta tanıtım görünmüyor. Kullanıcı isterse siler.
 
 ## Şu an yapılan
 
@@ -25,12 +25,12 @@
 **Faz 5 planı — Bugün, arama, ilk açılış (onaylandı 2026-12-03; Adım 3'teki tanıtım metinleri koda geçmeden kullanıcıya onaylatılacak).** Bitti sayılır: yeni kullanıcı 2 dakikada bir rutin ve bir etkinlik ekleyebiliyor. Her adım ayrı commit:
 1. ~~**Bugün paneli:**~~ ✓ (2026-12-03) tarih başlığı; bölümler: bugünün rutinleri (buradan işaretlenir, ilerleme), bugünkü etkinlikler (saat sırası, tüm gün üstte), yaklaşan doğum günleri (7 gün), sabitlenmiş notlar. Boş bölüm gizlenir; hepsi boşsa "Rutin ekle / Etkinlik ekle" kısayollu boş durum. geniş pencerede iki sütun. Şema değişmez.
 2. ~~**Global arama:**~~ ✓ (2026-12-03) her sekmenin üst çubuğunda arama simgesi + Ctrl+F (kabuk düzeyi) → arama ekranı. Notlar, liste öğeleri, etkinlikler, kişiler, rutinler, tablolar (ad + hücre metinleri; `grids.searchText` doldurulur, şema değişmez) mevcut `searchText` sütunlarında Türkçe duyarsız aranır. Sonuçlar modüle göre gruplu; dokununca ilgili ekran açılır. Repository'lere `search(query)` + birim testleri.
-3. **İlk açılış:** 3 ekranlı tanıtım (her şey tek yerde / hatırlatmalar ve rutinler / veriler cihazında, hesap isteğe bağlı) + Atla + "Başla". `app_settings`'te `onboardingDone`. Bildirim izni artık ilk hatırlatmalı kayıtta istenir (etkinlik, doğum günü, rutin; mevcut `ensureNotificationPermission` bağlanır — şu an yalnızca Ayarlar'dan isteniyor).
+3. ~~**İlk açılış:**~~ ✓ (2026-12-03) 3 ekranlı tanıtım (her şey tek yerde / hatırlatmalar ve rutinler / veriler cihazında, hesap isteğe bağlı) + Atla + "Başla". `app_settings`'te `onboardingDone`. Bildirim izni artık ilk hatırlatmalı kayıtta istenir (etkinlik, doğum günü, rutin; mevcut `ensureNotificationPermission` bağlanır — şu an yalnızca Ayarlar'dan isteniyor).
 4. **Boş durumlar + ilk deneyim cilası:** tüm boş durumların gözden geçirilmesi (tek cümle + "İlkini ekle"), Bugün'den modüllere kısayollar; bekleyen küçük işler: soğuk açılışta ilk dokunuşun yutulması, Lüks koyu SegmentedButton kontrastı.
 5. **Doğrulama:** "2 dakika" senaryosu: temiz kurulum → tanıtım → bir rutin + bir etkinlik (widget testi adım/dokunuş sayısıyla + emülatörde `pm clear` sonrası süre ölçümü); analyze + test; Android + Windows.
-- **Sıradaki: Adım 3 — İlk açılış** (önce tanıtım metinleri ve açık kararlar kullanıcıya sorulacak).
+- **Sıradaki: Adım 4 — Boş durumlar + ilk deneyim cilası.**
 
-**Faz 5 kararları:** doğum günü penceresi 7 gün (öneriyle ilerlendi). Açık: (1) tanıtımda "Giriş yap" Faz 6'ya kadar gizli mi (öneri: gizli); (2) verisi olan kurulumda tanıtım atlansın mı (öneri: evet); (4) bildirim izni ilk hatırlatmalı kayıtta mı (öneri: evet) — Adım 3'te tanıtım metinleriyle birlikte sorulacak.
+**Faz 5 kararları (2026-12-03, onaylı):** doğum günü penceresi 7 gün; tanıtım metinleri onaylı; "Giriş yap" Faz 6'ya kadar gizli; verisi olan kurulumda tanıtım atlanır; bildirim izni ilk hatırlatmalı kayıtta açıklamayla bir kez istenir.
 - Kullanıcının deneyebilecekleri (Windows): rutin bildirim düğmeleri; tabloyu "PNG olarak kaydet".
 
 **Faz 4 planı — Rutinler + Tablolar (onaylandı 2026-12-02).** Bitti sayılır: bildirimden "Tamamlandı" seriyi artırıyor; ders programı okunaklı. Her adım ayrı commit:
@@ -82,6 +82,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 5 / Adım 2: global arama (tüm modüllerde Türkçe duyarsız, tablolarda hücre metinleri; arama düğmesi + Ctrl+F); 370 test (383fe1f).
 - 2026-12-03 — Faz 5 / Adım 1: Bugün paneli (bugünkü rutinler işaretlenebilir, etkinlikler, 7 günlük doğum günleri, sabitlenmiş notlar, iki düğmeli boş durum, geniş pencerede iki sütun); 361 test (c4ffe8b).
 - 2026-12-03 — Faz 4 / Adım 5: tabloyu PNG olarak paylaşma (Android paylaşım menüsü, masaüstünde kaydet penceresi) ✓; Faz 4 tamamlandı (cfa05b8).
 - 2026-12-03 — Faz 4 / Adım 4: şema v6 (`grids`, `grid_cells`), Tablolar listesi, şablonlar (Ders / Spor / Boş), sabit başlıklı düzenleyici (hücre metni + rengi, satır/sütun işlemleri, zoom), Kütüphane kartı, hızlı ekle "Tablo"; 347 test.

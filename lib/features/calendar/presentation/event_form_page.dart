@@ -13,6 +13,7 @@ import 'package:dijital_dunyam/features/calendar/domain/recurrence_spec.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/recurrence_sheet.dart';
+import 'package:dijital_dunyam/features/settings/presentation/first_reminder_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -223,10 +224,15 @@ class _EventFormPageState extends ConsumerState<EventFormPage> {
     if (_closing) return;
     _closing = true;
     final navigator = Navigator.of(context);
+    final remind =
+        !_missing && _title.text.trim().isNotEmpty && _reminders.isNotEmpty;
     final canClose = _missing || await _save(explicit: explicit);
     if (!canClose) {
       _closing = false;
       return;
+    }
+    if (remind && mounted) {
+      await askNotificationsAfterFirstReminder(context, ref);
     }
     if (mounted) navigator.pop();
   }

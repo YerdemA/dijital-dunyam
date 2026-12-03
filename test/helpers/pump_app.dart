@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
+import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -71,6 +72,10 @@ extension PumpApp on WidgetTester {
     );
     // Same startup order as main(): stored appearance first.
     await container.read(appearanceControllerProvider.notifier).load();
+    // May query the database: real async work.
+    await runAsync(
+      () => container.read(onboardingControllerProvider.notifier).load(),
+    );
     await pumpWidget(
       _DisposeOnUnmount(
         container: container,

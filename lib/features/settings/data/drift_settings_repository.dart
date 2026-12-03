@@ -11,6 +11,9 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String styleKey = 'appearance.style';
   static const String modeKey = 'appearance.mode';
 
+  /// Storage name of a flag: `flag.onboardingDone`.
+  static String flagKey(SettingsFlag flag) => 'flag.${flag.name}';
+
   @override
   Future<AppearanceSettings> loadAppearance() async {
     final rows = await (_db.select(
@@ -34,4 +37,19 @@ class DriftSettingsRepository implements SettingsRepository {
       AppSettingsCompanion.insert(name: modeKey, value: settings.mode.name),
     ]);
   });
+
+  @override
+  Future<bool> loadFlag(SettingsFlag flag) async {
+    final row = await (_db.select(
+      _db.appSettings,
+    )..where((s) => s.name.equals(flagKey(flag)))).getSingleOrNull();
+    return row?.value == 'true';
+  }
+
+  @override
+  Future<void> saveFlag(SettingsFlag flag, {bool value = true}) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(name: flagKey(flag), value: '$value'),
+      );
 }

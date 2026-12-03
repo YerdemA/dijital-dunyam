@@ -10,6 +10,8 @@ import 'package:dijital_dunyam/features/lists/presentation/item_form_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
+import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:dijital_dunyam/features/onboarding/presentation/welcome_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_form_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
 import 'package:dijital_dunyam/features/search/presentation/search_page.dart';
@@ -32,7 +34,20 @@ GoRouter appRouter(Ref ref) {
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.today,
+    // First launch: the introduction before anything else.
+    redirect: (context, state) {
+      final done = ref.read(onboardingControllerProvider);
+      final atWelcome = state.matchedLocation == AppRoutes.welcome;
+      if (!done && !atWelcome) return AppRoutes.welcome;
+      if (done && atWelcome) return AppRoutes.today;
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: AppRoutes.welcome,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const WelcomePage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AdaptiveScaffold(navigationShell: navigationShell),

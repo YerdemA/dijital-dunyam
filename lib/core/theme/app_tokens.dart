@@ -52,6 +52,10 @@ abstract final class AppSizes {
   /// Max width of single-column content (editors, forms) on wide windows.
   static const double editorMaxWidth = 760;
 
+  /// First-launch introduction: big illustration circle, module badges.
+  static const double welcomeBadge = 112;
+  static const double welcomeModuleBadge = 56;
+
   /// Today tab: two columns from this content width on.
   static const double todayTwoColumnMinWidth = 840;
 

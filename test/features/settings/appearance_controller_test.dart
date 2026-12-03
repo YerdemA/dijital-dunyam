@@ -15,6 +15,13 @@ class _FailingSettingsRepository implements SettingsRepository {
   @override
   Future<void> saveAppearance(AppearanceSettings settings) =>
       throw StateError('db');
+
+  @override
+  Future<bool> loadFlag(SettingsFlag flag) => throw StateError('db');
+
+  @override
+  Future<void> saveFlag(SettingsFlag flag, {bool value = true}) =>
+      throw StateError('db');
 }
 
 void main() {

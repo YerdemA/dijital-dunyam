@@ -13,6 +13,7 @@ import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine_repository.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
+import 'package:dijital_dunyam/features/settings/presentation/first_reminder_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -170,10 +171,18 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
     if (_closing) return;
     _closing = true;
     final navigator = Navigator.of(context);
+    final remind =
+        !_missing &&
+        _name.text.trim().isNotEmpty &&
+        _remind &&
+        _times.isNotEmpty;
     final canClose = _missing || await _save(explicit: explicit);
     if (!canClose) {
       _closing = false;
       return;
+    }
+    if (remind && mounted) {
+      await askNotificationsAfterFirstReminder(context, ref);
     }
     if (mounted) navigator.pop();
   }

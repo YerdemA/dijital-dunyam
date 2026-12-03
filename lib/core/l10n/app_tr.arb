@@ -56,6 +56,54 @@
   "@todayAddRoutine": {
     "description": "Today tab empty state: button that opens the new routine form."
   },
+  "welcomeTitle1": "Hayatın tek bir yerde",
+  "@welcomeTitle1": {
+    "description": "First-launch introduction, page 1 title."
+  },
+  "welcomeBody1": "Notların, listelerin, takvimin, doğum günlerin, rutinlerin ve tabloların bir arada.",
+  "@welcomeBody1": {
+    "description": "First-launch introduction, page 1 text."
+  },
+  "welcomeTitle2": "Unutma, alışkanlık kazan",
+  "@welcomeTitle2": {
+    "description": "First-launch introduction, page 2 title."
+  },
+  "welcomeBody2": "Etkinlikler ve doğum günleri için hatırlatma kur; rutinlerini her gün tek dokunuşla işaretle.",
+  "@welcomeBody2": {
+    "description": "First-launch introduction, page 2 text."
+  },
+  "welcomeTitle3": "Verilerin sende",
+  "@welcomeTitle3": {
+    "description": "First-launch introduction, page 3 title."
+  },
+  "welcomeBody3": "Her şey bu cihazda saklanır, internet gerekmez. Hesap yalnızca yedekleme içindir; istersen sonra açarsın.",
+  "@welcomeBody3": {
+    "description": "First-launch introduction, page 3 text."
+  },
+  "welcomeSkip": "Atla",
+  "@welcomeSkip": {
+    "description": "First-launch introduction: skips to the app."
+  },
+  "welcomeNext": "İleri",
+  "@welcomeNext": {
+    "description": "First-launch introduction: next page."
+  },
+  "welcomeStart": "Başla",
+  "@welcomeStart": {
+    "description": "First-launch introduction: last page button, opens the app."
+  },
+  "welcomePage": "Sayfa {page} / {count}",
+  "@welcomePage": {
+    "description": "First-launch introduction: page indicator for screen readers.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchTooltip": "Ara",
   "@searchTooltip": {
     "description": "Tooltip of the app bar button that opens the global search."

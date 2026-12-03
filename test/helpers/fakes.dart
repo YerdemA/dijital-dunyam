@@ -170,11 +170,21 @@ class InMemoryReminderRepository implements ReminderRepository {
 
 /// In-memory [SettingsRepository]; [saved] records every write.
 class InMemorySettingsRepository implements SettingsRepository {
-  new({AppearanceSettings? appearance})
-    : appearance = appearance ?? AppearanceSettings.defaults;
+  /// [onboardingDone] defaults to `true` so app tests start on the tabs.
+  new({AppearanceSettings? appearance, bool onboardingDone = true})
+    : appearance = appearance ?? AppearanceSettings.defaults,
+      flags = {SettingsFlag.onboardingDone: onboardingDone};
 
   AppearanceSettings appearance;
   final List<AppearanceSettings> saved = [];
+  final Map<SettingsFlag, bool> flags;
+
+  @override
+  Future<bool> loadFlag(SettingsFlag flag) async => flags[flag] ?? false;
+
+  @override
+  Future<void> saveFlag(SettingsFlag flag, {bool value = true}) async =>
+      flags[flag] = value;
 
   @override
   Future<AppearanceSettings> loadAppearance() async => appearance;

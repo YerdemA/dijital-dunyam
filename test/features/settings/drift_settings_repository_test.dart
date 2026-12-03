@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/features/settings/data/drift_settings_repository.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
+import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,5 +71,14 @@ void main() {
         mode: AppThemeMode.dark,
       ),
     );
+  });
+
+  test('flags: false until saved, then stored per flag', () async {
+    expect(await repo.loadFlag(SettingsFlag.onboardingDone), isFalse);
+    await repo.saveFlag(SettingsFlag.onboardingDone);
+    expect(await repo.loadFlag(SettingsFlag.onboardingDone), isTrue);
+    expect(await repo.loadFlag(SettingsFlag.notificationPromptShown), isFalse);
+    await repo.saveFlag(SettingsFlag.onboardingDone, value: false);
+    expect(await repo.loadFlag(SettingsFlag.onboardingDone), isFalse);
   });
 }

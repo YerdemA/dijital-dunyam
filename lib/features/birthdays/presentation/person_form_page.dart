@@ -11,6 +11,7 @@ import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/birthdays/domain/person_repository.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
+import 'package:dijital_dunyam/features/settings/presentation/first_reminder_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,10 +172,15 @@ class _PersonFormPageState extends ConsumerState<PersonFormPage> {
     if (_closing) return;
     _closing = true;
     final navigator = Navigator.of(context);
+    final remind =
+        !_missing && _name.text.trim().isNotEmpty && _reminders.isNotEmpty;
     final canClose = _missing || await _save(explicit: explicit);
     if (!canClose) {
       _closing = false;
       return;
+    }
+    if (remind && mounted) {
+      await askNotificationsAfterFirstReminder(context, ref);
     }
     if (mounted) navigator.pop();
   }

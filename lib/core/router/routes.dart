@@ -6,6 +6,9 @@ abstract final class AppRoutes {
   static const String library = '/library';
   static const String settings = '/settings';
 
+  /// First-launch introduction.
+  static const String welcome = '/welcome';
+
   /// Global search (full screen, over the tabs).
   static const String search = '/search';
 
