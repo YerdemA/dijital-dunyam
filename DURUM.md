@@ -28,7 +28,7 @@
 
 ## Şu an yapılan
 
-- (boş) — Adım 1–4 henüz commit'lenmedi (her adım ayrı commit önerildi).
+- (boş) — Adım 1–4 tek commit'te (`876409a`; ortak dosyalar nedeniyle ayrı commit'ler derlenmezdi). Push edilmedi.
 
 ## Sonraki adım
 
