@@ -26,4 +26,10 @@ abstract interface class SettingsRepository {
   Future<bool> loadFlag(SettingsFlag flag);
 
   Future<void> saveFlag(SettingsFlag flag, {bool value = true});
+
+  /// Phone calendars the user turned off (phone calendar ids); new ones
+  /// are shown.
+  Future<Set<String>> loadHiddenPhoneCalendars();
+
+  Future<void> saveHiddenPhoneCalendars(Set<String> ids);
 }

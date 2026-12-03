@@ -101,6 +101,7 @@ Future<Map<DateTime, List<DeviceEvent>>> monthDeviceEvents(
   final days = CalendarView.gridDays(month);
   final from = CalendarView.startOf(days.first, zone);
   final to = CalendarView.startOf(CalendarView.addDays(days.last, 1), zone);
+  final hidden = await ref.watch(hiddenPhoneCalendarsProvider.future);
   final List<DeviceEvent> events;
   try {
     events = await ref
@@ -110,10 +111,69 @@ Future<Map<DateTime, List<DeviceEvent>>> monthDeviceEvents(
     debugPrint('Phone calendar not read: $e');
     return const {};
   }
-  return DeviceEvents.byDay(events, days, zone);
+  return DeviceEvents.byDay(
+    DeviceEvents.distinct([
+      for (final e in events)
+        if (!hidden.contains(e.calendarId)) e,
+    ]),
+    days,
+    zone,
+  );
+}
+
+/// The phone's calendars, for choosing which ones to show (empty when the
+/// phone calendar is off).
+@riverpod
+Future<List<PhoneCalendar>> phoneCalendars(Ref ref) async {
+  final settings = await ref.watch(deviceCalendarControllerProvider.future);
+  if (!settings.shown) return const [];
+  try {
+    return await ref.watch(deviceCalendarSourceProvider).calendars();
+  } on Object catch (e) {
+    debugPrint('Phone calendars not read: $e');
+    return const [];
+  }
+}
+
+/// Phone calendars the user turned off (device-local setting).
+@Riverpod(keepAlive: true)
+class HiddenPhoneCalendars extends _$HiddenPhoneCalendars {
+  @override
+  Future<Set<String>> build() =>
+      ref.read(settingsRepositoryProvider).loadHiddenPhoneCalendars();
+
+  Future<void> setShown(String id, {required bool shown}) async {
+    final current = await future;
+    final next = {...current};
+    if (shown) {
+      next.remove(id);
+    } else {
+      next.add(id);
+    }
+    state = AsyncData(next);
+    await ref.read(settingsRepositoryProvider).saveHiddenPhoneCalendars(next);
+  }
 }
 
 abstract final class DeviceEvents {
+  /// Drops copies of the same event: an account's holiday calendar is often
+  /// added on several accounts, so each holiday comes once per account.
+  /// Same title, all-day flag, start and end = the same event; the first
+  /// one is kept.
+  static List<DeviceEvent> distinct(List<DeviceEvent> events) {
+    final seen = <(String, bool, DateTime, DateTime)>{};
+    return [
+      for (final e in events)
+        if (seen.add((
+          e.title.trim().toLowerCase(),
+          e.isAllDay,
+          e.start,
+          e.end,
+        )))
+          e,
+    ];
+  }
+
   /// Groups [events] onto [days] (floating dates). Timed events appear on
   /// every local day they overlap; all-day events on their dates.
   static Map<DateTime, List<DeviceEvent>> byDay(

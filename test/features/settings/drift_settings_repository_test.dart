@@ -81,4 +81,14 @@ void main() {
     await repo.saveFlag(SettingsFlag.onboardingDone, value: false);
     expect(await repo.loadFlag(SettingsFlag.onboardingDone), isFalse);
   });
+
+  test('hidden phone calendars: empty until saved, then stored', () async {
+    expect(await repo.loadHiddenPhoneCalendars(), isEmpty);
+    await repo.saveHiddenPhoneCalendars({'9', '4'});
+    expect(await repo.loadHiddenPhoneCalendars(), {'4', '9'});
+    await repo.saveHiddenPhoneCalendars({});
+    expect(await repo.loadHiddenPhoneCalendars(), isEmpty);
+    await putRaw(DriftSettingsRepository.hiddenPhoneCalendarsKey, 'bozuk');
+    expect(await repo.loadHiddenPhoneCalendars(), isEmpty);
+  });
 }

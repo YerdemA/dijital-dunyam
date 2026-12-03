@@ -22,6 +22,7 @@ class DeviceEvent {
     required this.end,
     required this.isAllDay,
     this.color,
+    this.calendarId,
   });
 
   /// Occurrence id (opens the phone's own event screen).
@@ -36,6 +37,9 @@ class DeviceEvent {
   /// ARGB of the event's calendar, when known.
   final int? color;
 
+  /// The phone calendar it belongs to ([PhoneCalendar.id]).
+  final String? calendarId;
+
   @override
   bool operator ==(Object other) =>
       other is DeviceEvent &&
@@ -44,10 +48,51 @@ class DeviceEvent {
       other.start == start &&
       other.end == end &&
       other.isAllDay == isAllDay &&
-      other.color == color;
+      other.color == color &&
+      other.calendarId == calendarId;
 
   @override
-  int get hashCode => Object.hash(id, title, start, end, isAllDay, color);
+  int get hashCode =>
+      Object.hash(id, title, start, end, isAllDay, color, calendarId);
+}
+
+/// One of the phone's calendars (an account can have several, e.g. its own
+/// and a holiday calendar).
+@immutable
+class PhoneCalendar {
+  const new({
+    required this.id,
+    required this.name,
+    this.account,
+    this.color,
+    this.isLocal = false,
+  });
+
+  final String id;
+
+  /// Display name as the phone stores it.
+  final String name;
+
+  /// Account it syncs with (an e-mail address), when any.
+  final String? account;
+
+  /// ARGB, when known.
+  final int? color;
+
+  /// Stored only on this phone (no account).
+  final bool isLocal;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PhoneCalendar &&
+      other.id == id &&
+      other.name == name &&
+      other.account == account &&
+      other.color == color &&
+      other.isLocal == isLocal;
+
+  @override
+  int get hashCode => Object.hash(id, name, account, color, isLocal);
 }
 
 /// The phone's calendar (Android). Never written to.
@@ -59,6 +104,9 @@ abstract interface class DeviceCalendarSource {
 
   /// Shows the system dialog when possible.
   Future<DeviceCalendarAccess> request();
+
+  /// The phone's visible calendars.
+  Future<List<PhoneCalendar>> calendars();
 
   /// Events overlapping [from]–[to] (UTC), recurring ones expanded.
   Future<List<DeviceEvent>> eventsBetween(DateTime from, DateTime to);

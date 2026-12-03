@@ -199,6 +199,17 @@ class InMemorySettingsRepository implements SettingsRepository {
     appearance = settings;
     saved.add(settings);
   }
+
+  Set<String> hiddenPhoneCalendars = {};
+
+  @override
+  Future<Set<String>> loadHiddenPhoneCalendars() async => {
+    ...hiddenPhoneCalendars,
+  };
+
+  @override
+  Future<void> saveHiddenPhoneCalendars(Set<String> ids) async =>
+      hiddenPhoneCalendars = {...ids};
 }
 
 /// Cover store without files: [pickAndStore] returns [nextPick] (or throws
@@ -574,6 +585,7 @@ class FakeDeviceCalendarSource implements DeviceCalendarSource {
   DeviceCalendarAccess nextAccess = DeviceCalendarAccess.granted;
 
   final List<DeviceEvent> events = [];
+  final List<PhoneCalendar> calendarList = [];
   final List<String> opened = [];
   int settingsOpened = 0;
 
@@ -585,6 +597,9 @@ class FakeDeviceCalendarSource implements DeviceCalendarSource {
 
   @override
   Future<DeviceCalendarAccess> request() async => current = nextAccess;
+
+  @override
+  Future<List<PhoneCalendar>> calendars() async => [...calendarList];
 
   @override
   Future<List<DeviceEvent>> eventsBetween(DateTime from, DateTime to) async => [

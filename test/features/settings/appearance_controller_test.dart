@@ -22,6 +22,13 @@ class _FailingSettingsRepository implements SettingsRepository {
   @override
   Future<void> saveFlag(SettingsFlag flag, {bool value = true}) =>
       throw StateError('db');
+
+  @override
+  Future<Set<String>> loadHiddenPhoneCalendars() => throw StateError('db');
+
+  @override
+  Future<void> saveHiddenPhoneCalendars(Set<String> ids) =>
+      throw StateError('db');
 }
 
 void main() {

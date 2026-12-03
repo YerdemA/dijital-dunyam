@@ -47,6 +47,7 @@ class SettingsPage extends ConsumerWidget {
             if (ref.watch(deviceCalendarSourceProvider).isAvailable) ...[
               _SectionHeader(l10n.calendarSectionTitle),
               const DeviceCalendarSwitch(),
+              const PhoneCalendarsTile(),
             ],
             _SectionHeader(l10n.notificationsSectionTitle),
             const _NotificationSettings(),

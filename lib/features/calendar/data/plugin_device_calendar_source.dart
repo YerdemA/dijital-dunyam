@@ -27,6 +27,19 @@ class PluginDeviceCalendarSource implements DeviceCalendarSource {
       _map(await _plugin.requestPermissions());
 
   @override
+  Future<List<PhoneCalendar>> calendars() async => [
+    for (final c in await _plugin.listCalendars())
+      if (!c.hidden)
+        PhoneCalendar(
+          id: c.id,
+          name: c.name,
+          account: c.accountName,
+          color: parseHex(c.colorHex),
+          isLocal: c.accountType == 'LOCAL',
+        ),
+  ];
+
+  @override
   Future<List<DeviceEvent>> eventsBetween(DateTime from, DateTime to) async {
     final calendars = {
       for (final c in await _plugin.listCalendars())
@@ -54,6 +67,7 @@ class PluginDeviceCalendarSource implements DeviceCalendarSource {
               : e.endDate.toUtc(),
           isAllDay: e.isAllDay,
           color: parseHex(e.colorHex ?? calendars[e.calendarId]?.colorHex),
+          calendarId: e.calendarId,
         ),
     ];
   }
@@ -91,6 +105,9 @@ class NoDeviceCalendarSource implements DeviceCalendarSource {
 
   @override
   Future<DeviceCalendarAccess> request() async => DeviceCalendarAccess.denied;
+
+  @override
+  Future<List<PhoneCalendar>> calendars() async => const [];
 
   @override
   Future<List<DeviceEvent>> eventsBetween(DateTime from, DateTime to) async =>

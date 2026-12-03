@@ -2366,5 +2366,37 @@
         "type": "String"
       }
     }
+  },
+  "deviceCalendarChoose": "Gösterilecek takvimler",
+  "@deviceCalendarChoose": {
+    "description": "Settings: choose which phone calendars appear."
+  },
+  "deviceCalendarChooseSubtitle": "{shown}/{total} takvim gösteriliyor",
+  "@deviceCalendarChooseSubtitle": {
+    "description": "Settings: how many phone calendars are shown.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceCalendarChooseIntro": "Aynı etkinlik birden fazla takvimde varsa yalnızca bir kez gösterilir.",
+  "@deviceCalendarChooseIntro": {
+    "description": "Phone calendar picker: explains duplicate handling."
+  },
+  "deviceCalendarLocalName": "Telefon takvimi",
+  "@deviceCalendarLocalName": {
+    "description": "Name of the phone's own (local) calendar."
+  },
+  "deviceCalendarContactsBirthdays": "Rehberdeki doğum günleri",
+  "@deviceCalendarContactsBirthdays": {
+    "description": "Name of the phone's contacts birthday calendar."
+  },
+  "deviceCalendarOnThisPhone": "Bu telefonda",
+  "@deviceCalendarOnThisPhone": {
+    "description": "Group of calendars stored only on this phone."
   }
 }
