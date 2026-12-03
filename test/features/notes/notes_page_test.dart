@@ -5,7 +5,9 @@ import 'package:dijital_dunyam/features/notes/data/drift_note_repository.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
+import 'package:dijital_dunyam/features/notes/presentation/widgets/markdown_toolbar.dart';
 import 'package:dijital_dunyam/features/notes/presentation/widgets/note_card.dart';
+import 'package:dijital_dunyam/features/notes/presentation/widgets/note_markdown_view.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,6 +206,73 @@ void main() {
       ('süt', true),
       ('ekmek', false),
     ]);
+  });
+
+  testWidgets('editor: notes open formatted; to-dos tick, links open', (
+    tester,
+  ) async {
+    final (deps, repo) = await openNotes(
+      tester,
+      seed: (repo) => repo.createNote(
+        title: 'Plan',
+        body: '# Hafta\n- [ ] süt\n**kalın** ve [site](https://ornek.com)',
+      ),
+    );
+    await tester.tap(find.text('Plan'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NoteEditorPage.readViewKey), findsOneWidget);
+    expect(find.byKey(NoteEditorPage.bodyKey), findsNothing);
+    expect(find.byKey(MarkdownToolbar.buttonKey('bold')), findsNothing);
+    expect(find.text('Hafta', findRichText: true), findsOneWidget);
+    expect(find.text('kalın ve site', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.byKey(NoteMarkdownView.taskKey(1)));
+    await tester.pumpAndSettle();
+    await tester.tapOnText(find.textRange.ofSubstring('site'));
+    await tester.pump();
+    expect(deps.openedLinks, [Uri.parse('https://ornek.com')]);
+    await back(tester);
+
+    final note = (await tester.runAsync(() => repo.watchNotes().first))!.single;
+    expect(
+      note.body,
+      '# Hafta\n- [x] süt\n**kalın** ve [site](https://ornek.com)',
+    );
+  });
+
+  testWidgets('editor: "Düzenle" shows the text and the format buttons', (
+    tester,
+  ) async {
+    final (_, repo) = await openNotes(
+      tester,
+      seed: (repo) => repo.createNote(title: 'Liste', body: 'süt'),
+    );
+    await tester.tap(find.text('Liste'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(NoteEditorPage.editKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NoteEditorPage.readViewKey), findsNothing);
+    await tester.enterText(find.byKey(NoteEditorPage.bodyKey), 'süt\nekmek');
+    // Select both lines, then make them to-dos.
+    final field = tester.widget<TextField>(find.byKey(NoteEditorPage.bodyKey));
+    field.controller!.selection = const TextSelection(
+      baseOffset: 0,
+      extentOffset: 9,
+    );
+    await tester.tap(find.byKey(MarkdownToolbar.buttonKey('task')));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, '- [ ] süt\n- [ ] ekmek');
+
+    await tester.tap(find.byKey(NoteEditorPage.editKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NoteMarkdownView.taskKey(0)), findsOneWidget);
+    expect(find.byKey(NoteMarkdownView.taskKey(1)), findsOneWidget);
+    await back(tester);
+
+    final note = (await tester.runAsync(() => repo.watchNotes().first))!.single;
+    expect(note.body, '- [ ] süt\n- [ ] ekmek');
   });
 
   testWidgets('editor: tags can be created and attached', (tester) async {

@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/utils/search_text.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_markdown.dart';
 import 'package:dijital_dunyam/features/notes/domain/note_repository.dart';
 import 'package:drift/drift.dart';
 
@@ -302,7 +303,11 @@ class DriftNoteRepository implements NoteRepository {
     String title,
     String body,
     List<ChecklistItem> checklist,
-  ) => SearchText.of([title, body, ...checklist.map((i) => i.text)]);
+  ) => SearchText.of([
+    title,
+    NoteMarkdown.plain(body),
+    ...checklist.map((i) => i.text),
+  ]);
 
   static Note _toNote(NoteRow row, Set<String> tagIds) => Note(
     id: row.id,

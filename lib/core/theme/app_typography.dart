@@ -12,6 +12,15 @@ abstract final class AppTypography {
   static const String nunito = 'Nunito';
   static const String manrope = 'Manrope';
 
+  /// Code in notes: the platform's monospace font (not bundled).
+  static const String mono = 'monospace';
+  static const List<String> monoFallback = [
+    'Consolas',
+    'Menlo',
+    'Roboto Mono',
+    'Courier New',
+  ];
+
   /// Font family of a style.
   static String fontFamilyOf(AppThemeStyle style) => switch (style) {
     AppThemeStyle.calm => inter,

@@ -46,7 +46,12 @@ abstract class Note with _$Note {
       body.trim().isEmpty &&
       checklist.every((i) => i.text.trim().isEmpty);
 
-  /// Checklist with one unchecked item per non-blank body line.
+  static final RegExp _listMarker = RegExp(
+    r'^\s*(?:[-*+]\s+\[([ xX])\]\s*|[-*+]\s+|\d{1,9}[.)]\s+)',
+  );
+
+  /// Checklist with one item per non-blank body line. List markers are
+  /// dropped; a ticked to-do box (`- [x]`) stays ticked.
   /// [newId] creates checklist item ids.
   Note toChecklist(String Function() newId) {
     if (kind == NoteKind.checklist) return this;
@@ -55,23 +60,29 @@ abstract class Note with _$Note {
       body: '',
       checklist: [
         for (final line in body.split('\n'))
-          if (line.trim().isNotEmpty)
-            ChecklistItem(id: newId(), text: line.trim()),
+          if (line.replaceFirst(_listMarker, '').trim() case final text
+              when text.isNotEmpty)
+            ChecklistItem(
+              id: newId(),
+              text: text,
+              done: (_listMarker.firstMatch(line)?[1] ?? ' ') != ' ',
+            ),
       ],
     );
   }
 
-  /// Plain text with one line per non-blank checklist item (checked state
-  /// is dropped).
+  /// Text with one to-do box line (`- [ ] item`) per non-blank checklist
+  /// item; ticked ones stay ticked.
   Note toText() {
     if (kind == NoteKind.text) return this;
     return copyWith(
       kind: NoteKind.text,
       checklist: const [],
-      body: checklist
-          .map((i) => i.text.trim())
-          .where((t) => t.isNotEmpty)
-          .join('\n'),
+      body: [
+        for (final i in checklist)
+          if (i.text.trim().isNotEmpty)
+            '- [${i.done ? 'x' : ' '}] ${i.text.trim()}',
+      ].join('\n'),
     );
   }
 }

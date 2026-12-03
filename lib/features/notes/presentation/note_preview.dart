@@ -1,10 +1,11 @@
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_markdown.dart';
 
 /// Heading and one-line preview of a note in a list ([Note.title], else its
 /// first line; `null` heading = untitled).
 ({String? heading, String? detail}) notePreview(Note note) {
   final lines = [
-    ...note.body.split('\n'),
+    ...NoteMarkdown.plain(note.body).split('\n'),
     for (final item in note.checklist) item.text,
   ].map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
   final title = note.title.trim();

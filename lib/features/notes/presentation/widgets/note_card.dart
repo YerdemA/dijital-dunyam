@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_markdown.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +36,7 @@ class NoteCard extends StatelessWidget {
     final tags = [for (final id in note.tagIds) ?tagNames[id]]..sort();
     final items = note.checklist.where((i) => i.text.trim().isNotEmpty);
     final hasTitle = note.title.trim().isNotEmpty;
+    final body = NoteMarkdown.plain(note.body).trim();
 
     return Semantics(
       button: true,
@@ -65,9 +67,9 @@ class NoteCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium,
                   ),
-                if (note.kind == NoteKind.text && note.body.trim().isNotEmpty)
+                if (note.kind == NoteKind.text && body.isNotEmpty)
                   Text(
-                    note.body.trim(),
+                    body,
                     maxLines: _bodyLines,
                     overflow: TextOverflow.ellipsis,
                     style: text.bodyMedium,

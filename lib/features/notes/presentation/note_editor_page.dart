@@ -2,18 +2,24 @@ import 'dart:async';
 
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_providers.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/domain/note_markdown.dart';
 import 'package:dijital_dunyam/features/notes/domain/note_repository.dart';
+import 'package:dijital_dunyam/features/notes/presentation/markdown_editing.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_colors.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_editor_session.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
+import 'package:dijital_dunyam/features/notes/presentation/widgets/markdown_toolbar.dart';
 import 'package:dijital_dunyam/features/notes/presentation/widgets/note_color_sheet.dart';
+import 'package:dijital_dunyam/features/notes/presentation/widgets/note_markdown_view.dart';
 import 'package:dijital_dunyam/features/notes/presentation/widgets/tag_sheets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +39,14 @@ class NoteEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> tagsKey = ValueKey('noteEditor.tags');
   static const ValueKey<String> menuKey = ValueKey('noteEditor.menu');
   static const ValueKey<String> addItemKey = ValueKey('noteEditor.addItem');
+  static const ValueKey<String> editKey = ValueKey('noteEditor.edit');
+  static const ValueKey<String> readViewKey = ValueKey('noteEditor.read');
+
+  /// Ctrl+E: switch between reading and editing.
+  static const SingleActivator toggleEditKey = SingleActivator(
+    LogicalKeyboardKey.keyE,
+    control: true,
+  );
   static ValueKey<String> itemKey(int index) =>
       ValueKey('noteEditor.item.$index');
   static ValueKey<String> itemCheckKey(int index) =>
@@ -50,6 +64,11 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
 
   final _title = TextEditingController();
   final _body = TextEditingController();
+  final _bodyFocus = FocusNode();
+
+  /// Text notes open formatted (read only) until "Düzenle"; new and empty
+  /// notes start in editing.
+  bool _editing = true;
   final _items = <String, TextEditingController>{};
   final _itemFocus = <String, FocusNode>{};
   String? _focusItemId;
@@ -91,7 +110,10 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _title.text = session.note.title;
     _body.text = session.note.body;
     session.addListener(_onSessionChanged);
-    setState(() => _session = session);
+    setState(() {
+      _session = session;
+      _editing = widget.noteId == null || session.note.body.trim().isEmpty;
+    });
   }
 
   void _onSessionChanged() {
@@ -128,6 +150,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     }
     _title.dispose();
     _body.dispose();
+    _bodyFocus.dispose();
     for (final c in _items.values) {
       c.dispose();
     }
@@ -167,6 +190,30 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
       _s.update((n) => n.toText(), immediate: true);
       _body.text = _s.note.body;
     }
+  }
+
+  void _setEditing(bool editing) {
+    setState(() => _editing = editing);
+    if (editing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _bodyFocus.requestFocus();
+      });
+    } else {
+      FocusScope.of(context).unfocus();
+    }
+  }
+
+  void _toggleTask(int line) {
+    final body = NoteMarkdown.toggleTask(_s.note.body, line);
+    _body.text = body;
+    _s.update((n) => n.copyWith(body: body), immediate: true);
+  }
+
+  void _applyEdit(MarkdownEdit edit) {
+    _body.value = edit(_body.value);
+    _s.update((n) => n.copyWith(body: _body.text));
+    if (!_bodyFocus.hasFocus) _bodyFocus.requestFocus();
   }
 
   Future<void> _delete() async {
@@ -243,127 +290,198 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     final background = note.color.background(context);
     _requestPendingFocus();
 
-    return PageShortcuts(
-      // A new note focuses its text field instead.
-      autofocus: widget.noteId != null,
-      onEscape: () => Navigator.of(context).maybePop(),
-      child: Scaffold(
-        backgroundColor: background,
-        appBar: AppBar(
+    final textNote = note.kind == NoteKind.text;
+    final reading = textNote && !_editing;
+    return CallbackShortcuts(
+      bindings: {
+        if (textNote)
+          NoteEditorPage.toggleEditKey: () => _setEditing(!_editing),
+      },
+      child: PageShortcuts(
+        // A new note focuses its text field instead.
+        autofocus: widget.noteId != null,
+        onEscape: () => Navigator.of(context).maybePop(),
+        child: Scaffold(
           backgroundColor: background,
-          actions: [
-            IconButton(
-              key: NoteEditorPage.pinKey,
-              tooltip: note.isPinned ? l10n.noteUnpin : l10n.notePin,
-              isSelected: note.isPinned,
-              icon: const Icon(Icons.push_pin_outlined),
-              selectedIcon: const Icon(Icons.push_pin),
-              onPressed: _togglePin,
-            ),
-            IconButton(
-              key: NoteEditorPage.colorKey,
-              tooltip: l10n.noteColor,
-              icon: const Icon(Icons.palette_outlined),
-              onPressed: _pickColor,
-            ),
-            IconButton(
-              key: NoteEditorPage.tagsKey,
-              tooltip: l10n.noteTags,
-              icon: const Icon(Icons.label_outline),
-              onPressed: _pickTags,
-            ),
-            PopupMenuButton<_EditorMenu>(
-              key: NoteEditorPage.menuKey,
-              tooltip: l10n.moreActions,
-              onSelected: (value) => switch (value) {
-                _EditorMenu.convert => _convert(),
-                _EditorMenu.delete => unawaited(_delete()),
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: _EditorMenu.convert,
-                  child: ListTile(
-                    leading: Icon(
-                      note.kind == NoteKind.text
-                          ? Icons.checklist
-                          : Icons.notes,
-                    ),
-                    title: Text(
-                      note.kind == NoteKind.text
-                          ? l10n.noteToChecklist
-                          : l10n.noteToText,
+          appBar: AppBar(
+            backgroundColor: background,
+            actions: [
+              if (note.kind == NoteKind.text)
+                IconButton(
+                  key: NoteEditorPage.editKey,
+                  tooltip: _editing ? l10n.noteDoneEditing : l10n.noteEdit,
+                  icon: Icon(_editing ? Icons.check : Icons.edit_outlined),
+                  onPressed: () => _setEditing(!_editing),
+                ),
+              IconButton(
+                key: NoteEditorPage.pinKey,
+                tooltip: note.isPinned ? l10n.noteUnpin : l10n.notePin,
+                isSelected: note.isPinned,
+                icon: const Icon(Icons.push_pin_outlined),
+                selectedIcon: const Icon(Icons.push_pin),
+                onPressed: _togglePin,
+              ),
+              IconButton(
+                key: NoteEditorPage.colorKey,
+                tooltip: l10n.noteColor,
+                icon: const Icon(Icons.palette_outlined),
+                onPressed: _pickColor,
+              ),
+              IconButton(
+                key: NoteEditorPage.tagsKey,
+                tooltip: l10n.noteTags,
+                icon: const Icon(Icons.label_outline),
+                onPressed: _pickTags,
+              ),
+              PopupMenuButton<_EditorMenu>(
+                key: NoteEditorPage.menuKey,
+                tooltip: l10n.moreActions,
+                onSelected: (value) => switch (value) {
+                  _EditorMenu.convert => _convert(),
+                  _EditorMenu.delete => unawaited(_delete()),
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: _EditorMenu.convert,
+                    child: ListTile(
+                      leading: Icon(
+                        note.kind == NoteKind.text
+                            ? Icons.checklist
+                            : Icons.notes,
+                      ),
+                      title: Text(
+                        note.kind == NoteKind.text
+                            ? l10n.noteToChecklist
+                            : l10n.noteToText,
+                      ),
                     ),
                   ),
-                ),
-                PopupMenuItem(
-                  value: _EditorMenu.delete,
-                  child: ListTile(
-                    leading: const Icon(Icons.delete_outline),
-                    title: Text(l10n.noteDelete),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        body: Scrollbar(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSizes.editorMaxWidth,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      key: NoteEditorPage.titleKey,
-                      controller: _title,
-                      autofocus: widget.noteId == null,
-                      maxLines: null,
-                      textCapitalization: TextCapitalization.sentences,
-                      style: context.textTheme.titleLarge,
-                      decoration: _plain(l10n.noteTitleHint),
-                      onChanged: (v) =>
-                          session.update((n) => n.copyWith(title: v)),
+                  PopupMenuItem(
+                    value: _EditorMenu.delete,
+                    child: ListTile(
+                      leading: const Icon(Icons.delete_outline),
+                      title: Text(l10n.noteDelete),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (note.kind == NoteKind.text)
-                      TextField(
-                        key: NoteEditorPage.bodyKey,
-                        controller: _body,
-                        maxLines: null,
-                        minLines: 6,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
-                        style: context.textTheme.bodyLarge,
-                        decoration: _plain(l10n.noteBodyHint),
-                        onChanged: (v) =>
-                            session.update((n) => n.copyWith(body: v)),
-                      )
-                    else
-                      _buildChecklist(note),
-                    if (note.tagIds.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      _TagChips(
-                        tagIds: note.tagIds,
-                        onRemove: (id) => session.update(
-                          (n) =>
-                              n.copyWith(tagIds: n.tagIds.toSet()..remove(id)),
-                          immediate: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                child: Scrollbar(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      0,
+                      AppSpacing.lg,
+                      AppSpacing.xxl,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppSizes.editorMaxWidth,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              key: NoteEditorPage.titleKey,
+                              controller: _title,
+                              autofocus: widget.noteId == null,
+                              maxLines: null,
+                              textCapitalization: TextCapitalization.sentences,
+                              style: context.textTheme.titleLarge,
+                              readOnly: reading,
+                              decoration: _plain(l10n.noteTitleHint),
+                              onChanged: (v) =>
+                                  session.update((n) => n.copyWith(title: v)),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            if (reading)
+                              GestureDetector(
+                                key: NoteEditorPage.readViewKey,
+                                behavior: HitTestBehavior.translucent,
+                                onDoubleTap: () => _setEditing(true),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: AppSpacing.sm,
+                                  ),
+                                  child: NoteMarkdownView(
+                                    text: note.body,
+                                    onToggleTask: _toggleTask,
+                                    onOpenLink: (url) => unawaited(
+                                      ref.read(linkOpenerProvider)(url),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else if (textNote)
+                              CallbackShortcuts(
+                                bindings: {
+                                  const SingleActivator(
+                                    LogicalKeyboardKey.keyB,
+                                    control: true,
+                                  ): () =>
+                                      _applyEdit(MarkdownToolbar.bold),
+                                  const SingleActivator(
+                                    LogicalKeyboardKey.keyI,
+                                    control: true,
+                                  ): () =>
+                                      _applyEdit(MarkdownToolbar.italic),
+                                  const SingleActivator(
+                                    LogicalKeyboardKey.keyK,
+                                    control: true,
+                                  ): () => _applyEdit(
+                                    (v) => MarkdownEditing.insertLink(
+                                      v,
+                                      l10n.markdownLinkPlaceholder,
+                                    ),
+                                  ),
+                                },
+                                child: TextField(
+                                  key: NoteEditorPage.bodyKey,
+                                  controller: _body,
+                                  focusNode: _bodyFocus,
+                                  maxLines: null,
+                                  minLines: 6,
+                                  keyboardType: TextInputType.multiline,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  inputFormatters: [
+                                    ListContinuationFormatter(),
+                                  ],
+                                  style: context.textTheme.bodyLarge,
+                                  decoration: _plain(l10n.noteBodyHint),
+                                  onChanged: (v) => session.update(
+                                    (n) => n.copyWith(body: v),
+                                  ),
+                                ),
+                              )
+                            else
+                              _buildChecklist(note),
+                            if (note.tagIds.isNotEmpty) ...[
+                              const SizedBox(height: AppSpacing.lg),
+                              _TagChips(
+                                tagIds: note.tagIds,
+                                onRemove: (id) => session.update(
+                                  (n) => n.copyWith(
+                                    tagIds: n.tagIds.toSet()..remove(id),
+                                  ),
+                                  immediate: true,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
-            ),
+              if (textNote && _editing) MarkdownToolbar(onEdit: _applyEdit),
+            ],
           ),
         ),
       ),

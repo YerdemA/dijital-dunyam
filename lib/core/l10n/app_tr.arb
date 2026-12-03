@@ -2443,5 +2443,83 @@
   "feedbackCopyAddress": "Kopyala",
   "@feedbackCopyAddress": {
     "description": "Snackbar action: copy the e-mail address."
+  },
+  "noteEdit": "Düzenle",
+  "@noteEdit": {
+    "description": "Note editor: switch from reading to editing."
+  },
+  "noteDoneEditing": "Bitti",
+  "@noteDoneEditing": {
+    "description": "Note editor: finish editing and show the note formatted."
+  },
+  "noteMarkdownTick": "{item}: işaretle",
+  "@noteMarkdownTick": {
+    "description": "Screen reader label: tick a to-do box in a note.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "noteMarkdownUntick": "{item}: işareti kaldır",
+  "@noteMarkdownUntick": {
+    "description": "Screen reader label: untick a to-do box in a note.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "markdownToolbar": "Biçimlendirme",
+  "@markdownToolbar": {
+    "description": "Screen reader label of the note formatting toolbar."
+  },
+  "markdownHeading": "Başlık",
+  "@markdownHeading": {
+    "description": "Toolbar: heading (taps cycle three sizes)."
+  },
+  "markdownBold": "Kalın",
+  "@markdownBold": {
+    "description": "Toolbar: bold."
+  },
+  "markdownItalic": "İtalik",
+  "@markdownItalic": {
+    "description": "Toolbar: italic."
+  },
+  "markdownStrike": "Üstü çizili",
+  "@markdownStrike": {
+    "description": "Toolbar: strikethrough."
+  },
+  "markdownTask": "Yapılacak kutusu",
+  "@markdownTask": {
+    "description": "Toolbar: to-do box line."
+  },
+  "markdownBullet": "Madde işareti",
+  "@markdownBullet": {
+    "description": "Toolbar: bullet list."
+  },
+  "markdownOrdered": "Numaralı liste",
+  "@markdownOrdered": {
+    "description": "Toolbar: numbered list."
+  },
+  "markdownQuote": "Alıntı",
+  "@markdownQuote": {
+    "description": "Toolbar: quote."
+  },
+  "markdownLink": "Bağlantı",
+  "@markdownLink": {
+    "description": "Toolbar: link."
+  },
+  "markdownLinkPlaceholder": "bağlantı metni",
+  "@markdownLinkPlaceholder": {
+    "description": "Link text inserted when nothing is selected."
+  },
+  "markdownCode": "Kod",
+  "@markdownCode": {
+    "description": "Toolbar: inline code."
+  },
+  "markdownRule": "Ayırıcı çizgi",
+  "@markdownRule": {
+    "description": "Toolbar: divider line."
   }
 }

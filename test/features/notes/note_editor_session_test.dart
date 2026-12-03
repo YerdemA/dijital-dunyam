@@ -138,7 +138,30 @@ void main() {
       expect(note.checklist.every((i) => !i.done), isTrue);
     });
 
-    test('checklist → text: one line per non-blank item', () {
+    test('text → checklist: list markers go, ticked boxes stay ticked', () {
+      final note = Note(
+        id: 'n',
+        createdAt: now,
+        updatedAt: now,
+        body: '- [x] süt\n- [ ] ekmek\n* peynir\n2. yumurta\n**çay**',
+      ).toChecklist(id);
+      expect(note.checklist.map((i) => i.text), [
+        'süt',
+        'ekmek',
+        'peynir',
+        'yumurta',
+        '**çay**',
+      ]);
+      expect(note.checklist.map((i) => i.done), [
+        true,
+        false,
+        false,
+        false,
+        false,
+      ]);
+    });
+
+    test('checklist → text: one to-do line per non-blank item', () {
       final note = Note(
         id: 'n',
         createdAt: now,
@@ -152,7 +175,7 @@ void main() {
       ).toText();
       expect(note.kind, NoteKind.text);
       expect(note.checklist, isEmpty);
-      expect(note.body, 'süt\nekmek');
+      expect(note.body, '- [x] süt\n- [ ] ekmek');
     });
 
     test('converting to the same kind is a no-op', () {
