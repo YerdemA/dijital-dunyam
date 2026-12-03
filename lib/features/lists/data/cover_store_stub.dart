@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,4 +20,13 @@ class _NoCoverStore implements CoverStore {
 
   @override
   ImageProvider? image(String fileName) => null;
+
+  @override
+  Future<Uint8List?> read(String fileName) async => null;
+
+  @override
+  Future<Map<String, DateTime>> list() async => const {};
+
+  @override
+  Future<void> write(String fileName, Uint8List bytes) async {}
 }

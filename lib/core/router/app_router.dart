@@ -1,5 +1,6 @@
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
+import 'package:dijital_dunyam/features/auth/presentation/auth_page.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_page.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
@@ -38,7 +39,9 @@ GoRouter appRouter(Ref ref) {
     redirect: (context, state) {
       final done = ref.read(onboardingControllerProvider);
       final atWelcome = state.matchedLocation == AppRoutes.welcome;
-      if (!done && !atWelcome) return AppRoutes.welcome;
+      // Signing in is offered from the introduction's last page.
+      final signingIn = state.matchedLocation == AppRoutes.signIn;
+      if (!done && !atWelcome && !signingIn) return AppRoutes.welcome;
       if (done && atWelcome) return AppRoutes.today;
       return null;
     },
@@ -179,6 +182,11 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.settings,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AuthPage(),
       ),
       GoRoute(
         path: AppRoutes.search,

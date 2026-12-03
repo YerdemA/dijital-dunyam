@@ -1,5 +1,5 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
-import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
+import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_snapshot.dart';
@@ -44,16 +44,17 @@ class _GridSharePageState extends ConsumerState<GridSharePage> {
   Future<void> _export(String name) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final exporter = ref.read(imageExporterProvider);
+    final exporter = ref.read(fileExporterProvider);
     setState(() => _busy = true);
     try {
       final png = await GridImage.capture(_boundary);
       final result = await exporter.export(
         png,
         fileName: GridSharePage.fileName(name),
+        type: ExportFileType.png,
         dialogTitle: l10n.tableShareTitle,
       );
-      if (result == ImageExportResult.saved) {
+      if (result == FileExportResult.saved) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.tableImageSaved)));
       }
     } on Object catch (e, s) {
@@ -69,7 +70,7 @@ class _GridSharePageState extends ConsumerState<GridSharePage> {
     final l10n = context.l10n;
     final grid = ref.watch(gridProvider(widget.gridId)).value;
     final cells = ref.watch(gridCellsProvider(widget.gridId)).value;
-    final saves = ref.watch(imageExporterProvider).savesToFile;
+    final saves = ref.watch(fileExporterProvider).savesToFile;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tableShareTitle)),

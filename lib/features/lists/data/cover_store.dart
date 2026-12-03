@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 
 export 'cover_store_stub.dart' if (dart.library.io) 'cover_store_io.dart';
@@ -20,4 +22,14 @@ abstract interface class CoverStore {
 
   /// The stored image, or `null` when it is missing or not readable here.
   ImageProvider? image(String fileName);
+
+  /// The stored file's bytes (for backups), or `null` when it is missing.
+  Future<Uint8List?> read(String fileName);
+
+  /// Stored files: name → last modified (sync: orphan clean-up).
+  Future<Map<String, DateTime>> list();
+
+  /// Stores [bytes] under [fileName] (restoring a backup). An existing file
+  /// is kept: names are UUIDs, so the same name is the same image.
+  Future<void> write(String fileName, Uint8List bytes);
 }

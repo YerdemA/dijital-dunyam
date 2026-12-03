@@ -2,11 +2,14 @@ import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
-import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
+import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
+import 'package:dijital_dunyam/core/sharing/file_importer.dart';
+import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
+import 'package:dijital_dunyam/features/sync/data/sync_providers.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
@@ -23,8 +26,12 @@ class TestDeps {
     InMemorySettingsRepository? settings,
     AppDatabase? db,
     FakeCoverStore? covers,
-    FakeImageExporter? exporter,
-  }) : exporter = exporter ?? FakeImageExporter(),
+    FakeFileExporter? exporter,
+    FakeFileImporter? importer,
+    this.auth,
+    this.remote,
+  }) : exporter = exporter ?? FakeFileExporter(),
+       importer = importer ?? FakeFileImporter(),
        db = db ?? inMemoryDatabase(),
        covers = covers ?? FakeCoverStore(),
        scheduler = scheduler ?? FakeNotificationScheduler(),
@@ -40,8 +47,17 @@ class TestDeps {
 
   final FakeCoverStore covers;
 
-  /// Records exported images instead of sharing / saving them.
-  final FakeImageExporter exporter;
+  /// Records exported files instead of sharing / saving them.
+  final FakeFileExporter exporter;
+
+  /// Returns a prepared file instead of opening a picker.
+  final FakeFileImporter importer;
+
+  /// Accounts; `null` = a build without cloud (account UI hidden).
+  final FakeAuthRepository? auth;
+
+  /// The cloud for sync; `null` = no sync.
+  final FakeSyncRemote? remote;
 }
 
 /// Fresh in-memory database; streams close synchronously so widget tests
@@ -67,7 +83,10 @@ extension PumpApp on WidgetTester {
         reminderRepositoryProvider.overrideWithValue(d.reminders),
         notificationSchedulerProvider.overrideWithValue(d.scheduler),
         settingsRepositoryProvider.overrideWithValue(d.settings),
-        imageExporterProvider.overrideWithValue(d.exporter),
+        fileExporterProvider.overrideWithValue(d.exporter),
+        fileImporterProvider.overrideWithValue(d.importer),
+        authRepositoryProvider.overrideWithValue(d.auth),
+        syncRemoteProvider.overrideWithValue(d.remote),
       ],
     );
     // Same startup order as main(): stored appearance first.
@@ -76,6 +95,10 @@ extension PumpApp on WidgetTester {
     await runAsync(
       () => container.read(onboardingControllerProvider.notifier).load(),
     );
+    // Same as main(): a signed-in account owns this device's data.
+    container
+      ..read(accountDataClaimerProvider)
+      ..read(syncControllerProvider);
     await pumpWidget(
       _DisposeOnUnmount(
         container: container,

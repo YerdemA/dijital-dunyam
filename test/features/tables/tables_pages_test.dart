@@ -1,6 +1,6 @@
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
-import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
+import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/widgets/text_input_dialog.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
@@ -415,7 +415,7 @@ void main() {
   group('image export', () {
     Future<(TestDeps, Grid)> openShare(
       WidgetTester tester, {
-      FakeImageExporter? exporter,
+      FakeFileExporter? exporter,
     }) async {
       final deps = TestDeps(exporter: exporter);
       final repo = DriftGridRepository(deps.db);
@@ -474,9 +474,9 @@ void main() {
       await tester.pumpAndSettle();
       final export = deps.exporter.exports.single;
       expect(export.fileName, '9-A Ders.png');
-      expect(export.png.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+      expect(export.bytes.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
       // Width in the PNG header (big endian at byte 16).
-      final width = ByteData.sublistView(export.png).getUint32(16);
+      final width = ByteData.sublistView(export.bytes).getUint32(16);
       const logical =
           AppSizes.gridHeaderWidth +
           5 * AppSizes.gridCellWidth +
@@ -488,8 +488,8 @@ void main() {
     testWidgets('desktop: "PNG olarak kaydet" confirms the save', (
       tester,
     ) async {
-      final exporter = FakeImageExporter(savesToFile: true)
-        ..result = ImageExportResult.saved;
+      final exporter = FakeFileExporter(savesToFile: true)
+        ..result = FileExportResult.saved;
       final (deps, _) = await openShare(tester, exporter: exporter);
       expect(find.text(l10n.tableSaveAction), findsOneWidget);
       await tester.runAsync(() async {

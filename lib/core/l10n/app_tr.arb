@@ -1888,5 +1888,229 @@
   "tableImageFailed": "Görsel oluşturulamadı.",
   "@tableImageFailed": {
     "description": "Snackbar when the image export fails."
+  },
+  "backupSectionTitle": "Yedekleme",
+  "@backupSectionTitle": {
+    "description": "Settings: backup section header."
+  },
+  "backupExportTitle": "Yedeği dışa aktar",
+  "@backupExportTitle": {
+    "description": "Settings: export a backup file."
+  },
+  "backupExportSubtitle": "Tüm kayıtların ve kapak görsellerin tek bir dosyaya kaydedilir.",
+  "@backupExportSubtitle": {
+    "description": "Settings: what the backup file contains."
+  },
+  "backupImportTitle": "Yedekten geri yükle",
+  "@backupImportTitle": {
+    "description": "Settings: restore from a backup file."
+  },
+  "backupImportSubtitle": "Yedekteki kayıtlar buradakilerle birleştirilir, hiçbir şey silinmez.",
+  "@backupImportSubtitle": {
+    "description": "Settings: how a restore works (merge, no deletes)."
+  },
+  "backupFileName": "dijital-dunyam-yedek-{date}",
+  "@backupFileName": {
+    "description": "Backup file name without extension; date is yyyy-MM-dd. Lowercase ASCII, no spaces.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupShareTitle": "Dijital Dünyam yedeği",
+  "@backupShareTitle": {
+    "description": "Share sheet / save dialog title for the backup file."
+  },
+  "backupSaved": "Yedek kaydedildi.",
+  "@backupSaved": {
+    "description": "Snackbar after saving the backup file (desktop)."
+  },
+  "backupExportFailed": "Yedek oluşturulamadı.",
+  "@backupExportFailed": {
+    "description": "Snackbar when the backup cannot be created."
+  },
+  "backupRestoreTitle": "Yedek geri yüklensin mi?",
+  "@backupRestoreTitle": {
+    "description": "Restore confirmation dialog title."
+  },
+  "backupRestoreBody": "{date} tarihli bu yedekte {count} kayıt var. Kayıtlar buradakilerle birleştirilir: aynı kaydın daha yeni hali korunur, hiçbir şey silinmez.",
+  "@backupRestoreBody": {
+    "description": "Restore confirmation: backup date, number of items and how merging works.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreAction": "Geri yükle",
+  "@backupRestoreAction": {
+    "description": "Restore confirmation button."
+  },
+  "backupRestored": "{added} kayıt eklendi, {updated} kayıt güncellendi.",
+  "@backupRestored": {
+    "description": "Snackbar after a restore.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNothingNew": "Yedekteki her şey zaten burada.",
+  "@backupNothingNew": {
+    "description": "Snackbar when a restore changed nothing."
+  },
+  "backupInvalid": "Bu dosya bir Dijital Dünyam yedeği değil.",
+  "@backupInvalid": {
+    "description": "Snackbar for a file that is not a (valid) backup."
+  },
+  "backupNewer": "Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelle.",
+  "@backupNewer": {
+    "description": "Snackbar for a backup made by a newer app version."
+  },
+  "backupRestoreFailed": "Yedek geri yüklenemedi, verilerin değişmedi.",
+  "@backupRestoreFailed": {
+    "description": "Snackbar when the restore fails (nothing was changed)."
+  },
+  "accountSectionTitle": "Hesap",
+  "@accountSectionTitle": {
+    "description": "Settings: account section header."
+  },
+  "accountSignInTitle": "Giriş yap veya hesap oluştur",
+  "@accountSignInTitle": {
+    "description": "Settings: open the sign-in screen (guest)."
+  },
+  "accountSignInSubtitle": "İsteğe bağlı: verilerini telefonun ve bilgisayarın arasında eşitler.",
+  "@accountSignInSubtitle": {
+    "description": "Settings: what an account is for."
+  },
+  "accountSignOut": "Çıkış yap",
+  "@accountSignOut": {
+    "description": "Settings: sign out button."
+  },
+  "accountSignedOut": "Çıkış yapıldı. Verilerin bu cihazda duruyor.",
+  "@accountSignedOut": {
+    "description": "Snackbar after signing out."
+  },
+  "authSignInTitle": "Giriş yap",
+  "@authSignInTitle": {
+    "description": "Auth screen: sign-in mode title and button."
+  },
+  "authSignUpTitle": "Hesap oluştur",
+  "@authSignUpTitle": {
+    "description": "Auth screen: sign-up mode title and button."
+  },
+  "authIntro": "Hesap isteğe bağlıdır. Uygulama hesapsız da tam çalışır; hesap yalnızca verilerini cihazların arasında eşitlemek için kullanılır.",
+  "@authIntro": {
+    "description": "Auth screen: why and that it is optional."
+  },
+  "authEmailLabel": "E-posta",
+  "@authEmailLabel": {
+    "description": "Email field label."
+  },
+  "authPasswordLabel": "Şifre",
+  "@authPasswordLabel": {
+    "description": "Password field label."
+  },
+  "authPasswordHelper": "En az 8 karakter, harf ve rakam",
+  "@authPasswordHelper": {
+    "description": "Sign up: password rule."
+  },
+  "authShowPassword": "Şifreyi göster",
+  "@authShowPassword": {
+    "description": "Tooltip: reveal password."
+  },
+  "authHidePassword": "Şifreyi gizle",
+  "@authHidePassword": {
+    "description": "Tooltip: hide password."
+  },
+  "authEmailInvalid": "Geçerli bir e-posta adresi gir.",
+  "@authEmailInvalid": {
+    "description": "Validation: email."
+  },
+  "authPasswordEmpty": "Şifreni gir.",
+  "@authPasswordEmpty": {
+    "description": "Validation: empty password on sign in."
+  },
+  "authPasswordWeak": "Şifre en az 8 karakter olmalı, harf ve rakam içermeli.",
+  "@authPasswordWeak": {
+    "description": "Validation: weak password on sign up."
+  },
+  "authErrorInvalidCredentials": "E-posta veya şifre yanlış.",
+  "@authErrorInvalidCredentials": {
+    "description": "Sign in failed: wrong email or password."
+  },
+  "authErrorEmailInUse": "Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.",
+  "@authErrorEmailInUse": {
+    "description": "Sign up failed: email already registered."
+  },
+  "authErrorRateLimited": "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
+  "@authErrorRateLimited": {
+    "description": "Auth failed: rate limited."
+  },
+  "authErrorNetwork": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.",
+  "@authErrorNetwork": {
+    "description": "Auth failed: offline."
+  },
+  "authErrorUnknown": "Bir şeyler ters gitti. Tekrar dene.",
+  "@authErrorUnknown": {
+    "description": "Auth failed: unknown error."
+  },
+  "authSignedIn": "Giriş yapıldı.",
+  "@authSignedIn": {
+    "description": "Snackbar after sign in."
+  },
+  "authSignedUp": "Hesabın oluşturuldu.",
+  "@authSignedUp": {
+    "description": "Snackbar after sign up."
+  },
+  "welcomeSignIn": "Hesabım var, giriş yap",
+  "@welcomeSignIn": {
+    "description": "First-launch introduction, last page: sign in instead of starting as a guest."
+  },
+  "syncNow": "Şimdi eşitle",
+  "@syncNow": {
+    "description": "Account: sync now button."
+  },
+  "syncStatusNever": "Henüz eşitlenmedi.",
+  "@syncStatusNever": {
+    "description": "Account: never synced."
+  },
+  "syncStatusSyncing": "Eşitleniyor…",
+  "@syncStatusSyncing": {
+    "description": "Account: sync in progress."
+  },
+  "syncStatusLast": "Son eşitleme: {date} {time}",
+  "@syncStatusLast": {
+    "description": "Account: last successful sync.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
+  "syncStatusOffline": "Eşitlenemedi: internet bağlantısı yok. Bağlantı gelince tekrar denenecek.",
+  "@syncStatusOffline": {
+    "description": "Account: sync failed offline."
+  },
+  "syncStatusAuth": "Oturumun sona erdi. Eşitlemek için çıkış yapıp yeniden giriş yap.",
+  "@syncStatusAuth": {
+    "description": "Account: sync failed, session invalid."
+  },
+  "syncStatusError": "Eşitlenemedi. Biraz sonra tekrar denenecek.",
+  "@syncStatusError": {
+    "description": "Account: sync failed (server)."
   }
 }

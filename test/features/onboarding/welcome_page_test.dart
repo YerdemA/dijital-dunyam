@@ -43,8 +43,11 @@ void main() {
       await tapKey(tester, WelcomePage.nextKey);
       expect(find.text(l10n.welcomeTitle3), findsOneWidget);
       expect(find.text(l10n.welcomeStart), findsOneWidget);
-      final skip = tester.widget<TextButton>(find.byKey(WelcomePage.skipKey));
-      expect(skip.onPressed, isNull, reason: 'no "Atla" on the last page');
+      expect(
+        find.byKey(WelcomePage.skipKey),
+        findsNothing,
+        reason: 'no "Atla" on the last page',
+      );
 
       await tapKey(tester, WelcomePage.nextKey);
       expect(find.byType(WelcomePage), findsNothing);

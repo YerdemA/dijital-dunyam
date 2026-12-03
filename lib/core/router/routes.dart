@@ -6,6 +6,9 @@ abstract final class AppRoutes {
   static const String library = '/library';
   static const String settings = '/settings';
 
+  /// Sign in / create an account (optional; builds with a cloud only).
+  static const String signIn = '/sign-in';
+
   /// First-launch introduction.
   static const String welcome = '/welcome';
 

@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,12 +11,13 @@ import 'package:go_router/go_router.dart';
 
 /// First-launch introduction: three short pages, "Atla" anywhere, "Başla" at
 /// the end. Keyboard: → / Enter next, ← back, Esc skips.
-// TODO(auth): offer "Giriş yap" on the last page once accounts exist (Faz 6).
+/// With accounts (cloud build) the last page also offers "sign in".
 class WelcomePage extends ConsumerStatefulWidget {
   const new({super.key});
 
   static const ValueKey<String> skipKey = ValueKey('welcome.skip');
   static const ValueKey<String> nextKey = ValueKey('welcome.next');
+  static const ValueKey<String> signInKey = ValueKey('welcome.signIn');
   static ValueKey<String> pageKey(int index) => ValueKey('welcome.page.$index');
 
   static const int pageCount = 3;
@@ -45,6 +47,14 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     router.go(AppRoutes.today);
   }
 
+  /// Sign in over the introduction; once closed (signed in or not) the app
+  /// opens as after "Başla".
+  Future<void> _signIn() async {
+    if (_finishing) return;
+    await GoRouter.of(context).push<void>(AppRoutes.signIn);
+    if (mounted) await _finish();
+  }
+
   void _goTo(int page) {
     if (page < 0 || page >= WelcomePage.pageCount) return;
     _pages
@@ -62,6 +72,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
+    final hasAccounts = ref.watch(authRepositoryProvider) != null;
     final pages = [
       _WelcomeContent(
         // Three per row: 3 × 2 on every width.
@@ -144,14 +155,28 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                   alignment: AlignmentDirectional.centerEnd,
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: AnimatedOpacity(
-                      opacity: _last ? 0 : 1,
+                    child: AnimatedSwitcher(
                       duration: AppMotion.normal,
-                      child: TextButton(
-                        key: WelcomePage.skipKey,
-                        onPressed: _last ? null : () => _finish().ignore(),
-                        child: Text(l10n.welcomeSkip),
-                      ),
+                      child: _last
+                          ? (hasAccounts
+                                ? TextButton(
+                                    key: WelcomePage.signInKey,
+                                    onPressed: () => _signIn().ignore(),
+                                    child: Text(l10n.welcomeSignIn),
+                                  )
+                                // Keeps the row height when nothing shows.
+                                : Visibility.maintain(
+                                    visible: false,
+                                    child: TextButton(
+                                      onPressed: null,
+                                      child: Text(l10n.welcomeSkip),
+                                    ),
+                                  ))
+                          : TextButton(
+                              key: WelcomePage.skipKey,
+                              onPressed: () => _finish().ignore(),
+                              child: Text(l10n.welcomeSkip),
+                            ),
                     ),
                   ),
                 ),

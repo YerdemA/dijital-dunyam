@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/app.dart';
+import 'package:dijital_dunyam/core/cloud/cloud_providers.dart';
 import 'package:dijital_dunyam/core/notifications/background/background_refresh.dart';
 import 'package:dijital_dunyam/core/platform/window_setup.dart';
 import 'package:dijital_dunyam/core/theme/font_licenses.dart';
 import 'package:dijital_dunyam/core/utils/time_zones.dart';
+import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
+import 'package:dijital_dunyam/features/sync/data/sync_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,6 +28,13 @@ Future<void> main() async {
   await container.read(coverStoreProvider).init();
   // Calendar wall times need the zone database and the device zone.
   await TimeZones.init();
+  // Optional account (Faz 6): local session only, no network wait.
+  await initCloud();
+  container
+    // Signed-in account owns this device's data (guest rows join at sign in).
+    ..read(accountDataClaimerProvider)
+    // Sync with the account while the app is open (no-op without one).
+    ..read(syncControllerProvider);
 
   runApp(
     UncontrolledProviderScope(

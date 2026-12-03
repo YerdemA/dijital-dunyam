@@ -1922,12 +1922,415 @@ i1.GeneratedColumn<String> _column_60(String aliasedName) =>
       $customConstraints: 'NOT NULL DEFAULT \'\'',
       defaultValue: const i1.CustomExpression('\'\''),
     );
+
+final class Schema7 extends i0.VersionedSchema {
+  Schema7({required super.database}) : super(version: 7);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    reminders,
+    remindersMarkDirty,
+    notes,
+    notesMarkDirty,
+    tags,
+    tagsMarkDirty,
+    noteTags,
+    noteTagsMarkDirty,
+    collections,
+    collectionsMarkDirty,
+    collectionItems,
+    collectionItemsMarkDirty,
+    events,
+    eventsMarkDirty,
+    people,
+    peopleMarkDirty,
+    routines,
+    routinesMarkDirty,
+    routineLogs,
+    routineLogsMarkDirty,
+    grids,
+    gridsMarkDirty,
+    gridCells,
+    gridCellsMarkDirty,
+    gridCellsPosition,
+    routineLogsSlot,
+    routineLogsDay,
+    eventsStart,
+    collectionItemsCollection,
+    appSettings,
+  ];
+  late final Shape0 reminders = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'reminders',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger remindersMarkDirty = i1.Trigger(
+    'CREATE TRIGGER reminders_mark_dirty AFTER UPDATE OF updated_at ON reminders WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE reminders SET is_dirty = 1 WHERE id = NEW.id;END',
+    'reminders_mark_dirty',
+  );
+  late final Shape2 notes = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'notes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger notesMarkDirty = i1.Trigger(
+    'CREATE TRIGGER notes_mark_dirty AFTER UPDATE OF updated_at ON notes WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE notes SET is_dirty = 1 WHERE id = NEW.id;END',
+    'notes_mark_dirty',
+  );
+  late final Shape3 tags = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_12,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger tagsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER tags_mark_dirty AFTER UPDATE OF updated_at ON tags WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE tags SET is_dirty = 1 WHERE id = NEW.id;END',
+    'tags_mark_dirty',
+  );
+  late final Shape4 noteTags = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'note_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)', 'UNIQUE(note_id, tag_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_22,
+        _column_23,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger noteTagsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER note_tags_mark_dirty AFTER UPDATE OF updated_at ON note_tags WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE note_tags SET is_dirty = 1 WHERE id = NEW.id;END',
+    'note_tags_mark_dirty',
+  );
+  late final Shape5 collections = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'collections',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_12,
+        _column_24,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger collectionsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER collections_mark_dirty AFTER UPDATE OF updated_at ON collections WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE collections SET is_dirty = 1 WHERE id = NEW.id;END',
+    'collections_mark_dirty',
+  );
+  late final Shape6 collectionItems = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'collection_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger collectionItemsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER collection_items_mark_dirty AFTER UPDATE OF updated_at ON collection_items WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE collection_items SET is_dirty = 1 WHERE id = NEW.id;END',
+    'collection_items_mark_dirty',
+  );
+  late final Shape7 events = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'events',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_26,
+        _column_30,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_38,
+        _column_18,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger eventsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER events_mark_dirty AFTER UPDATE OF updated_at ON events WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE events SET is_dirty = 1 WHERE id = NEW.id;END',
+    'events_mark_dirty',
+  );
+  late final Shape8 people = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'people',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_12,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_30,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger peopleMarkDirty = i1.Trigger(
+    'CREATE TRIGGER people_mark_dirty AFTER UPDATE OF updated_at ON people WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE people SET is_dirty = 1 WHERE id = NEW.id;END',
+    'people_mark_dirty',
+  );
+  late final Shape9 routines = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'routines',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_12,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_18,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger routinesMarkDirty = i1.Trigger(
+    'CREATE TRIGGER routines_mark_dirty AFTER UPDATE OF updated_at ON routines WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE routines SET is_dirty = 1 WHERE id = NEW.id;END',
+    'routines_mark_dirty',
+  );
+  late final Shape10 routineLogs = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'routine_logs',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_53,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger routineLogsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER routine_logs_mark_dirty AFTER UPDATE OF updated_at ON routine_logs WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE routine_logs SET is_dirty = 1 WHERE id = NEW.id;END',
+    'routine_logs_mark_dirty',
+  );
+  late final Shape11 grids = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'grids',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_12,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger gridsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER grids_mark_dirty AFTER UPDATE OF updated_at ON grids WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE grids SET is_dirty = 1 WHERE id = NEW.id;END',
+    'grids_mark_dirty',
+  );
+  late final Shape12 gridCells = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'grid_cells',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_60,
+        _column_18,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Trigger gridCellsMarkDirty = i1.Trigger(
+    'CREATE TRIGGER grid_cells_mark_dirty AFTER UPDATE OF updated_at ON grid_cells WHEN NEW.updated_at IS NOT OLD.updated_at BEGIN UPDATE grid_cells SET is_dirty = 1 WHERE id = NEW.id;END',
+    'grid_cells_mark_dirty',
+  );
+  final i1.Index gridCellsPosition = i1.Index(
+    'grid_cells_position',
+    'CREATE UNIQUE INDEX grid_cells_position ON grid_cells (grid_id, row_id, column_id)',
+  );
+  final i1.Index routineLogsSlot = i1.Index(
+    'routine_logs_slot',
+    'CREATE UNIQUE INDEX routine_logs_slot ON routine_logs (routine_id, day, slot)',
+  );
+  final i1.Index routineLogsDay = i1.Index(
+    'routine_logs_day',
+    'CREATE INDEX routine_logs_day ON routine_logs (day)',
+  );
+  final i1.Index eventsStart = i1.Index(
+    'events_start',
+    'CREATE INDEX events_start ON events (start_at)',
+  );
+  final i1.Index collectionItemsCollection = i1.Index(
+    'collection_items_collection',
+    'CREATE INDEX collection_items_collection ON collection_items (collection_id)',
+  );
+  late final Shape1 appSettings = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(name)'],
+      columns: [_column_12, _column_13],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1956,6 +2359,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from5To6(migrator, schema);
         return 6;
+      case 6:
+        final schema = Schema7(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from6To7(migrator, schema);
+        return 7;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1968,6 +2376,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -1975,5 +2384,6 @@ i1.OnUpgrade stepByStep({
     from3To4: from3To4,
     from4To5: from4To5,
     from5To6: from5To6,
+    from6To7: from6To7,
   ),
 );

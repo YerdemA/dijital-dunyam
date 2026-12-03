@@ -7,6 +7,9 @@ import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
+import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
+import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,16 +24,23 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final hasAccounts = ref.watch(authRepositoryProvider) != null;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: Scrollbar(
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: [
+            if (hasAccounts) ...[
+              _SectionHeader(l10n.accountSectionTitle),
+              const AccountSection(),
+            ],
             _SectionHeader(l10n.appearanceSectionTitle),
             const AppearanceSection(),
             _SectionHeader(l10n.notificationsSectionTitle),
             const _NotificationSettings(),
+            _SectionHeader(l10n.backupSectionTitle),
+            const BackupSection(),
           ],
         ),
       ),

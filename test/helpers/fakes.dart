@@ -6,10 +6,13 @@ import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
-import 'package:dijital_dunyam/core/sharing/image_exporter.dart';
+import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
+import 'package:dijital_dunyam/core/sharing/file_importer.dart';
+import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
+import 'package:dijital_dunyam/features/sync/domain/sync.dart';
 import 'package:flutter/widgets.dart';
 
 /// Records what would be handed to the OS.
@@ -203,6 +206,12 @@ class FakeCoverStore implements CoverStore {
   bool failPick = false;
   final List<String> deleted = [];
 
+  /// Stored files by name (backup read/write).
+  final Map<String, Uint8List> files = {};
+
+  /// Last-modified times for [list]; files without one count as new.
+  final Map<String, DateTime> modified = {};
+
   @override
   Future<void> init() async {}
 
@@ -213,31 +222,258 @@ class FakeCoverStore implements CoverStore {
   }
 
   @override
-  Future<void> delete(String fileName) async => deleted.add(fileName);
+  Future<void> delete(String fileName) async {
+    deleted.add(fileName);
+    files.remove(fileName);
+  }
+
+  @override
+  Future<Map<String, DateTime>> list() async => {
+    for (final name in files.keys)
+      name: modified[name] ?? DateTime.now().toUtc(),
+  };
 
   @override
   ImageProvider? image(String fileName) => null;
+
+  @override
+  Future<Uint8List?> read(String fileName) async => files[fileName];
+
+  @override
+  Future<void> write(String fileName, Uint8List bytes) async =>
+      files.putIfAbsent(fileName, () => bytes);
 }
 
-/// [ImageExporter] that keeps what it was given.
-class FakeImageExporter implements ImageExporter {
+/// [FileExporter] that keeps what it was given.
+class FakeFileExporter implements FileExporter {
   new({this.savesToFile = false});
 
   @override
   final bool savesToFile;
 
   /// Next result of [export].
-  ImageExportResult result = ImageExportResult.shared;
+  FileExportResult result = FileExportResult.shared;
 
-  final List<({Uint8List png, String fileName})> exports = [];
+  final List<({Uint8List bytes, String fileName, ExportFileType type})>
+  exports = [];
 
   @override
-  Future<ImageExportResult> export(
-    Uint8List png, {
+  Future<FileExportResult> export(
+    Uint8List bytes, {
     required String fileName,
+    required ExportFileType type,
     required String dialogTitle,
   }) async {
-    exports.add((png: png, fileName: fileName));
+    exports.add((bytes: bytes, fileName: fileName, type: type));
     return result;
+  }
+}
+
+/// [FileImporter] that returns [next] (null = the user cancelled).
+class FakeFileImporter implements FileImporter {
+  Uint8List? next;
+  int picks = 0;
+
+  @override
+  Future<Uint8List?> pick({required ExportFileType type}) async {
+    picks++;
+    return next;
+  }
+}
+
+/// In-memory [AuthRepository]: [accounts] maps email → password.
+class FakeAuthRepository implements AuthRepository {
+  new({AuthUser? signedIn}) : _user = signedIn;
+
+  final Map<String, String> accounts = {};
+
+  /// Next sign in / sign up fails with this, then is cleared.
+  AuthFailure? nextFailure;
+
+  /// Completes sign in / sign up when set (to observe the busy state).
+  Completer<void>? gate;
+
+  final List<String> calls = [];
+
+  AuthUser? _user;
+  final StreamController<AuthUser?> _changes = StreamController.broadcast();
+
+  @override
+  AuthUser? get currentUser => _user;
+
+  @override
+  Stream<AuthUser?> watchUser() async* {
+    yield _user;
+    yield* _changes.stream;
+  }
+
+  void _set(AuthUser? user) {
+    _user = user;
+    _changes.add(user);
+  }
+
+  static String idFor(String email) => 'user-$email';
+
+  Future<void> _check() async {
+    await gate?.future;
+    final failure = nextFailure;
+    nextFailure = null;
+    if (failure != null) throw AuthException(failure);
+  }
+
+  @override
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    calls.add('signIn $email');
+    await _check();
+    if (accounts[email] != password) {
+      throw const AuthException(AuthFailure.invalidCredentials);
+    }
+    final user = AuthUser(id: idFor(email), email: email);
+    _set(user);
+    return user;
+  }
+
+  @override
+  Future<AuthUser> signUp({
+    required String email,
+    required String password,
+  }) async {
+    calls.add('signUp $email');
+    await _check();
+    if (accounts.containsKey(email)) {
+      throw const AuthException(AuthFailure.emailInUse);
+    }
+    accounts[email] = password;
+    final user = AuthUser(id: idFor(email), email: email);
+    _set(user);
+    return user;
+  }
+
+  @override
+  Future<void> signOut() async {
+    calls.add('signOut');
+    _set(null);
+  }
+}
+
+/// In-memory cloud with the server's rules (`supabase/migrations/`):
+/// every write gets a server time (one per call, like one transaction), an
+/// older `updated_at` never replaces a newer row, timestamps come back in
+/// Postgres format (`+00:00`).
+class FakeSyncRemote implements SyncRemote {
+  /// table → id → row (as the server stores it).
+  final Map<String, Map<String, Map<String, Object?>>> tables = {};
+
+  /// user → file name → (bytes, upload time).
+  final Map<String, Map<String, (Uint8List, DateTime)>> covers = {};
+
+  DateTime serverTime = DateTime.utc(2026, 12, 3, 12);
+
+  /// The next call throws this failure, then it is cleared.
+  SyncFailure? failNext;
+
+  int upsertCalls = 0;
+
+  static String pgTime(DateTime at) =>
+      at.toUtc().toIso8601String().replaceFirst('Z', '+00:00');
+
+  void _maybeFail() {
+    final failure = failNext;
+    failNext = null;
+    if (failure != null) throw SyncException(failure, 'fake');
+  }
+
+  DateTime _tick() =>
+      serverTime = serverTime.add(const Duration(milliseconds: 1));
+
+  /// Server rows of [table] (copies).
+  List<Map<String, Object?>> rows(String table) => [
+    for (final r in (tables[table] ?? const {}).values) {...r},
+  ];
+
+  @override
+  Future<void> upsert(String table, List<Map<String, Object?>> rows) async {
+    _maybeFail();
+    upsertCalls++;
+    final at = pgTime(_tick());
+    final stored = tables.putIfAbsent(table, () => {});
+    for (final row in rows) {
+      final id = row['id']! as String;
+      final old = stored[id];
+      if (old != null &&
+          DateTime.parse(row['updated_at']! as String)
+              .isBefore(DateTime.parse(old['updated_at']! as String))) {
+        continue;
+      }
+      stored[id] = {...row, 'server_updated_at': at};
+    }
+  }
+
+  /// Puts [row] on the server as another device would (server time [at]).
+  void put(String table, Map<String, Object?> row, {DateTime? at}) {
+    tables.putIfAbsent(table, () => {})[row['id']! as String] = {
+      ...row,
+      'server_updated_at': pgTime(at ?? _tick()),
+    };
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> changes(
+    String table, {
+    required SyncCursor? after,
+    required int limit,
+  }) async {
+    _maybeFail();
+    DateTime at(Map<String, Object?> r) =>
+        DateTime.parse(r['server_updated_at']! as String);
+    final all = rows(table)
+      ..sort((a, b) {
+        final byTime = at(a).compareTo(at(b));
+        return byTime != 0
+            ? byTime
+            : (a['id']! as String).compareTo(b['id']! as String);
+      });
+    final since = after == null ? null : DateTime.parse(after.at);
+    return all
+        .where((r) {
+          if (after == null) return true;
+          final t = at(r);
+          if (t.isAfter(since!)) return true;
+          return after.id.isNotEmpty &&
+              t.isAtSameMomentAs(since) &&
+              (r['id']! as String).compareTo(after.id) > 0;
+        })
+        .take(limit)
+        .toList();
+  }
+
+  @override
+  Future<Map<String, DateTime>> listCovers(String userId) async {
+    _maybeFail();
+    return {
+      for (final e in (covers[userId] ?? const {}).entries) e.key: e.value.$2,
+    };
+  }
+
+  @override
+  Future<void> uploadCover(String userId, String name, Uint8List bytes) async {
+    _maybeFail();
+    covers.putIfAbsent(userId, () => {})[name] = (bytes, serverTime);
+  }
+
+  @override
+  Future<Uint8List?> downloadCover(String userId, String name) async {
+    _maybeFail();
+    return covers[userId]?[name]?.$1;
+  }
+
+  @override
+  Future<void> deleteCovers(String userId, List<String> names) async {
+    _maybeFail();
+    final mine = covers[userId] ?? {};
+    names.forEach(mine.remove);
   }
 }

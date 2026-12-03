@@ -113,10 +113,12 @@ dart run build_runner build --delete-conflicting-outputs
 dart run build_runner watch --delete-conflicting-outputs
 flutter analyze
 flutter test
-flutter run -d windows
-flutter run -d <android-cihaz-id>
+flutter run -d windows --dart-define-from-file=env.json
+flutter run -d <android-cihaz-id> --dart-define-from-file=env.json
 flutter gen-l10n
 ```
+
+`env.json` olmadan uygulama bulutsuz (hesapsız) çalışır; testler ve CI böyle çalışır. Supabase komutları ve şema kuralları: `supabase/README.md`. Senkronize edilen bir tabloda Drift şeması değişirse aynı commit'te `supabase/migrations/` altına eşleşen bulut migration'ı eklenir.
 
 ## DURUM.md kuralları
 

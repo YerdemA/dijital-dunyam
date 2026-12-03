@@ -41,6 +41,8 @@ part 'app_database.g.dart';
     Grids,
     GridCells,
   ],
+  // `is_dirty` triggers for sync (schema v7).
+  include: {'sync_triggers.drift'},
 )
 class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _open());
@@ -73,8 +75,44 @@ class AppDatabase extends _$AppDatabase {
     return rows.read<bool>('found');
   }
 
+  /// Tables that leave the device (backups, cloud sync), parents before
+  /// children (foreign-key order). Device settings (`app_settings`) stay.
+  List<TableInfo<Table, Object?>> get syncedTables => [
+    reminders,
+    notes,
+    tags,
+    noteTags,
+    collections,
+    collectionItems,
+    events,
+    people,
+    routines,
+    routineLogs,
+    grids,
+    gridCells,
+  ];
+
+  /// Gives every local row to [userId] and marks the changed ones for upload
+  /// (guest data joins the account at sign-in; rows made while signed in
+  /// get their owner here too). Returns the number of rows changed.
+  ///
+  /// `updated_at` is kept: ownership is not an edit, so it must not win
+  /// over a newer copy on another device.
+  Future<int> claimLocalData(String userId) => transaction(() async {
+    var changed = 0;
+    for (final table in syncedTables) {
+      changed += await customUpdate(
+        'UPDATE "${table.actualTableName}" '
+        'SET user_id = ?, is_dirty = 1 WHERE user_id IS NOT ?',
+        variables: [Variable<String>(userId), Variable<String>(userId)],
+        updates: {table},
+      );
+    }
+    return changed;
+  });
+
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,6 +150,26 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.grids);
         await m.createTable(schema.gridCells);
         await m.createIndex(schema.gridCellsPosition);
+      },
+      // v7: sync — editing a row (new `updated_at`) marks it for upload.
+      // Existing rows keep their flag (all still 1 unless synced).
+      from6To7: (m, schema) async {
+        for (final trigger in [
+          schema.remindersMarkDirty,
+          schema.notesMarkDirty,
+          schema.tagsMarkDirty,
+          schema.noteTagsMarkDirty,
+          schema.collectionsMarkDirty,
+          schema.collectionItemsMarkDirty,
+          schema.eventsMarkDirty,
+          schema.peopleMarkDirty,
+          schema.routinesMarkDirty,
+          schema.routineLogsMarkDirty,
+          schema.gridsMarkDirty,
+          schema.gridCellsMarkDirty,
+        ]) {
+          await m.createTrigger(trigger);
+        }
       },
     ),
     beforeOpen: (details) async {

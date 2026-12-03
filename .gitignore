@@ -56,3 +56,7 @@ env.json
 *.g.dart
 *.freezed.dart
 /lib/core/l10n/generated/
+# Supabase: local secrets (database password) and CLI temp files
+supabase/.secrets
+supabase/.temp/
+supabase/.branches/

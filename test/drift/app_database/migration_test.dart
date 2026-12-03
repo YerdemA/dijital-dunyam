@@ -12,6 +12,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -223,4 +224,39 @@ void main() {
       );
     },
   );
+
+  test('migration from v6 to v7 marks edited rows for upload', () async {
+    const at = '2026-12-03T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.notes,
+          v6.NotesCompanion.insert(
+            id: '0b8c9d3e-6666-4c2a-9a55-000000000001',
+            createdAt: at,
+            updatedAt: at,
+            isDirty: const Value(0),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final before = await newDb.select(newDb.notes).getSingle();
+        expect(before.isDirty, 0, reason: 'migration keeps the flag');
+
+        await newDb
+            .update(newDb.notes)
+            .write(
+              const v7.NotesCompanion(
+                updatedAt: Value('2026-12-04T00:00:00.000Z'),
+              ),
+            );
+        expect((await newDb.select(newDb.notes).getSingle()).isDirty, 1);
+      },
+    );
+  });
 }

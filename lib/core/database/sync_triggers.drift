@@ -1,0 +1,86 @@
+-- Sync (Faz 6): any edit marks the row for upload.
+--
+-- Repositories bump `updated_at` on every change; these triggers then set
+-- `is_dirty = 1`, so no write path can forget it. Rows written from the
+-- cloud clear the flag with a second UPDATE that leaves `updated_at` alone
+-- (see `SyncEngine`), which does not fire the trigger.
+
+import '../reminders/data/reminders_table.dart';
+import '../../features/notes/data/notes_tables.dart';
+import '../../features/lists/data/lists_tables.dart';
+import '../../features/calendar/data/events_table.dart';
+import '../../features/birthdays/data/people_table.dart';
+import '../../features/routines/data/routines_tables.dart';
+import '../../features/tables/data/grids_tables.dart';
+
+CREATE TRIGGER reminders_mark_dirty AFTER UPDATE OF updated_at ON reminders
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE reminders SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER notes_mark_dirty AFTER UPDATE OF updated_at ON notes
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE notes SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER tags_mark_dirty AFTER UPDATE OF updated_at ON tags
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE tags SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER note_tags_mark_dirty AFTER UPDATE OF updated_at ON note_tags
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE note_tags SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER collections_mark_dirty AFTER UPDATE OF updated_at ON collections
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE collections SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER collection_items_mark_dirty AFTER UPDATE OF updated_at ON collection_items
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE collection_items SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER events_mark_dirty AFTER UPDATE OF updated_at ON events
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE events SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER people_mark_dirty AFTER UPDATE OF updated_at ON people
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE people SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER routines_mark_dirty AFTER UPDATE OF updated_at ON routines
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE routines SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER routine_logs_mark_dirty AFTER UPDATE OF updated_at ON routine_logs
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE routine_logs SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER grids_mark_dirty AFTER UPDATE OF updated_at ON grids
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE grids SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER grid_cells_mark_dirty AFTER UPDATE OF updated_at ON grid_cells
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE grid_cells SET is_dirty = 1 WHERE id = NEW.id;
+END;
