@@ -66,3 +66,9 @@ supabase/.branches/
 
 # Gradle output of the Android host project
 /android/build/
+
+# Internal working notes: kept locally, not published
+/CLAUDE.md
+/DURUM.md
+/docs/PLAN.md
+/docs/YOL-HARITASI.md
