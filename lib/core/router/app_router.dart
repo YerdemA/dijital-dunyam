@@ -12,6 +12,7 @@ import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart
 import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_form_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
+import 'package:dijital_dunyam/features/search/presentation/search_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
@@ -163,6 +164,11 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.settings,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SearchPage(),
       ),
     ],
   );

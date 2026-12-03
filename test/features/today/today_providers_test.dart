@@ -1,5 +1,6 @@
 import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/presentation/note_preview.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 

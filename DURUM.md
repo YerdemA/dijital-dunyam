@@ -2,19 +2,19 @@
 
 > Bu dosya her görevin başında okunur ve sonunda güncellenir. Kurallar için `CLAUDE.md` dosyasındaki "DURUM.md kuralları" bölümüne bak.
 
-**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 1/5 ✓)
+**Aktif faz:** Faz 5 — Bugün, arama, ilk açılış (Adım 2/5 ✓)
 **Son güncelleme:** 2026-12-03
 
 ## Son yapılan
 
-- 2026-12-03 — **Faz 5 / Adım 1: Bugün paneli ✓.**
-  - `features/today/presentation/today_page.dart`: tarih başlığı + kartlar: bugünkü rutinler (buradan işaretlenir, `2/3` ilerleme, biten üstü çizili), bugünkü etkinlikler (`monthOccurrencesProvider`'dan bugün), yaklaşan doğum günleri (7 gün), sabitlenmiş notlar. Boş bölüm gizli; hepsi boşsa "Rutin ekle / Etkinlik ekle" düğmeli boş durum. İçerik genişliği ≥840 px (`AppSizes.todayTwoColumnMinWidth`) ise iki sütun (rutin+etkinlik | doğum günü+not). Dokununca ilgili ekran açılır, geri gelince Bugün'e dönülür.
-  - `today_providers.dart`: `pinnedNotesProvider`, `birthdaysAhead` (`TodayPanel.birthdayWindowDays = 7`), `notePreview`.
-  - Ortaklaştırılanlar: `routines/presentation/widgets/routine_check_button.dart` (`RoutineCheckButton`, `RoutineSlotChips`; Rutinler sekmesi de bunları kullanıyor); `EmptyState`'e ikinci düğme + düğme anahtarları.
-  - ARB: `todayRoutines`, `todayEvents`, `todayBirthdays`, `todayPinnedNotes`, `todayAddRoutine`; `emptyTodayMessage` yeni metin.
-  - Şema değişmedi. Testler: 361 yeşil (+10: `today_page_test.dart` 5, `today_providers_test.dart` 5); analyze temiz.
-  - Emülatör: test verisiyle (Ilac 2 saat, Kitap, Kosu, Toplanti, Ayse bugün, Deniz yarın) tek sütun düzgün. Windows: gerçek DB boş → boş durum düzgün (veri yazılmadı). Geniş düzen widget testiyle doğrulandı.
-  - Bilinen: gece yarısı açık kalan uygulamada "bugün" bir sonraki yeniden çizimde güncellenir (Rutinler sekmesiyle aynı davranış).
+- 2026-12-03 — **Faz 5 / Adım 2: Global arama ✓.**
+  - Repository'ler: `searchPeople`, `searchRoutines`, `searchEvents` (seri bazında, en yeni başlangıç önce), `searchItems` (tüm listeler; silinmiş listenin öğeleri hariç), `searchGrids`; notlar mevcut `watchNotes(query:)`. Ortak `core/database/search_filter.dart` (`searchFilter`: her kelime `searchText`'te LIKE, Türkçe duyarsız). Boş sorgu → boş liste.
+  - Tablolar: `grids.searchText` artık ad + dolu hücre metinleri (satır/sütun etiketleri hariç); her değişiklikte (`_touch`) yeniden hesaplanır. Şema değişmedi. Satır/sütun silme/geri alma sırası buna göre düzeltildi.
+  - `features/search/presentation/`: `search_page.dart` (`/search`, kök navigator; 200 ms gecikmeli sorgu, temizle düğmesi, Esc kapatır; sonuçlar modüle göre gruplu + "N sonuç"; dokununca kayıt açılır, geri gelince sonuçlar duruyor), `search_providers.dart`.
+  - Giriş: `core/widgets/search_button.dart` Bugün, Rutinler ve Kütüphane üst çubuğunda; Ctrl+F kabuk düzeyinde (Notlar/liste ekranlarının kendi arama kutusu önceliklidir). Takvim üst çubuğu dolu olduğu için orada düğme yok (Ctrl+F çalışır).
+  - `notePreview` → `features/notes/presentation/note_preview.dart` (Bugün + arama ortak).
+  - Testler: 370 yeşil (+9: `repository_search_test.dart` 5, `search_page_test.dart` 4); analyze temiz. Emülatörde arama, sonuçtan kişi formuna gidip dönme denendi.
+  - Bilinen: bu sürümden önce hücre girilmiş tablolarda hücre metinleri ancak tablo bir sonraki değiştiğinde aranabilir olur (yalnızca emülatör test DB'si etkileniyor; Windows DB'sinde tablo yok).
 
 ## Şu an yapılan
 
@@ -24,11 +24,11 @@
 
 **Faz 5 planı — Bugün, arama, ilk açılış (onaylandı 2026-12-03; Adım 3'teki tanıtım metinleri koda geçmeden kullanıcıya onaylatılacak).** Bitti sayılır: yeni kullanıcı 2 dakikada bir rutin ve bir etkinlik ekleyebiliyor. Her adım ayrı commit:
 1. ~~**Bugün paneli:**~~ ✓ (2026-12-03) tarih başlığı; bölümler: bugünün rutinleri (buradan işaretlenir, ilerleme), bugünkü etkinlikler (saat sırası, tüm gün üstte), yaklaşan doğum günleri (7 gün), sabitlenmiş notlar. Boş bölüm gizlenir; hepsi boşsa "Rutin ekle / Etkinlik ekle" kısayollu boş durum. geniş pencerede iki sütun. Şema değişmez.
-- **Sıradaki: Adım 2 — Global arama.**
-2. **Global arama:** her sekmenin üst çubuğunda arama simgesi + Ctrl+F (kabuk düzeyi) → arama ekranı. Notlar, liste öğeleri, etkinlikler, kişiler, rutinler, tablolar (ad + hücre metinleri; `grids.searchText` doldurulur, şema değişmez) mevcut `searchText` sütunlarında Türkçe duyarsız aranır. Sonuçlar modüle göre gruplu; dokununca ilgili ekran açılır. Repository'lere `search(query)` + birim testleri.
+2. ~~**Global arama:**~~ ✓ (2026-12-03) her sekmenin üst çubuğunda arama simgesi + Ctrl+F (kabuk düzeyi) → arama ekranı. Notlar, liste öğeleri, etkinlikler, kişiler, rutinler, tablolar (ad + hücre metinleri; `grids.searchText` doldurulur, şema değişmez) mevcut `searchText` sütunlarında Türkçe duyarsız aranır. Sonuçlar modüle göre gruplu; dokununca ilgili ekran açılır. Repository'lere `search(query)` + birim testleri.
 3. **İlk açılış:** 3 ekranlı tanıtım (her şey tek yerde / hatırlatmalar ve rutinler / veriler cihazında, hesap isteğe bağlı) + Atla + "Başla". `app_settings`'te `onboardingDone`. Bildirim izni artık ilk hatırlatmalı kayıtta istenir (etkinlik, doğum günü, rutin; mevcut `ensureNotificationPermission` bağlanır — şu an yalnızca Ayarlar'dan isteniyor).
 4. **Boş durumlar + ilk deneyim cilası:** tüm boş durumların gözden geçirilmesi (tek cümle + "İlkini ekle"), Bugün'den modüllere kısayollar; bekleyen küçük işler: soğuk açılışta ilk dokunuşun yutulması, Lüks koyu SegmentedButton kontrastı.
 5. **Doğrulama:** "2 dakika" senaryosu: temiz kurulum → tanıtım → bir rutin + bir etkinlik (widget testi adım/dokunuş sayısıyla + emülatörde `pm clear` sonrası süre ölçümü); analyze + test; Android + Windows.
+- **Sıradaki: Adım 3 — İlk açılış** (önce tanıtım metinleri ve açık kararlar kullanıcıya sorulacak).
 
 **Faz 5 kararları:** doğum günü penceresi 7 gün (öneriyle ilerlendi). Açık: (1) tanıtımda "Giriş yap" Faz 6'ya kadar gizli mi (öneri: gizli); (2) verisi olan kurulumda tanıtım atlansın mı (öneri: evet); (4) bildirim izni ilk hatırlatmalı kayıtta mı (öneri: evet) — Adım 3'te tanıtım metinleriyle birlikte sorulacak.
 - Kullanıcının deneyebilecekleri (Windows): rutin bildirim düğmeleri; tabloyu "PNG olarak kaydet".
@@ -82,6 +82,7 @@
 
 ## Geçmiş
 
+- 2026-12-03 — Faz 5 / Adım 1: Bugün paneli (bugünkü rutinler işaretlenebilir, etkinlikler, 7 günlük doğum günleri, sabitlenmiş notlar, iki düğmeli boş durum, geniş pencerede iki sütun); 361 test (c4ffe8b).
 - 2026-12-03 — Faz 4 / Adım 5: tabloyu PNG olarak paylaşma (Android paylaşım menüsü, masaüstünde kaydet penceresi) ✓; Faz 4 tamamlandı (cfa05b8).
 - 2026-12-03 — Faz 4 / Adım 4: şema v6 (`grids`, `grid_cells`), Tablolar listesi, şablonlar (Ders / Spor / Boş), sabit başlıklı düzenleyici (hücre metni + rengi, satır/sütun işlemleri, zoom), Kütüphane kartı, hızlı ekle "Tablo"; 347 test.
 - 2026-12-03 — Faz 4 / Adım 3: Rutinler ekranı (bugünün rutinleri, işaretleme, seri, son 7 gün), rutin formu, hızlı ekle "Rutin", ortak `ColorSwatchButton`; 319 test; emülatör + Windows.

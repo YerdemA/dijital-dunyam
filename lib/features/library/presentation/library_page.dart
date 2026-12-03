@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/core/widgets/search_button.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
@@ -66,6 +67,7 @@ class LibraryPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.navLibrary),
         actions: [
+          const SearchButton(),
           IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.account_circle_outlined),

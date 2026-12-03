@@ -56,6 +56,88 @@
   "@todayAddRoutine": {
     "description": "Today tab empty state: button that opens the new routine form."
   },
+  "searchTooltip": "Ara",
+  "@searchTooltip": {
+    "description": "Tooltip of the app bar button that opens the global search."
+  },
+  "searchHint": "Her yerde ara",
+  "@searchHint": {
+    "description": "Hint of the global search field."
+  },
+  "searchPrompt": "Notlarda, listelerde, takvimde, doğum günlerinde, rutinlerde ve tablolarda ara.",
+  "@searchPrompt": {
+    "description": "Global search: shown before anything is typed."
+  },
+  "searchNoResults": "\"{query}\" için sonuç bulunamadı.",
+  "@searchNoResults": {
+    "description": "Global search: nothing matches.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchClear": "Temizle",
+  "@searchClear": {
+    "description": "Global search: clears the field."
+  },
+  "searchNotes": "Notlar",
+  "@searchNotes": {
+    "description": "Global search: group of notes."
+  },
+  "searchEvents": "Etkinlikler",
+  "@searchEvents": {
+    "description": "Global search: group of events."
+  },
+  "searchRoutines": "Rutinler",
+  "@searchRoutines": {
+    "description": "Global search: group of routines."
+  },
+  "searchPeople": "Doğum günleri",
+  "@searchPeople": {
+    "description": "Global search: group of people."
+  },
+  "searchItems": "Liste öğeleri",
+  "@searchItems": {
+    "description": "Global search: group of list items (books, films...)."
+  },
+  "searchTables": "Tablolar",
+  "@searchTables": {
+    "description": "Global search: group of tables."
+  },
+  "searchResultCount": "{count} sonuç",
+  "@searchResultCount": {
+    "description": "Global search: number of results in a group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchEventWhen": "{date}, {time}",
+  "@searchEventWhen": {
+    "description": "Global search: when a timed event starts.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "searchItemSubtitle": "{list} · {subtitle}",
+  "@searchItemSubtitle": {
+    "description": "Global search: list name and the item's subtitle (author, director...).",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
   "emptyRoutinesMessage": "Henüz bir rutin oluşturmadın.",
   "@emptyRoutinesMessage": {
     "description": "Empty state on the Routines tab."

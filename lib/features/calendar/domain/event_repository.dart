@@ -14,6 +14,10 @@ abstract interface class EventRepository {
 
   Future<Event?> getEvent(String id);
 
+  /// Events (whole series) whose title or note matches every term of
+  /// [query], latest start first; empty for a blank query.
+  Stream<List<Event>> searchEvents(String query);
+
   /// Throws [ArgumentError] for a blank title, an end before the start,
   /// all-day bounds that are not floating dates, an invalid [rrule] or a
   /// negative reminder. [timeZone] defaults to the device zone.

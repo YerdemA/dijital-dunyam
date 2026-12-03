@@ -34,6 +34,10 @@ abstract interface class CollectionRepository {
 
   Stream<CollectionItem?> watchItem(String id);
 
+  /// Items of every list whose title, subtitle or note matches every term of
+  /// [query], latest changed first; empty for a blank query.
+  Stream<List<CollectionItem>> searchItems(String query);
+
   Future<CollectionItem?> getItem(String id);
 
   /// Throws [ArgumentError] for a rating outside [ItemRating].

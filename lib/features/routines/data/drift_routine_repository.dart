@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/search_filter.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/utils/search_text.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
@@ -31,6 +32,15 @@ class DriftRoutineRepository implements RoutineRepository {
   @override
   Stream<List<Routine>> watchRoutines() =>
       _alive().watch().map((rows) => rows.map(_toRoutine).toList());
+
+  @override
+  Stream<List<Routine>> searchRoutines(String query) {
+    final where = searchFilter(_routines.searchText, query);
+    if (where == null) return Stream.value(const []);
+    return (_alive()..where((_) => where)).watch().map(
+      (rows) => rows.map(_toRoutine).toList(),
+    );
+  }
 
   @override
   Future<List<Routine>> getRoutines() async =>

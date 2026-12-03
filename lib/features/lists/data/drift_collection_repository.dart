@@ -1,4 +1,5 @@
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/search_filter.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/utils/search_text.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
@@ -159,6 +160,20 @@ class DriftCollectionRepository implements CollectionRepository {
       (i) => OrderingTerm.asc(i.id),
     ]);
     return select.watch().map((rows) => rows.map(_toItem).toList());
+  }
+
+  @override
+  Stream<List<CollectionItem>> searchItems(String query) {
+    final where = searchFilter(_items.searchText, query);
+    if (where == null) return Stream.value(const []);
+    return (_aliveItems()
+          ..where((_) => where)
+          ..orderBy([
+            (i) => OrderingTerm.desc(i.updatedAt),
+            (i) => OrderingTerm.asc(i.id),
+          ]))
+        .watch()
+        .map((rows) => rows.map(_toItem).toList());
   }
 
   @override

@@ -12,6 +12,10 @@ abstract interface class PersonRepository {
 
   Future<Person?> getPerson(String id);
 
+  /// People whose name or note matches every term of [query] (alphabetical;
+  /// empty for a blank query).
+  Stream<List<Person>> searchPeople(String query);
+
   /// Throws [ArgumentError] for a blank name, an invalid date
   /// (see `Birthdays.isValid`) or a negative reminder.
   Future<Person> createPerson({

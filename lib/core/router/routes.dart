@@ -6,6 +6,9 @@ abstract final class AppRoutes {
   static const String library = '/library';
   static const String settings = '/settings';
 
+  /// Global search (full screen, over the tabs).
+  static const String search = '/search';
+
   /// Notes list (inside the Library tab).
   static const String notes = '$library/notes';
 

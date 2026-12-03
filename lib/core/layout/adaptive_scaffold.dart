@@ -3,6 +3,7 @@ import 'package:dijital_dunyam/core/layout/breakpoints.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
+import 'package:dijital_dunyam/core/widgets/search_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +13,8 @@ import 'package:go_router/go_router.dart';
 /// * `600–1199`   [NavigationRail] with the "+" FAB as leading
 /// * `>= 1200`    extended rail with an extended "+ Ekle" FAB
 ///
-/// Keyboard: Ctrl+N opens quick add (Esc closes the sheet by default).
+/// Keyboard: Ctrl+N opens quick add (Esc closes the sheet by default),
+/// Ctrl+F the global search (pages with their own search field win).
 class AdaptiveScaffold extends StatelessWidget {
   const new({required this.navigationShell, super.key});
 
@@ -52,6 +54,7 @@ class AdaptiveScaffold extends StatelessWidget {
 
     return PageShortcuts(
       onNew: () => showQuickAddSheet(context),
+      onSearch: () => SearchButton.open(context),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final sizeClass = WindowSizeClass.fromWidth(constraints.maxWidth);

@@ -7,6 +7,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/empty_state.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
+import 'package:dijital_dunyam/core/widgets/search_button.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
@@ -167,6 +168,7 @@ class RoutinesPage extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.navRoutines),
           actions: [
+            const SearchButton(),
             IconButton(
               key: newRoutineKey,
               tooltip: l10n.newRoutine,

@@ -12,6 +12,10 @@ abstract interface class RoutineRepository {
 
   Future<Routine?> getRoutine(String id);
 
+  /// Routines whose name matches every term of [query] (alphabetical; empty
+  /// for a blank query).
+  Stream<List<Routine>> searchRoutines(String query);
+
   /// Throws [ArgumentError] for a blank name, weekdays outside 1–7 (or none
   /// with [RoutineFrequency.weekdays]), an interval outside
   /// 1–[RoutineSchedule.maxInterval], a time outside the day or a

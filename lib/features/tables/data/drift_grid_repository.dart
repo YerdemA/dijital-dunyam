@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/search_filter.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/utils/search_text.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
@@ -33,6 +34,15 @@ class DriftGridRepository implements GridRepository {
   @override
   Stream<List<Grid>> watchGrids() =>
       _alive().watch().map((rows) => rows.map(_toGrid).toList());
+
+  @override
+  Stream<List<Grid>> searchGrids(String query) {
+    final where = searchFilter(_grids.searchText, query);
+    if (where == null) return Stream.value(const []);
+    return (_alive()..where((_) => where)).watch().map(
+      (rows) => rows.map(_toGrid).toList(),
+    );
+  }
 
   @override
   Future<List<Grid>> getGrids() async =>
@@ -84,13 +94,7 @@ class DriftGridRepository implements GridRepository {
   @override
   Future<void> renameGrid(String id, String name) async {
     final trimmed = _checkName(name);
-    await _touch(
-      id,
-      GridsCompanion(
-        name: Value(trimmed),
-        searchText: Value(SearchText.of([trimmed])),
-      ),
-    );
+    await _touch(id, GridsCompanion(name: Value(trimmed)));
   }
 
   @override
@@ -142,7 +146,6 @@ class DriftGridRepository implements GridRepository {
         if (index < 0) throw ArgumentError.value(lineId, 'lineId');
         if (lines.length == 1) throw StateError('The last line stays');
         lines.removeAt(index);
-        await _writeLines(gridId, axis, lines);
         await (_db.update(_cells)..where(
               (c) =>
                   c.gridId.equals(gridId) &
@@ -150,6 +153,8 @@ class DriftGridRepository implements GridRepository {
                   c.deletedAt.isNull(),
             ))
             .write(_changed(GridCellsCompanion(deletedAt: Value(nowUtc()))));
+        // Last: also refreshes the search key without the removed cells.
+        await _writeLines(gridId, axis, lines);
         return index;
       });
 
@@ -164,7 +169,6 @@ class DriftGridRepository implements GridRepository {
     final lines = [...grid.lines(axis)];
     if (lines.any((l) => l.id == line.id)) return;
     lines.insert(index.clamp(0, lines.length), line);
-    await _writeLines(gridId, axis, lines);
     await (_db.update(_cells)..where(
           (c) =>
               c.gridId.equals(gridId) &
@@ -172,6 +176,7 @@ class DriftGridRepository implements GridRepository {
               c.deletedAt.isNotNull(),
         ))
         .write(_changed(const GridCellsCompanion(deletedAt: Value(null))));
+    await _writeLines(gridId, axis, lines);
   });
 
   SimpleSelectStatement<$GridCellsTable, GridCellRow> _cellsOf(String id) =>
@@ -256,11 +261,37 @@ class DriftGridRepository implements GridRepository {
         GridAxis.column => GridsCompanion(columnLines: Value(_encode(lines))),
       });
 
-  Future<void> _touch(String id, GridsCompanion changes) async {
-    await (_db.update(_grids)..where((g) => g.id.equals(id))).write(
-      changes.copyWith(updatedAt: Value(nowUtc()), isDirty: const Value(true)),
-    );
-  }
+  /// Applies [changes] and refreshes the search key (name + cell texts).
+  Future<void> _touch(String id, GridsCompanion changes) =>
+      _db.transaction(() async {
+        final update = _db.update(_grids)..where((g) => g.id.equals(id));
+        await update.write(
+          changes.copyWith(
+            updatedAt: Value(nowUtc()),
+            isDirty: const Value(true),
+          ),
+        );
+        final name =
+            await (_db.selectOnly(_grids)
+                  ..addColumns([_grids.name])
+                  ..where(_grids.id.equals(id)))
+                .map((r) => r.read(_grids.name))
+                .getSingleOrNull();
+        if (name == null) return;
+        final texts =
+            await (_db.selectOnly(_cells)
+                  ..addColumns([_cells.content])
+                  ..where(
+                    _cells.gridId.equals(id) &
+                        _cells.deletedAt.isNull() &
+                        _cells.content.equals('').not(),
+                  ))
+                .map((r) => r.read(_cells.content))
+                .get();
+        await update.write(
+          GridsCompanion(searchText: Value(SearchText.of([name, ...texts]))),
+        );
+      });
 
   static GridCellsCompanion _changed(GridCellsCompanion changes) =>
       changes.copyWith(updatedAt: Value(nowUtc()), isDirty: const Value(true));

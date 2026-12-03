@@ -11,6 +11,10 @@ abstract interface class GridRepository {
 
   Future<Grid?> getGrid(String id);
 
+  /// Tables whose name or any cell text matches every term of [query],
+  /// latest changed first; empty for a blank query.
+  Stream<List<Grid>> searchGrids(String query);
+
   /// Creates a table with one line per label. Throws [ArgumentError] for a
   /// blank name, no rows or columns, or more than [GridLimits.maxLines].
   Future<Grid> createGrid({

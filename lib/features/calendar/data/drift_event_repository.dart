@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/search_filter.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/reminders/data/source_reminders.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
@@ -53,6 +54,20 @@ class DriftEventRepository implements EventRepository {
     DateTime fromUtc,
     DateTime toUtc,
   ) async => await _toEvents(await _between(fromUtc, toUtc).get());
+
+  @override
+  Stream<List<Event>> searchEvents(String query) {
+    final where = searchFilter(_events.searchText, query);
+    if (where == null) return Stream.value(const []);
+    return (_db.select(_events)
+          ..where((e) => e.deletedAt.isNull() & where)
+          ..orderBy([
+            (e) => OrderingTerm.desc(e.startAt),
+            (e) => OrderingTerm.asc(e.id),
+          ]))
+        .watch()
+        .asyncMap(_toEvents);
+  }
 
   @override
   Stream<Event?> watchEvent(String id) => _byId(id)

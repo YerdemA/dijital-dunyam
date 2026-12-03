@@ -6,6 +6,7 @@ import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/empty_state.dart';
+import 'package:dijital_dunyam/core/widgets/search_button.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_labels.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
@@ -13,6 +14,7 @@ import 'package:dijital_dunyam/features/calendar/presentation/calendar_page_prov
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/notes/presentation/note_preview.dart';
 import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_providers.dart';
@@ -171,6 +173,7 @@ class TodayPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.navToday),
         actions: [
+          const SearchButton(),
           IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.account_circle_outlined),

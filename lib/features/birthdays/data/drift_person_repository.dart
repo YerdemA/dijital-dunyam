@@ -1,4 +1,5 @@
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/search_filter.dart';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/reminders/data/source_reminders.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
@@ -26,6 +27,13 @@ class DriftPersonRepository implements PersonRepository {
 
   @override
   Stream<List<Person>> watchPeople() => _alive().watch().asyncMap(_toPeople);
+
+  @override
+  Stream<List<Person>> searchPeople(String query) {
+    final where = searchFilter(_people.searchText, query);
+    if (where == null) return Stream.value(const []);
+    return (_alive()..where((_) => where)).watch().asyncMap(_toPeople);
+  }
 
   @override
   Future<List<Person>> getPeople() async =>
