@@ -64,11 +64,15 @@ class GridTable extends StatefulWidget {
     this.onCellLongPress,
     this.onResize,
     this.onMove,
+    this.today,
     this.scrollable = true,
     super.key,
   });
 
   final Grid grid;
+
+  /// Today's row or column (a day-based table): highlighted.
+  final ({GridAxis axis, String lineId})? today;
   final Map<(String, String), GridCell> cells;
   final double zoom;
   final bool scrollable;
@@ -102,6 +106,24 @@ class GridTable extends StatefulWidget {
 }
 
 class _GridTableState extends State<GridTable> {
+  /// Cells of today's line get a tint of the tables accent.
+  Color _todayTint(
+    BuildContext context,
+    GridLine row,
+    GridLine column,
+    Color background,
+  ) {
+    final today = widget.today;
+    if (today == null) return background;
+    final hit = switch (today.axis) {
+      GridAxis.row => row.id == today.lineId,
+      GridAxis.column => column.id == today.lineId,
+    };
+    return hit
+        ? Color.lerp(background, context.colors.tables, AppOpacity.tint)!
+        : background;
+  }
+
   /// Size shown while an edge is being dragged.
   ({String lineId, double size})? _resizing;
 
@@ -128,11 +150,14 @@ class _GridTableState extends State<GridTable> {
     Widget header(GridAxis axis, GridLine line, double base) {
       final resize = widget.onResize;
       final move = widget.onMove;
+      final today = widget.today;
       return GridHeaderBox(
         key: GridTable.headerKey(axis, line.id),
         label: line.label,
         style: style,
         axis: axis,
+        highlighted:
+            today != null && today.axis == axis && today.lineId == line.id,
         onTap: (p) => widget.onHeaderTap(axis, line, p),
         resizeKey: GridTable.resizeKey(axis, line.id),
         onResize: resize == null
@@ -212,13 +237,18 @@ class _GridTableState extends State<GridTable> {
         cell: content,
         type: column.type,
         tag: grid.tag(content?.tagId),
-        background: GridLook.cellBackground(
+        background: _todayTint(
           context,
-          style,
-          rowIndex: ar,
-          cell: content,
-          row: row,
-          column: column,
+          row,
+          column,
+          GridLook.cellBackground(
+            context,
+            style,
+            rowIndex: ar,
+            cell: content,
+            row: row,
+            column: column,
+          ),
         ),
         look: GridTextLook.of(row, column),
         semanticLabel: (text) =>
@@ -274,6 +304,18 @@ Border _gridLines(BuildContext context) {
   return Border(right: side, bottom: side);
 }
 
+/// Grid lines with an accent bar on the inner edge of today's header.
+Border _todayEdge(BuildContext context, bool isColumn) {
+  final side = BorderSide(color: context.colorScheme.outlineVariant);
+  final accent = BorderSide(
+    color: context.colors.tables,
+    width: AppSizes.selectedBorder * 2,
+  );
+  return isColumn
+      ? Border(right: side, bottom: accent)
+      : Border(right: accent, bottom: side);
+}
+
 /// Top-left corner of a table.
 class GridCorner extends StatelessWidget {
   const new({this.style = const GridStyle(), super.key});
@@ -304,9 +346,14 @@ class GridHeaderBox extends StatefulWidget {
     this.resizeKey,
     this.drag,
     this.onDrop,
+    this.highlighted = false,
     super.key,
   });
 
+  /// Today's line: an accent bar on its inner edge and "Bugün" read out.
+  final bool highlighted;
+
+  static const ValueKey<String> todayMarkKey = ValueKey('grid.header.today');
   final String label;
   final GridStyle style;
   final GridAxis axis;
@@ -358,13 +405,21 @@ class _GridHeaderBoxState extends State<GridHeaderBox> {
           : background,
       child: Semantics(
         button: tap != null,
-        label: tap == null ? widget.label : l10n.gridHeaderLabel(widget.label),
+        label: [
+          if (tap == null) widget.label else l10n.gridHeaderLabel(widget.label),
+          if (widget.highlighted) l10n.gridTodayLine,
+        ].join(', '),
         excludeSemantics: true,
         child: InkWell(
           onTapUp: tap == null ? null : (d) => tap(d.globalPosition),
           onTap: tap == null ? null : () {},
           child: DecoratedBox(
-            decoration: BoxDecoration(border: _gridLines(context)),
+            key: widget.highlighted ? GridHeaderBox.todayMarkKey : null,
+            decoration: BoxDecoration(
+              border: widget.highlighted
+                  ? _todayEdge(context, isColumn)
+                  : _gridLines(context),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xs),
               child: Center(

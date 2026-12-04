@@ -558,6 +558,14 @@ class DriftGridRepository implements GridRepository {
   });
 
   @override
+  Future<void> setShowOnToday(String gridId, {required bool show}) =>
+      _db.transaction(() async {
+        final grid = await _require(gridId);
+        final style = grid.style.copyWith(showOnToday: show);
+        await _touch(gridId, GridsCompanion(style: Value(_encodeStyle(style))));
+      });
+
+  @override
   Future<void> setTheme(
     String gridId, {
     required GridTheme theme,
@@ -767,6 +775,7 @@ class DriftGridRepository implements GridRepository {
   static String _encodeStyle(GridStyle style) => jsonEncode({
     if (style.theme != GridTheme.plain) 'theme': style.theme.name,
     if (style.headerColor case final color?) 'headerColor': color.name,
+    if (style.showOnToday) 'today': true,
     if (style.merges.isNotEmpty)
       'merges': [
         for (final m in style.merges)
@@ -784,6 +793,7 @@ class DriftGridRepository implements GridRepository {
     return GridStyle(
       theme: GridTheme.values.asNameMap()[map['theme']] ?? GridTheme.plain,
       headerColor: GridCellColor.values.asNameMap()[map['headerColor']],
+      showOnToday: map['today'] == true,
       merges: List.unmodifiable([
         for (final m
             in ((map['merges'] as List<dynamic>?) ?? const [])

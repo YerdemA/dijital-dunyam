@@ -2206,6 +2206,42 @@
   "@gridNewWeekDone": {
     "description": "Snackbar."
   },
+  "gridTodayLine": "bugün",
+  "@gridTodayLine": {
+    "description": "Screen reader: the header of today's row/column."
+  },
+  "gridShowOnToday": "Bugün ekranında göster",
+  "@gridShowOnToday": {
+    "description": "Table menu switch: list today's row/column on the Today tab."
+  },
+  "todayTableEmpty": "Bugün için bir şey yazılmamış",
+  "@todayTableEmpty": {
+    "description": "Today tab: a table's line for today is empty."
+  },
+  "gridExportPdf": "PDF olarak paylaş",
+  "@gridExportPdf": {
+    "description": "Share page button (phone)."
+  },
+  "gridSavePdf": "PDF olarak kaydet",
+  "@gridSavePdf": {
+    "description": "Share page button (desktop)."
+  },
+  "gridPrint": "Yazdır",
+  "@gridPrint": {
+    "description": "Share page button."
+  },
+  "tablePdfSaved": "PDF kaydedildi",
+  "@tablePdfSaved": {
+    "description": "Snackbar."
+  },
+  "tablePrintFailed": "Yazdırılamadı",
+  "@tablePrintFailed": {
+    "description": "Snackbar."
+  },
+  "todayOpenTable": "Tabloyu aç",
+  "@todayOpenTable": {
+    "description": "Tooltip: open the table from its Today card."
+  },
   "gridLessonRow": "{n}. ders",
   "@gridLessonRow": {
     "description": "Row label in a timetable.",

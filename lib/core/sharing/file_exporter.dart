@@ -33,6 +33,12 @@ class ExportFileType {
     extension: 'png',
   );
 
+  static const ExportFileType pdf = ExportFileType(
+    label: 'PDF',
+    mimeType: 'application/pdf',
+    extension: 'pdf',
+  );
+
   static const ExportFileType json = ExportFileType(
     label: 'JSON',
     mimeType: 'application/json',

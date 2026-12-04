@@ -251,6 +251,44 @@ abstract final class GridTemplates {
     }
   }
 
+  /// The line of a day-based table (ders, spor, yemek...) that is [day]'s
+  /// weekday: a shown column, else a row, whose label is a day name
+  /// ("Pazartesi" or "Pzt"). An axis counts only with at least two day
+  /// labels, so a lone "Cuma" column is not taken for a week.
+  static ({GridAxis axis, GridLine line})? todayLine(
+    AppLocalizations l10n,
+    Grid grid,
+    DateTime day,
+  ) {
+    final long = DateFormat.EEEE(l10n.localeName);
+    final short = DateFormat.E(l10n.localeName);
+    String norm(String s) => s.trim().toLowerCase();
+    // weekday 1 = Monday; 2024-01-01 was a Monday.
+    int? weekdayOf(String label) {
+      final l = norm(label);
+      for (var i = 0; i < DateTime.daysPerWeek; i++) {
+        final d = DateTime(2024, 1, 1 + i);
+        if (l == norm(long.format(d)) || l == norm(short.format(d))) {
+          return i + 1;
+        }
+      }
+      return null;
+    }
+
+    for (final (axis, lines) in [
+      (GridAxis.column, grid.shownColumns),
+      (GridAxis.row, grid.rows),
+    ]) {
+      final days = [for (final l in lines) (l, weekdayOf(l.label))];
+      if (days.where((d) => d.$2 != null).length < 2) continue;
+      for (final (line, weekday) in days) {
+        if (weekday == day.weekday) return (axis: axis, line: line);
+      }
+      return null;
+    }
+    return null;
+  }
+
   /// A, B, ..., Z, AA, AB, ...
   static String letter(int index) {
     const a = 65;

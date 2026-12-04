@@ -714,4 +714,17 @@ void main() {
       );
     });
   });
+  test('show on Today is kept in the style with the rest', () async {
+    final g = await timetable();
+    await repo.setTheme(g.id, theme: GridTheme.banded);
+    await repo.setShowOnToday(g.id, show: true);
+    var style = (await repo.getGrid(g.id))!.style;
+    expect(style.showOnToday, isTrue);
+    expect(style.theme, GridTheme.banded);
+    await repo.setShowOnToday(g.id, show: false);
+    style = (await repo.getGrid(g.id))!.style;
+    expect(style.showOnToday, isFalse);
+    final raw = await db.select(db.grids).getSingle();
+    expect(raw.style, isNot(contains('today')));
+  });
 }

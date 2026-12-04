@@ -122,6 +122,9 @@ abstract class GridStyle with _$GridStyle {
     /// Header color; `null` = the theme's.
     GridCellColor? headerColor,
     @Default(<GridMerge>[]) List<GridMerge> merges,
+
+    /// Today's row / column is listed on the Today tab (Faz 10.4).
+    @Default(false) bool showOnToday,
   }) = _GridStyle;
 }
 

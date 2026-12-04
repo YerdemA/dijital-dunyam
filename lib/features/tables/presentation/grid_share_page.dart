@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
@@ -22,6 +25,8 @@ class GridSharePage extends ConsumerStatefulWidget {
   final String gridId;
 
   static const ValueKey<String> exportKey = ValueKey('gridShare.export');
+  static const ValueKey<String> pdfKey = ValueKey('gridShare.pdf');
+  static const ValueKey<String> printKey = ValueKey('gridShare.print');
   static const ValueKey<String> previewKey = ValueKey('gridShare.preview');
 
   /// "9-A Ders programı.png" (characters Windows forbids replaced).
@@ -35,25 +40,62 @@ class _GridSharePageState extends ConsumerState<GridSharePage> {
   final GlobalKey _boundary = GlobalKey();
   bool _busy = false;
 
-  Future<void> _export(String name) async {
+  /// The preview as a one-page PDF.
+  Future<Uint8List> _pdf(String name) async {
+    final png = await GridImage.capture(_boundary);
+    final box = _boundary.currentContext!.findRenderObject()! as RenderBox;
+    return await ImagePdf.of(
+      png,
+      title: name,
+      pixelRatio: GridImage.ratioFor(box.size),
+    );
+  }
+
+  /// [type]: PNG (the image) or PDF.
+  Future<void> _export(String name, ExportFileType type) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final exporter = ref.read(fileExporterProvider);
     setState(() => _busy = true);
     try {
-      final png = await GridImage.capture(_boundary);
+      final bytes = type == ExportFileType.pdf
+          ? await _pdf(name)
+          : await GridImage.capture(_boundary);
       final result = await exporter.export(
-        png,
-        fileName: GridSharePage.fileName(name),
-        type: ExportFileType.png,
+        bytes,
+        fileName: type.fileName(name),
+        type: type,
         dialogTitle: l10n.tableShareTitle,
       );
       if (result == FileExportResult.saved) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.tableImageSaved)));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              type == ExportFileType.pdf
+                  ? l10n.tablePdfSaved
+                  : l10n.tableImageSaved,
+            ),
+          ),
+        );
       }
     } on Object catch (e, s) {
-      debugPrint('Table image export failed: $e\n$s');
+      debugPrint('Table export failed: $e\n$s');
       messenger.showSnackBar(SnackBar(content: Text(l10n.tableImageFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _print(String name) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final printer = ref.read(documentPrinterProvider);
+    setState(() => _busy = true);
+    try {
+      await printer.printPdf(await _pdf(name), name: name);
+    } on Object catch (e, s) {
+      debugPrint('Table print failed: $e\n$s');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.tablePrintFailed)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -104,15 +146,44 @@ class _GridSharePageState extends ConsumerState<GridSharePage> {
                       AppSpacing.lg,
                       AppSpacing.lg,
                     ),
-                    child: FilledButton.icon(
-                      key: GridSharePage.exportKey,
-                      onPressed: _busy ? null : () => _export(grid.name),
-                      icon: Icon(
-                        saves ? Icons.download_outlined : Icons.share_outlined,
-                      ),
-                      label: Text(
-                        saves ? l10n.tableSaveAction : l10n.tableShareAction,
-                      ),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        FilledButton.icon(
+                          key: GridSharePage.exportKey,
+                          onPressed: _busy
+                              ? null
+                              : () => _export(grid.name, ExportFileType.png),
+                          icon: Icon(
+                            saves
+                                ? Icons.download_outlined
+                                : Icons.share_outlined,
+                          ),
+                          label: Text(
+                            saves
+                                ? l10n.tableSaveAction
+                                : l10n.tableShareAction,
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          key: GridSharePage.pdfKey,
+                          onPressed: _busy
+                              ? null
+                              : () => _export(grid.name, ExportFileType.pdf),
+                          icon: const Icon(Icons.picture_as_pdf_outlined),
+                          label: Text(
+                            saves ? l10n.gridSavePdf : l10n.gridExportPdf,
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          key: GridSharePage.printKey,
+                          onPressed: _busy ? null : () => _print(grid.name),
+                          icon: const Icon(Icons.print_outlined),
+                          label: Text(l10n.gridPrint),
+                        ),
+                      ],
                     ),
                   ),
                 ),

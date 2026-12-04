@@ -22,6 +22,10 @@ import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/presentation/widgets/routine_check_button.dart';
+import 'package:dijital_dunyam/features/tables/data/tables_providers.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:dijital_dunyam/features/tasks/domain/task.dart';
 import 'package:dijital_dunyam/features/tasks/presentation/task_tile.dart';
 import 'package:dijital_dunyam/features/tasks/presentation/tasks_providers.dart';
@@ -58,6 +62,9 @@ class TodayPage extends ConsumerWidget {
   static ValueKey<String> personKey(String id) => ValueKey('today.person.$id');
   static ValueKey<String> noteKey(String id) => ValueKey('today.note.$id');
   static const ValueKey<String> holidayKey = ValueKey('today.holiday');
+  static ValueKey<String> tableKey(String id) => ValueKey('today.table.$id');
+  static ValueKey<String> tableCellKey(String rowId, String columnId) =>
+      ValueKey('today.tableCell.$rowId.$columnId');
 
   void _open(BuildContext context, String location) =>
       unawaited(GoRouter.of(context).push(location));
@@ -77,6 +84,13 @@ class TodayPage extends ConsumerWidget {
     final dueTasks = [
       for (final t in ref.watch(openTasksProvider).value ?? const <Task>[])
         if (t.dueDate != null && !t.dueDate!.isAfter(today)) t,
+    ];
+    // Tables that list today's row / column here (Faz 10.4).
+    final todayTables = [
+      for (final g in ref.watch(gridsProvider).value ?? const <Grid>[])
+        if (g.style.showOnToday)
+          if (GridTemplates.todayLine(l10n, g, today) case final line?)
+            (grid: g, axis: line.axis, line: line.line),
     ];
     final holidays =
         ref
@@ -188,7 +202,19 @@ class TodayPage extends ConsumerWidget {
                 ],
               );
 
-        final left = [?routineSection, ?taskSection, ?eventSection];
+        final left = [
+          ?routineSection,
+          ?taskSection,
+          ?eventSection,
+          for (final t in todayTables)
+            _TableSection(
+              key: tableKey(t.grid.id),
+              grid: t.grid,
+              axis: t.axis,
+              line: t.line,
+              onOpen: () => _open(context, AppRoutes.table(t.grid.id)),
+            ),
+        ];
         final right = [?birthdaySection, ?noteSection];
         final holidayLine = holidays.isEmpty
             ? null
@@ -397,6 +423,97 @@ class _Section extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Today's row or column of a day-based table: the other lines' cells
+/// (tick boxes can be ticked here), empty ones left out.
+class _TableSection extends ConsumerWidget {
+  const new({
+    required this.grid,
+    required this.axis,
+    required this.line,
+    required this.onOpen,
+    super.key,
+  });
+
+  final Grid grid;
+  final GridAxis axis;
+  final GridLine line;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final cells =
+        ref.watch(gridCellsProvider(grid.id)).value ??
+        const <(String, String), GridCell>{};
+    final others = axis == GridAxis.column ? grid.rows : grid.shownColumns;
+    final tiles = <Widget>[];
+    for (final other in others) {
+      final (row, column) = axis == GridAxis.column
+          ? (other, line)
+          : (line, other);
+      final cell = cells[(row.id, column.id)];
+      final tag = grid.tag(cell?.tagId);
+      final summary = [
+        ?cell?.emoji,
+        if (cell?.text case final t? when t.isNotEmpty) t,
+        ?tag?.label,
+      ].join(' ');
+      final key = TodayPage.tableCellKey(row.id, column.id);
+      final checkbox =
+          cell?.checked != null || column.type == GridCellType.checkbox;
+      if (checkbox) {
+        tiles.add(
+          CheckboxListTile(
+            key: key,
+            controlAffinity: ListTileControlAffinity.leading,
+            activeColor: context.colors.tables,
+            value: cell?.checked ?? false,
+            title: Text(other.label),
+            subtitle: summary.isEmpty ? null : Text(summary),
+            onChanged: (_) => unawaited(
+              ref
+                  .read(gridRepositoryProvider)
+                  .toggleCheck(grid.id, row.id, column.id),
+            ),
+          ),
+        );
+      } else if (summary.isNotEmpty) {
+        tiles.add(
+          ListTile(
+            key: key,
+            onTap: onOpen,
+            title: Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text(other.label),
+          ),
+        );
+      }
+    }
+    return _Section(
+      icon: grid.kind.icon,
+      title: grid.name,
+      accent: context.colors.tables,
+      trailing: IconButton(
+        tooltip: l10n.todayOpenTable,
+        icon: const Icon(Icons.open_in_new),
+        onPressed: onOpen,
+      ),
+      children: tiles.isEmpty
+          ? [
+              ListTile(
+                onTap: onOpen,
+                title: Text(
+                  l10n.todayTableEmpty,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ]
+          : tiles,
     );
   }
 }

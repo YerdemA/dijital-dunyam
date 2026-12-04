@@ -6,6 +6,7 @@ import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
+import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
@@ -297,6 +298,21 @@ class FakeFileExporter implements FileExporter {
   }) async {
     exports.add((bytes: bytes, fileName: fileName, type: type));
     return result;
+  }
+}
+
+/// [DocumentPrinter] that keeps what it was given.
+class FakeDocumentPrinter implements DocumentPrinter {
+  final List<({Uint8List pdf, String name})> printed = [];
+
+  /// Thrown by [printPdf] when set.
+  Exception? error;
+
+  @override
+  Future<bool> printPdf(Uint8List pdf, {required String name}) async {
+    if (error case final e?) throw e;
+    printed.add((pdf: pdf, name: name));
+    return true;
   }
 }
 

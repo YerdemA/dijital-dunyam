@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
+import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
@@ -70,6 +71,9 @@ class TestDeps {
   /// Returns a prepared file instead of opening a picker.
   final FakeFileImporter importer;
 
+  /// Records printed PDFs instead of opening the print dialog.
+  final FakeDocumentPrinter printer = FakeDocumentPrinter();
+
   /// Accounts; `null` = a build without cloud (account UI hidden).
   final FakeAuthRepository? auth;
 
@@ -129,6 +133,7 @@ extension PumpApp on WidgetTester {
         notificationSchedulerProvider.overrideWithValue(d.scheduler),
         settingsRepositoryProvider.overrideWithValue(d.settings),
         fileExporterProvider.overrideWithValue(d.exporter),
+        documentPrinterProvider.overrideWithValue(d.printer),
         fileImporterProvider.overrideWithValue(d.importer),
         authRepositoryProvider.overrideWithValue(d.auth),
         syncRemoteProvider.overrideWithValue(d.remote),

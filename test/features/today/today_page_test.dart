@@ -6,6 +6,8 @@ import 'package:dijital_dunyam/features/notes/data/drift_note_repository.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
+import 'package:dijital_dunyam/features/tables/data/drift_grid_repository.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -179,5 +181,67 @@ void main() {
       );
       expect(find.text(l10n.holidayOff), findsOneWidget);
     });
+  });
+  todayTest("tables: today's column is listed; boxes tick here", (
+    tester,
+  ) async {
+    final deps = TestDeps();
+    final repo = DriftGridRepository(deps.db);
+    const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+    final (chores, lessons, hidden) = (await tester.runAsync(() async {
+      final chores = await repo.createGrid(
+        name: 'Ev işleri',
+        kind: GridKind.chores,
+        rows: ['Bulaşık', 'Çöp'],
+        columns: days,
+        columnTypes: [for (final _ in days) GridCellType.checkbox],
+      );
+      await repo.setShowOnToday(chores.id, show: true);
+      final lessons = await repo.createGrid(
+        name: 'Ders programı',
+        kind: GridKind.lessons,
+        rows: ['1. ders', '2. ders', '3. ders'],
+        columns: days,
+      );
+      await repo.setCell(
+        lessons.id,
+        lessons.rows[1].id,
+        lessons.columns[2].id,
+        text: 'Kimya',
+      );
+      await repo.setCell(
+        lessons.id,
+        lessons.rows[0].id,
+        lessons.columns[1].id,
+        text: 'Salı dersi',
+      );
+      await repo.setShowOnToday(lessons.id, show: true);
+      final hidden = await repo.createGrid(
+        name: 'Gösterilmeyen',
+        kind: GridKind.lessons,
+        rows: ['1. ders'],
+        columns: days,
+      );
+      return (chores, lessons, hidden);
+    }))!;
+    await tester.pumpAppAt(desktop, deps: deps);
+
+    expect(find.byKey(TodayPage.tableKey(chores.id)), findsOneWidget);
+    expect(find.byKey(TodayPage.tableKey(lessons.id)), findsOneWidget);
+    expect(find.byKey(TodayPage.tableKey(hidden.id)), findsNothing);
+    expect(find.text('Kimya'), findsOneWidget);
+    expect(find.text('2. ders'), findsOneWidget);
+    expect(find.text('Salı dersi'), findsNothing);
+    expect(find.text('1. ders'), findsNothing, reason: 'empty today');
+
+    final box = TodayPage.tableCellKey(chores.rows[0].id, chores.columns[2].id);
+    await tester.tap(find.byKey(box));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    final cells = (await tester.runAsync(() => repo.getCells(chores.id)))!;
+    expect(cells.single.checked, isTrue);
+    expect(cells.single.columnId, chores.columns[2].id);
   });
 }

@@ -505,6 +505,45 @@ void main() {
       expect(deps.exporter.exports, hasLength(1));
       expect(find.text(l10n.tableImageSaved), findsOneWidget);
     });
+    Future<void> waitFor(WidgetTester tester, bool Function() done) =>
+        tester.runAsync(() async {
+          for (var i = 0; i < 100 && !done(); i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            await tester.pump();
+          }
+        });
+
+    testWidgets('PDF: an A4 page of the preview is shared', (tester) async {
+      final (deps, _) = await openShare(tester);
+      await tester.tap(find.byKey(GridSharePage.pdfKey));
+      await waitFor(tester, () => deps.exporter.exports.isNotEmpty);
+      await tester.pumpAndSettle();
+      final export = deps.exporter.exports.single;
+      expect(export.fileName, '9-A Ders.pdf');
+      expect(export.type, ExportFileType.pdf);
+      expect(String.fromCharCodes(export.bytes.sublist(0, 5)), '%PDF-');
+    });
+
+    testWidgets('"Yazdır" sends the PDF to the printer; failure is told', (
+      tester,
+    ) async {
+      final (deps, _) = await openShare(tester);
+      await tester.tap(find.byKey(GridSharePage.printKey));
+      await waitFor(tester, () => deps.printer.printed.isNotEmpty);
+      await tester.pumpAndSettle();
+      final printed = deps.printer.printed.single;
+      expect(printed.name, '9/A Ders');
+      expect(String.fromCharCodes(printed.pdf.sublist(0, 5)), '%PDF-');
+
+      deps.printer.error = Exception('no printer');
+      await tester.tap(find.byKey(GridSharePage.printKey));
+      await waitFor(
+        tester,
+        () => find.text(l10n.tablePrintFailed).evaluate().isNotEmpty,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.tablePrintFailed), findsOneWidget);
+    });
   });
 
   test('file names avoid characters Windows forbids', () {
@@ -942,6 +981,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(savedTemplateKey(template.id)), findsNothing);
       expect(find.text(l10n.gridMyTemplates), findsNothing);
+    });
+  });
+  group('today (10.4)', () {
+    testWidgets("today's column is marked; the Today switch is stored", (
+      tester,
+    ) async {
+      final repo = await openTables(tester);
+      final g = await createFromTemplate(tester, repo, GridKind.sport);
+      final today = GridTemplates.todayLine(l10n, g, DateTime.now())!;
+      expect(today.axis, GridAxis.column);
+      expect(
+        find.descendant(
+          of: find.byKey(GridTable.headerKey(GridAxis.column, today.line.id)),
+          matching: find.byKey(GridHeaderBox.todayMarkKey),
+        ),
+        findsOneWidget,
+      );
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.showOnTodayKey);
+      expect((await only(tester, repo)).style.showOnToday, isTrue);
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.showOnTodayKey);
+      expect((await only(tester, repo)).style.showOnToday, isFalse);
+    });
+
+    testWidgets('no day lines: no mark and no Today switch', (tester) async {
+      final repo = await openTables(tester);
+      await createFromTemplate(tester, repo, GridKind.blank);
+      expect(find.byKey(GridHeaderBox.todayMarkKey), findsNothing);
+      await tapKey(tester, GridEditorPage.menuKey);
+      expect(find.byKey(GridEditorPage.showOnTodayKey), findsNothing);
     });
   });
 }

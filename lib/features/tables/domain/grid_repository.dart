@@ -137,6 +137,9 @@ abstract interface class GridRepository {
     bool clearChecks = false,
   });
 
+  /// Lists (or stops listing) today's row / column on the Today tab.
+  Future<void> setShowOnToday(String gridId, {required bool show});
+
   /// Sets the table's theme and header color (merges are kept).
   Future<void> setTheme(
     String gridId, {

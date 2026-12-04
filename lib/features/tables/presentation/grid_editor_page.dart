@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
@@ -25,6 +27,7 @@ enum _GridMenu {
   share,
   rename,
   look,
+  today,
   tags,
   hidden,
   addRow,
@@ -65,6 +68,7 @@ class GridEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> hiddenKey = ValueKey('gridEditor.hidden');
   static const ValueKey<String> duplicateKey = ValueKey('gridEditor.duplicate');
   static const ValueKey<String> newWeekKey = ValueKey('gridEditor.newWeek');
+  static const ValueKey<String> showOnTodayKey = ValueKey('gridEditor.today');
   static const ValueKey<String> saveTemplateKey = ValueKey(
     'gridEditor.saveTemplate',
   );
@@ -653,6 +657,7 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
 
   Widget _buildEditor(Grid grid, Map<(String, String), GridCell> cells) {
     final l10n = context.l10n;
+    final todayLine = GridTemplates.todayLine(l10n, grid, clock.now());
     // "Yeni hafta" only makes sense with tick boxes.
     final hasChecks =
         grid.columns.any((c) => c.type == GridCellType.checkbox) ||
@@ -666,6 +671,9 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
         grid: grid,
         cells: cells,
         zoom: _zoom,
+        today: todayLine == null
+            ? null
+            : (axis: todayLine.axis, lineId: todayLine.line.id),
         scrollable: _pinchDistance == null,
         onCellTap: (row, column) =>
             _tapCell(grid, row, column, cells[(row.id, column.id)]),
@@ -750,6 +758,10 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                   _GridMenu.share => showGridSharePage(context, grid.id),
                   _GridMenu.rename => _rename(grid),
                   _GridMenu.look => _tableLook(grid),
+                  _GridMenu.today =>
+                    ref
+                        .read(gridRepositoryProvider)
+                        .setShowOnToday(grid.id, show: !grid.style.showOnToday),
                   _GridMenu.tags => _manageTags(grid),
                   _GridMenu.hidden => _hiddenColumns(grid),
                   _GridMenu.duplicate => _duplicate(grid),
@@ -784,6 +796,13 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                       title: Text(l10n.gridTableLook),
                     ),
                   ),
+                  if (todayLine != null)
+                    CheckedPopupMenuItem(
+                      key: GridEditorPage.showOnTodayKey,
+                      value: _GridMenu.today,
+                      checked: grid.style.showOnToday,
+                      child: Text(l10n.gridShowOnToday),
+                    ),
                   if (grid.hiddenColumns.isNotEmpty)
                     PopupMenuItem(
                       key: GridEditorPage.hiddenKey,
