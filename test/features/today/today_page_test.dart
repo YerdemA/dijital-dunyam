@@ -167,4 +167,17 @@ void main() {
     final ys = order.map((o) => o.dy).toList();
     expect(ys, [...ys]..sort());
   });
+
+  testWidgets('on a holiday, Today says which one', (tester) async {
+    await withClock(Clock.fixed(DateTime.utc(2026, 10, 29, 9)), () async {
+      await tester.pumpAppAt(phone);
+      await tester.pumpAndSettle();
+      expect(find.byKey(TodayPage.holidayKey), findsOneWidget);
+      expect(
+        find.text(l10n.todayHoliday(l10n.holidayRepublic)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.holidayOff), findsOneWidget);
+    });
+  });
 }

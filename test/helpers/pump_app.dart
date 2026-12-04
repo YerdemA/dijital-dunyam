@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
@@ -8,6 +10,7 @@ import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/calendar/data/plugin_device_calendar_source.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
@@ -38,7 +41,9 @@ class TestDeps {
     this.phoneCalendar,
     this.updates,
     AppVersion? version,
-  }) : version = version ?? const AppVersion(0, 1, 0),
+    String? religiousDays,
+  }) : religiousDays = religiousDays ?? bundledReligiousDaysJson,
+       version = version ?? const AppVersion(0, 1, 0),
        exporter = exporter ?? FakeFileExporter(),
        importer = importer ?? FakeFileImporter(),
        db = db ?? inMemoryDatabase(),
@@ -82,7 +87,17 @@ class TestDeps {
 
   /// Whether opening a link succeeds (`false` = no app for it).
   bool linksOpen = true;
+
+  /// The bundled religious days list (default: the real asset).
+  final String religiousDays;
+
+  /// Downloads of a newer list (none expected while the asset is current).
+  final FakeReligiousDaysSource religiousDaysSource = FakeReligiousDaysSource();
 }
+
+/// `assets/holidays/tr_religious.json`, read once.
+final String bundledReligiousDaysJson = File(religiousDaysAsset)
+    .readAsStringSync();
 
 /// Fresh in-memory database; streams close synchronously so widget tests
 /// do not leave timers behind.
@@ -115,6 +130,10 @@ extension PumpApp on WidgetTester {
           d.phoneCalendar ?? const NoDeviceCalendarSource(),
         ),
         updateSourceProvider.overrideWithValue(d.updates),
+        bundledReligiousDaysProvider.overrideWith(
+          (ref) async => d.religiousDays,
+        ),
+        religiousDaysSourceProvider.overrideWithValue(d.religiousDaysSource),
         currentVersionProvider.overrideWith((ref) async => d.version),
         linkOpenerProvider.overrideWithValue((url) async {
           d.openedLinks.add(url);

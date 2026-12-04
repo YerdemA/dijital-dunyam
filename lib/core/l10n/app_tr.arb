@@ -2569,5 +2569,179 @@
   "authBrowserDoneBody": "Bu sekmeyi kapatıp Şebbo'ya dönebilirsin.",
   "@authBrowserDoneBody": {
     "description": "Browser page after Google sign-in (desktop)."
+  },
+  "holidayNewYear": "Yılbaşı",
+  "@holidayNewYear": {
+    "description": "Public holiday, 1 January."
+  },
+  "holidaySovereignty": "Ulusal Egemenlik ve Çocuk Bayramı",
+  "@holidaySovereignty": {
+    "description": "Public holiday, 23 April."
+  },
+  "holidayLabour": "Emek ve Dayanışma Günü",
+  "@holidayLabour": {
+    "description": "Public holiday, 1 May."
+  },
+  "holidayYouth": "Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+  "@holidayYouth": {
+    "description": "Public holiday, 19 May."
+  },
+  "holidayDemocracy": "Demokrasi ve Millî Birlik Günü",
+  "@holidayDemocracy": {
+    "description": "Public holiday, 15 July."
+  },
+  "holidayVictory": "Zafer Bayramı",
+  "@holidayVictory": {
+    "description": "Public holiday, 30 August."
+  },
+  "holidayRepublicEve": "Cumhuriyet Bayramı Arifesi",
+  "@holidayRepublicEve": {
+    "description": "Half-day holiday, 28 October."
+  },
+  "holidayRepublic": "Cumhuriyet Bayramı",
+  "@holidayRepublic": {
+    "description": "Public holiday, 29 October."
+  },
+  "holidayRamadanFeastEve": "Ramazan Bayramı Arifesi",
+  "@holidayRamadanFeastEve": {
+    "description": "Religious day."
+  },
+  "holidayRamadanFeast": "Ramazan Bayramı",
+  "@holidayRamadanFeast": {
+    "description": "Religious feast (public holiday)."
+  },
+  "holidaySacrificeFeastEve": "Kurban Bayramı Arifesi",
+  "@holidaySacrificeFeastEve": {
+    "description": "Religious day."
+  },
+  "holidaySacrificeFeast": "Kurban Bayramı",
+  "@holidaySacrificeFeast": {
+    "description": "Religious feast (public holiday)."
+  },
+  "holidayThreeMonths": "Üç Ayların Başlangıcı",
+  "@holidayThreeMonths": {
+    "description": "Religious day."
+  },
+  "holidayRegaip": "Regaip Kandili",
+  "@holidayRegaip": {
+    "description": "Religious night."
+  },
+  "holidayMirac": "Miraç Kandili",
+  "@holidayMirac": {
+    "description": "Religious night."
+  },
+  "holidayBerat": "Berat Kandili",
+  "@holidayBerat": {
+    "description": "Religious night."
+  },
+  "holidayRamadanStart": "Ramazan Başlangıcı",
+  "@holidayRamadanStart": {
+    "description": "First day of Ramadan."
+  },
+  "holidayKadir": "Kadir Gecesi",
+  "@holidayKadir": {
+    "description": "Religious night."
+  },
+  "holidayHijriNewYear": "Hicri Yılbaşı",
+  "@holidayHijriNewYear": {
+    "description": "Religious day."
+  },
+  "holidayAshura": "Aşure Günü",
+  "@holidayAshura": {
+    "description": "Religious day."
+  },
+  "holidayMevlid": "Mevlid Kandili",
+  "@holidayMevlid": {
+    "description": "Religious night."
+  },
+  "holidayOff": "Resmi tatil",
+  "@holidayOff": {
+    "description": "A full day off by law."
+  },
+  "holidayHalfDay": "Yarım gün tatil (13.00'ten sonra)",
+  "@holidayHalfDay": {
+    "description": "Eves: off from 1 pm."
+  },
+  "holidayReligious": "Dini gün",
+  "@holidayReligious": {
+    "description": "A religious day that is not a day off."
+  },
+  "holidayNight": "Dini gün · gecesi bu akşam",
+  "@holidayNight": {
+    "description": "Kandil / Kadir: the night begins on the evening of this date."
+  },
+  "holidaysTitle": "Tatiller ve özel günler",
+  "@holidaysTitle": {
+    "description": "Upcoming holidays page title."
+  },
+  "holidaysOpen": "Tatiller",
+  "@holidaysOpen": {
+    "description": "Calendar toolbar: open upcoming holidays."
+  },
+  "holidaysNone": "Tatil ve dini günler gizli. Ayarlar > Takvim'den açabilirsin.",
+  "@holidaysNone": {
+    "description": "Upcoming holidays page when both kinds are hidden."
+  },
+  "holidaysOfficialSwitch": "Resmi tatilleri göster",
+  "@holidaysOfficialSwitch": {
+    "description": "Settings switch."
+  },
+  "holidaysOfficialSwitchSubtitle": "Ulusal bayramlar, Ramazan ve Kurban Bayramı",
+  "@holidaysOfficialSwitchSubtitle": {
+    "description": "Settings switch subtitle."
+  },
+  "holidaysReligiousSwitch": "Dini günleri göster",
+  "@holidaysReligiousSwitch": {
+    "description": "Settings switch."
+  },
+  "holidaysReligiousSwitchSubtitle": "Kandiller ve diğer dini günler (Diyanet takvimi)",
+  "@holidaysReligiousSwitchSubtitle": {
+    "description": "Settings switch subtitle."
+  },
+  "holidaysSource": "Dini günler: Diyanet İşleri Başkanlığı takvimi",
+  "@holidaysSource": {
+    "description": "Footnote on the holidays page."
+  },
+  "todayHoliday": "Bugün: {name}",
+  "@todayHoliday": {
+    "description": "Today page line on a holiday or religious day.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayFeastDay": "{name}, {day}. gün",
+  "@holidayFeastDay": {
+    "description": "Feast day: name and day number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "holidaysLongBreak": "{days} gün tatil",
+  "@holidaysLongBreak": {
+    "description": "Long weekend made by holidays and the weekend.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "holidaysBridge": "{bridge} gün izinle {days} gün tatil",
+  "@holidaysBridge": {
+    "description": "Taking workdays off joins holidays and the weekend.",
+    "placeholders": {
+      "bridge": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

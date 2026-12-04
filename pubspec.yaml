@@ -67,6 +67,7 @@ flutter:
   generate: true
 
   assets:
+    - assets/holidays/tr_religious.json
     # Shown in the app (Settings > Hakkında); same file as the web page.
     - docs/legal/gizlilik-politikasi.md
     - assets/fonts/inter/OFL.txt

@@ -10,9 +10,12 @@ import 'package:dijital_dunyam/core/widgets/search_button.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_labels.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
+import 'package:dijital_dunyam/features/calendar/domain/holidays.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holiday_labels.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_preview.dart';
 import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
@@ -45,6 +48,7 @@ class TodayPage extends ConsumerWidget {
       ValueKey('today.event.${o.event.id}.${o.start.toIso8601String()}');
   static ValueKey<String> personKey(String id) => ValueKey('today.person.$id');
   static ValueKey<String> noteKey(String id) => ValueKey('today.note.$id');
+  static const ValueKey<String> holidayKey = ValueKey('today.holiday');
 
   void _open(BuildContext context, String location) =>
       unawaited(GoRouter.of(context).push(location));
@@ -61,6 +65,11 @@ class TodayPage extends ConsumerWidget {
     );
     final people = ref.watch(peopleProvider);
     final notes = ref.watch(pinnedNotesProvider);
+    final holidays =
+        ref
+            .watch(monthHolidaysProvider(CalendarView.monthOf(today)))
+            .value?[today] ??
+        const <Holiday>[];
 
     final Widget body;
     switch ((routines, checks, events, people, notes)) {
@@ -145,20 +154,45 @@ class TodayPage extends ConsumerWidget {
 
         final left = [?routineSection, ?eventSection];
         final right = [?birthdaySection, ?noteSection];
+        final holidayLine = holidays.isEmpty
+            ? null
+            : _HolidayLine(key: holidayKey, holidays: holidays);
         body = left.isEmpty && right.isEmpty
-            ? EmptyState(
-                icon: Icons.wb_sunny_outlined,
-                message: l10n.emptyTodayMessage,
-                accentColor: context.colorScheme.primary,
-                actionLabel: l10n.todayAddRoutine,
-                actionKey: addRoutineKey,
-                onAction: () => _open(context, AppRoutes.newRoutine),
-                secondaryActionLabel: l10n.calendarAddEvent,
-                secondaryActionKey: addEventKey,
-                onSecondaryAction: () =>
-                    _open(context, AppRoutes.newEvent(today)),
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (holidayLine != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                        AppSpacing.lg,
+                        0,
+                      ),
+                      child: holidayLine,
+                    ),
+                  Expanded(
+                    child: EmptyState(
+                      icon: Icons.wb_sunny_outlined,
+                      message: l10n.emptyTodayMessage,
+                      accentColor: context.colorScheme.primary,
+                      actionLabel: l10n.todayAddRoutine,
+                      actionKey: addRoutineKey,
+                      onAction: () => _open(context, AppRoutes.newRoutine),
+                      secondaryActionLabel: l10n.calendarAddEvent,
+                      secondaryActionKey: addEventKey,
+                      onSecondaryAction: () =>
+                          _open(context, AppRoutes.newEvent(today)),
+                    ),
+                  ),
+                ],
               )
-            : _TodayLayout(today: today, left: left, right: right);
+            : _TodayLayout(
+                today: today,
+                holiday: holidayLine,
+                left: left,
+                right: right,
+              );
       case (AsyncError(:final error), _, _, _, _) ||
           (_, AsyncError(:final error), _, _, _) ||
           (_, _, AsyncError(:final error), _, _) ||
@@ -189,9 +223,17 @@ class TodayPage extends ConsumerWidget {
 /// Date heading, then the sections: one column, or two on wide windows
 /// (routines + events | birthdays + notes).
 class _TodayLayout extends StatelessWidget {
-  const new({required this.today, required this.left, required this.right});
+  const new({
+    required this.today,
+    required this.left,
+    required this.right,
+    this.holiday,
+  });
 
   final DateTime today;
+
+  /// "Bugün: Cumhuriyet Bayramı" under the date.
+  final Widget? holiday;
   final List<Widget> left;
   final List<Widget> right;
 
@@ -240,6 +282,11 @@ class _TodayLayout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     heading,
+                    if (holiday case final line?)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        child: line,
+                      ),
                     if (twoColumns)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -562,6 +609,47 @@ class _NoteTile extends StatelessWidget {
       subtitle: preview.detail == null
           ? null
           : Text(preview.detail!, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+  }
+}
+
+/// Today's holidays: "Bugün: Cumhuriyet Bayramı" with what it means.
+class _HolidayLine extends StatelessWidget {
+  const new({required this.holidays, super.key});
+
+  final List<Holiday> holidays;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final first = holidays.first;
+    return Row(
+      spacing: AppSpacing.sm,
+      children: [
+        Icon(
+          HolidayLabels.icon(first),
+          color: HolidayLabels.color(context, first),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.todayHoliday(
+                  holidays.map((h) => HolidayLabels.name(l10n, h)).join(', '),
+                ),
+                style: context.textTheme.titleMedium,
+              ),
+              Text(
+                HolidayLabels.detail(l10n, first),
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

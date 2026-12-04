@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
+import 'package:dijital_dunyam/features/calendar/data/religious_days_source.dart';
 import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
@@ -210,6 +211,14 @@ class InMemorySettingsRepository implements SettingsRepository {
   @override
   Future<void> saveHiddenPhoneCalendars(Set<String> ids) async =>
       hiddenPhoneCalendars = {...ids};
+
+  String? religiousDays;
+
+  @override
+  Future<String?> loadReligiousDays() async => religiousDays;
+
+  @override
+  Future<void> saveReligiousDays(String json) async => religiousDays = json;
 }
 
 /// Cover store without files: [pickAndStore] returns [nextPick] (or throws
@@ -653,5 +662,17 @@ class FakeUpdateSource implements UpdateSource {
   Future<AppRelease?> latest() async {
     calls++;
     return release;
+  }
+}
+
+/// [ReligiousDaysSource] that returns [next] and counts downloads.
+class FakeReligiousDaysSource implements ReligiousDaysSource {
+  String? next;
+  int fetches = 0;
+
+  @override
+  Future<String?> fetch() async {
+    fetches++;
+    return next;
   }
 }

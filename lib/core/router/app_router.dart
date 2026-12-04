@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/features/birthdays/presentation/people_page.dart'
 import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
 import 'package:dijital_dunyam/features/legal/presentation/privacy_policy_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/collection_page.dart';
@@ -192,6 +193,11 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.signIn,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AuthPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.holidays,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const HolidaysPage(),
       ),
       GoRoute(
         path: AppRoutes.privacy,

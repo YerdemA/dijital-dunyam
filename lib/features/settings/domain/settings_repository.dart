@@ -13,6 +13,12 @@ enum SettingsFlag {
 
   /// Phone calendar events are shown in the calendar (Android).
   deviceCalendarShown,
+
+  /// Public holidays are not shown (shown by default).
+  officialHolidaysHidden,
+
+  /// Religious days are not shown (shown by default).
+  religiousDaysHidden,
 }
 
 /// Device-local preferences (not synced to the cloud).
@@ -32,4 +38,9 @@ abstract interface class SettingsRepository {
   Future<Set<String>> loadHiddenPhoneCalendars();
 
   Future<void> saveHiddenPhoneCalendars(Set<String> ids);
+
+  /// A newer religious days list downloaded earlier (JSON), or `null`.
+  Future<String?> loadReligiousDays();
+
+  Future<void> saveReligiousDays(String json);
 }

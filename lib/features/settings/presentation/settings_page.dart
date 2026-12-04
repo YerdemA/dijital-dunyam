@@ -13,6 +13,7 @@ import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
 import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
 import 'package:dijital_dunyam/features/settings/presentation/feedback_tiles.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
@@ -45,8 +46,9 @@ class SettingsPage extends ConsumerWidget {
             ],
             _SectionHeader(l10n.appearanceSectionTitle),
             const AppearanceSection(),
+            _SectionHeader(l10n.calendarSectionTitle),
+            const HolidaySwitches(),
             if (ref.watch(deviceCalendarSourceProvider).isAvailable) ...[
-              _SectionHeader(l10n.calendarSectionTitle),
               const DeviceCalendarSwitch(),
               const PhoneCalendarsTile(),
             ],

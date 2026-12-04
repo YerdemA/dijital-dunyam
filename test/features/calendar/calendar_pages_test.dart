@@ -6,7 +6,9 @@ import 'package:dijital_dunyam/features/calendar/domain/recurrence_spec.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/recurrence_sheet.dart';
+import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -306,5 +308,49 @@ void main() {
     expect(find.text(l10n.newEvent), findsOneWidget);
     expect(find.text('20 Ara 2026 Paz'), findsNWidgets(2));
     expect(find.text('09:00'), findsOneWidget);
+  });
+
+  group('holidays', () {
+    calendarTest('a religious day shows in the agenda', (tester) async {
+      await openCalendar(tester);
+      await tester.tap(
+        find.byKey(CalendarPage.dayKey(DateTime.utc(2026, 12, 10))),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.holidayRegaip), findsOneWidget);
+      expect(find.text(l10n.holidayNight), findsOneWidget);
+    });
+
+    calendarTest('hidden religious days stay out of the agenda', (
+      tester,
+    ) async {
+      final deps = TestDeps();
+      deps.settings.flags[SettingsFlag.religiousDaysHidden] = true;
+      await tester.pumpAppAt(phone, deps: deps);
+      await tester.tap(find.text(l10n.navCalendar));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(CalendarPage.dayKey(DateTime.utc(2026, 12, 10))),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.holidayRegaip), findsNothing);
+    });
+
+    calendarTest('the holidays page lists the year with long weekends', (
+      tester,
+    ) async {
+      await openCalendar(tester);
+      await tester.tap(find.byKey(CalendarPage.holidaysKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(HolidaysPage), findsOneWidget);
+      expect(find.text(l10n.holidayRegaip), findsOneWidget);
+      // 1 January 2027 is a Friday: three days off.
+      await tester.scrollUntilVisible(
+        find.text(l10n.holidayNewYear),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text(l10n.holidaysLongBreak(3)), findsOneWidget);
+    });
   });
 }

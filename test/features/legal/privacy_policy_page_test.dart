@@ -39,6 +39,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.byKey(SettingsPage.privacyKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.privacyKey));
     await tester.pump(const Duration(milliseconds: 400));
     await waitForText(tester, 'Veri sorumlusu');

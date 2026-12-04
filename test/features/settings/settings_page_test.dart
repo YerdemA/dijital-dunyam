@@ -2,6 +2,8 @@ import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/presentation/notification_permission_sheet.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
+import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +45,8 @@ void main() {
     tester,
   ) async {
     final deps = await openSettings(tester);
+    await tester.ensureVisible(find.byKey(SettingsPage.testButtonKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();
     expect(find.text(l10n.testNotificationScheduled), findsOneWidget);
@@ -72,6 +76,8 @@ void main() {
       findsOneWidget,
     );
 
+    await tester.ensureVisible(find.byKey(SettingsPage.testButtonKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();
     expect(find.byType(NotificationPermissionSheet), findsOneWidget);
@@ -97,6 +103,8 @@ void main() {
         ),
       ),
     );
+    await tester.ensureVisible(find.byKey(SettingsPage.testButtonKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.permissionSheetLater));
@@ -104,5 +112,13 @@ void main() {
     expect(deps.scheduler.permissionRequests, 0);
     // The reminder is still saved; it will fire once permission is given.
     expect(await deps.reminders.getAll(), hasLength(1));
+  });
+
+  testWidgets('holiday switches are kept on this device', (tester) async {
+    final deps = await openSettings(tester);
+    await tester.tap(find.byKey(HolidaySwitches.religiousKey));
+    await tester.pumpAndSettle();
+    expect(deps.settings.flags[SettingsFlag.religiousDaysHidden], isTrue);
+    expect(deps.settings.flags[SettingsFlag.officialHolidaysHidden], isNull);
   });
 }

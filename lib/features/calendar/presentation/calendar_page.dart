@@ -11,12 +11,15 @@ import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
+import 'package:dijital_dunyam/features/calendar/domain/holidays.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holiday_labels.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +35,7 @@ class CalendarPage extends ConsumerStatefulWidget {
   static const ValueKey<String> previousKey = ValueKey('calendar.previous');
   static const ValueKey<String> nextKey = ValueKey('calendar.next');
   static const ValueKey<String> todayKey = ValueKey('calendar.today');
+  static const ValueKey<String> holidaysKey = ValueKey('calendar.holidays');
   static const ValueKey<String> newEventKey = ValueKey('calendar.newEvent');
   static const ValueKey<String> agendaAddKey = ValueKey('calendar.agendaAdd');
 
@@ -200,6 +204,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 icon: const Icon(Icons.chevron_right),
                 onPressed: () => _showMonth(_pageOf(_month) + 1),
               ),
+              IconButton(
+                key: CalendarPage.holidaysKey,
+                tooltip: l10n.holidaysOpen,
+                icon: const Icon(Icons.celebration_outlined),
+                onPressed: () => context.push(AppRoutes.holidays),
+              ),
               TextButton(
                 key: CalendarPage.todayKey,
                 onPressed: () => _select(_today),
@@ -328,6 +338,7 @@ class _MonthGrid extends ConsumerWidget {
     final birthdays =
         ref.watch(monthBirthdaysProvider(month)).value ?? const {};
     final phone = ref.watch(monthDeviceEventsProvider(month)).value ?? const {};
+    final holidays = ref.watch(monthHolidaysProvider(month)).value ?? const {};
     final birthdayColor = context.colors.birthdays;
     final phoneColor = context.colorScheme.outline;
     final days = CalendarView.gridDays(month);
@@ -346,7 +357,12 @@ class _MonthGrid extends ConsumerWidget {
                       inMonth: day.month == month.month,
                       selected: day == selected,
                       today: day == today,
+                      dayOff: (holidays[day] ?? const <Holiday>[]).any(
+                        (h) => h.dayOff == DayOff.full,
+                      ),
                       dots: [
+                        for (final h in holidays[day] ?? const <Holiday>[])
+                          HolidayLabels.color(context, h),
                         for (final _ in birthdays[day] ?? const <Person>[])
                           birthdayColor,
                         for (final o in byDay[day] ?? const <EventOccurrence>[])
@@ -373,6 +389,7 @@ class _DayCell extends StatelessWidget {
     required this.today,
     required this.dots,
     required this.onTap,
+    this.dayOff = false,
     super.key,
   });
 
@@ -383,7 +400,10 @@ class _DayCell extends StatelessWidget {
   final bool selected;
   final bool today;
 
-  /// Marker colors: birthdays first, then events.
+  /// A public holiday: the number is shown in the holiday color.
+  final bool dayOff;
+
+  /// Marker colors: holidays, birthdays, then events.
   final List<Color> dots;
   final VoidCallback onTap;
 
@@ -396,6 +416,8 @@ class _DayCell extends StatelessWidget {
       textColor = scheme.onPrimary;
     } else if (today) {
       textColor = accent;
+    } else if (dayOff && inMonth) {
+      textColor = scheme.error;
     } else {
       textColor = inMonth ? scheme.onSurface : scheme.outline;
     }
@@ -487,6 +509,11 @@ class _Agenda extends ConsumerWidget {
             .watch(monthDeviceEventsProvider(CalendarView.monthOf(day)))
             .value?[day] ??
         const <DeviceEvent>[];
+    final holidays =
+        ref
+            .watch(monthHolidaysProvider(CalendarView.monthOf(day)))
+            .value?[day] ??
+        const <Holiday>[];
 
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -510,6 +537,7 @@ class _Agenda extends ConsumerWidget {
         children: [
           header,
           const DeviceCalendarPrompt(),
+          for (final h in holidays) HolidayTile(holiday: h),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
@@ -539,6 +567,7 @@ class _Agenda extends ConsumerWidget {
         children: [
           header,
           const DeviceCalendarPrompt(),
+          for (final h in holidays) HolidayTile(holiday: h),
           for (final person in people)
             ListTile(
               key: CalendarPage.birthdayKey(person.id),

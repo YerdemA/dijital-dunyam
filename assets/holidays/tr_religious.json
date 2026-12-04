@@ -1,0 +1,344 @@
+{
+ "version": 1,
+ "source": "Diyanet İşleri Başkanlığı, Dinî Günler (vakithesaplama.diyanet.gov.tr)",
+ "firstYear": 2026,
+ "lastYear": 2031,
+ "days": [
+  {
+   "date": "2026-01-15",
+   "kind": "mirac"
+  },
+  {
+   "date": "2026-02-02",
+   "kind": "berat"
+  },
+  {
+   "date": "2026-02-19",
+   "kind": "ramadanStart"
+  },
+  {
+   "date": "2026-03-16",
+   "kind": "kadir"
+  },
+  {
+   "date": "2026-03-19",
+   "kind": "ramadanFeastEve"
+  },
+  {
+   "date": "2026-03-20",
+   "kind": "ramadanFeast",
+   "length": 3
+  },
+  {
+   "date": "2026-05-26",
+   "kind": "sacrificeFeastEve"
+  },
+  {
+   "date": "2026-05-27",
+   "kind": "sacrificeFeast",
+   "length": 4
+  },
+  {
+   "date": "2026-06-16",
+   "kind": "hijriNewYear"
+  },
+  {
+   "date": "2026-06-25",
+   "kind": "ashura"
+  },
+  {
+   "date": "2026-08-24",
+   "kind": "mevlid"
+  },
+  {
+   "date": "2026-12-10",
+   "kind": "regaip"
+  },
+  {
+   "date": "2026-12-10",
+   "kind": "threeMonths"
+  },
+  {
+   "date": "2027-01-04",
+   "kind": "mirac"
+  },
+  {
+   "date": "2027-01-22",
+   "kind": "berat"
+  },
+  {
+   "date": "2027-02-08",
+   "kind": "ramadanStart"
+  },
+  {
+   "date": "2027-03-05",
+   "kind": "kadir"
+  },
+  {
+   "date": "2027-03-08",
+   "kind": "ramadanFeastEve"
+  },
+  {
+   "date": "2027-03-09",
+   "kind": "ramadanFeast",
+   "length": 3
+  },
+  {
+   "date": "2027-05-15",
+   "kind": "sacrificeFeastEve"
+  },
+  {
+   "date": "2027-05-16",
+   "kind": "sacrificeFeast",
+   "length": 4
+  },
+  {
+   "date": "2027-06-06",
+   "kind": "hijriNewYear"
+  },
+  {
+   "date": "2027-06-15",
+   "kind": "ashura"
+  },
+  {
+   "date": "2027-08-13",
+   "kind": "mevlid"
+  },
+  {
+   "date": "2027-11-29",
+   "kind": "threeMonths"
+  },
+  {
+   "date": "2027-12-02",
+   "kind": "regaip"
+  },
+  {
+   "date": "2027-12-24",
+   "kind": "mirac"
+  },
+  {
+   "date": "2028-01-11",
+   "kind": "berat"
+  },
+  {
+   "date": "2028-01-28",
+   "kind": "ramadanStart"
+  },
+  {
+   "date": "2028-02-22",
+   "kind": "kadir"
+  },
+  {
+   "date": "2028-02-25",
+   "kind": "ramadanFeastEve"
+  },
+  {
+   "date": "2028-02-26",
+   "kind": "ramadanFeast",
+   "length": 3
+  },
+  {
+   "date": "2028-05-04",
+   "kind": "sacrificeFeastEve"
+  },
+  {
+   "date": "2028-05-05",
+   "kind": "sacrificeFeast",
+   "length": 4
+  },
+  {
+   "date": "2028-05-25",
+   "kind": "hijriNewYear"
+  },
+  {
+   "date": "2028-06-03",
+   "kind": "ashura"
+  },
+  {
+   "date": "2028-08-02",
+   "kind": "mevlid"
+  },
+  {
+   "date": "2028-11-18",
+   "kind": "threeMonths"
+  },
+  {
+   "date": "2028-11-23",
+   "kind": "regaip"
+  },
+  {
+   "date": "2028-12-13",
+   "kind": "mirac"
+  },
+  {
+   "date": "2028-12-30",
+   "kind": "berat"
+  },
+  {
+   "date": "2029-01-16",
+   "kind": "ramadanStart"
+  },
+  {
+   "date": "2029-02-10",
+   "kind": "kadir"
+  },
+  {
+   "date": "2029-02-13",
+   "kind": "ramadanFeastEve"
+  },
+  {
+   "date": "2029-02-14",
+   "kind": "ramadanFeast",
+   "length": 3
+  },
+  {
+   "date": "2029-04-23",
+   "kind": "sacrificeFeastEve"
+  },
+  {
+   "date": "2029-04-24",
+   "kind": "sacrificeFeast",
+   "length": 4
+  },
+  {
+   "date": "2029-05-14",
+   "kind": "hijriNewYear"
+  },
+  {
+   "date": "2029-05-23",
+   "kind": "ashura"
+  },
+  {
+   "date": "2029-07-23",
+   "kind": "mevlid"
+  },
+  {
+   "date": "2029-11-07",
+   "kind": "threeMonths"
+  },
+  {
+   "date": "2029-11-08",
+   "kind": "regaip"
+  },
+  {
+   "date": "2029-12-02",
+   "kind": "mirac"
+  },
+  {
+   "date": "2029-12-20",
+   "kind": "berat"
+  },
+  {
+   "date": "2030-01-05",
+   "kind": "ramadanStart"
+  },
+  {
+   "date": "2030-01-30",
+   "kind": "kadir"
+  },
+  {
+   "date": "2030-02-03",
+   "kind": "ramadanFeastEve"
+  },
+  {
+   "date": "2030-02-04",
+   "kind": "ramadanFeast",
+   "length": 3
+  },
+  {
+   "date": "2030-04-12",
+   "kind": "sacrificeFeastEve"
+  },
+  {
+   "date": "2030-04-13",
+   "kind": "sacrificeFeast",
+   "length": 4
+  },
+  {
+   "date": "2030-05-03",
+   "kind": "hijriNewYear"
+  },
+  {
+   "date": "2030-05-12",
+   "kind": "ashura"
+  },
+  {
+   "date": "2030-07-12",
+   "kind": "mevlid"
+  },
+  {
+   "date": "2030-10-28",
+   "kind": "threeMonths"
+  },
+  {
+   "date": "2030-10-31",
+   "kind": "regaip"
+  },
+  {
+   "date": "2030-11-22",
+   "kind": "mirac"
+  },
+  {
+   "date": "2030-12-09",
+   "kind": "berat"
+  },
+  {
+   "date": "2030-12-26",
+   "kind": "ramadanStart"
+  },
+  {
+   "date": "2031-01-20",
+   "kind": "kadir"
+  },
+  {
+   "date": "2031-01-23",
+   "kind": "ramadanFeastEve"
+  },
+  {
+   "date": "2031-01-24",
+   "kind": "ramadanFeast",
+   "length": 3
+  },
+  {
+   "date": "2031-04-01",
+   "kind": "sacrificeFeastEve"
+  },
+  {
+   "date": "2031-04-02",
+   "kind": "sacrificeFeast",
+   "length": 4
+  },
+  {
+   "date": "2031-04-23",
+   "kind": "hijriNewYear"
+  },
+  {
+   "date": "2031-05-02",
+   "kind": "ashura"
+  },
+  {
+   "date": "2031-07-01",
+   "kind": "mevlid"
+  },
+  {
+   "date": "2031-10-16",
+   "kind": "regaip"
+  },
+  {
+   "date": "2031-10-17",
+   "kind": "threeMonths"
+  },
+  {
+   "date": "2031-11-11",
+   "kind": "mirac"
+  },
+  {
+   "date": "2031-11-29",
+   "kind": "berat"
+  },
+  {
+   "date": "2031-12-15",
+   "kind": "ramadanStart"
+  }
+ ]
+}
