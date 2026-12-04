@@ -7,6 +7,7 @@ import 'package:dijital_dunyam/core/utils/image_refs.dart';
 import 'package:dijital_dunyam/features/birthdays/data/people_table.dart';
 import 'package:dijital_dunyam/features/calendar/data/events_table.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
+import 'package:dijital_dunyam/features/diagrams/data/diagram_codec.dart';
 import 'package:dijital_dunyam/features/diagrams/data/diagrams_table.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_tables.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
@@ -124,8 +125,9 @@ class AppDatabase extends _$AppDatabase {
     return changed;
   });
 
-  /// Image files rows refer to: list covers and pictures in notes (deleted
-  /// rows too, so undo brings them back). Sync and backups carry these.
+  /// Image files rows refer to: list covers, pictures in notes and in
+  /// diagrams (deleted rows too, so undo brings them back). Sync and
+  /// backups carry these.
   /// [includeDeleted] `false` leaves out deleted rows (backups).
   Future<Set<String>> usedImageFiles({bool includeDeleted = true}) async {
     final notDeleted = includeDeleted ? '' : ' AND deleted_at IS NULL';
@@ -138,9 +140,16 @@ class AppDatabase extends _$AppDatabase {
       "SELECT body FROM notes WHERE body LIKE '%](image:%'$notDeleted",
       readsFrom: {this.notes},
     ).get();
+    final pictures = await customSelect(
+      'SELECT document FROM diagrams '
+      "WHERE document LIKE '%\"img\":%'$notDeleted",
+      readsFrom: {diagrams},
+    ).get();
     return {
       for (final r in covers) r.read<String>('cover_file'),
       for (final r in notes) ...ImageRefs.inText(r.read<String>('body')),
+      for (final r in pictures)
+        ...DiagramCodec.imageFiles(r.read<String>('document')),
     };
   }
 

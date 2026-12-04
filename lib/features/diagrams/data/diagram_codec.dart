@@ -22,6 +22,8 @@ abstract final class DiagramCodec {
           'h': _num(n.height),
           if (n.text.isNotEmpty) 'text': n.text,
           if (n.color case final c?) 'color': c.name,
+          'g': ?n.group,
+          'img': ?n.image,
         },
     ],
     'edges': [
@@ -71,6 +73,8 @@ abstract final class DiagramCodec {
           height: h.toDouble(),
           text: raw['text'] is String ? raw['text'] as String : '',
           color: colors[raw['color']],
+          group: raw['g'] is String ? raw['g'] as String : null,
+          image: raw['img'] is String ? raw['img'] as String : null,
         ),
       );
     }
@@ -99,6 +103,11 @@ abstract final class DiagramCodec {
     }
     return DiagramDoc(nodes: nodes, edges: edges);
   }
+
+  /// Picture files a stored document refers to (sync and backups).
+  static Set<String> imageFiles(String json) => {
+    for (final n in decode(json).nodes) ?n.image,
+  };
 
   /// Whole numbers without ".0" (smaller JSON).
   static num _num(double v) => v == v.roundToDouble() ? v.round() : v;

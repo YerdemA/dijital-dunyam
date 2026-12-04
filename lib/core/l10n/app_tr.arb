@@ -2315,6 +2315,38 @@
   "@diagramKindBoardHint": {
     "description": "Template description."
   },
+  "diagramKindMindMap": "Zihin haritası",
+  "@diagramKindMindMap": {
+    "description": "Template / default name."
+  },
+  "diagramKindMindMapHint": "Ana fikir ve dalları: fikir toplama, ders konuları",
+  "@diagramKindMindMapHint": {
+    "description": "Template description."
+  },
+  "diagramKindFamilyTree": "Soy ağacı",
+  "@diagramKindFamilyTree": {
+    "description": "Template / default name."
+  },
+  "diagramKindFamilyTreeHint": "Kuşaklar yukarıdan aşağıya",
+  "@diagramKindFamilyTreeHint": {
+    "description": "Template description."
+  },
+  "diagramKindDecision": "Karar ağacı",
+  "@diagramKindDecision": {
+    "description": "Template / default name."
+  },
+  "diagramKindDecisionHint": "Hangisini seçmeli? Seçenekler, artıları ve eksileri",
+  "@diagramKindDecisionHint": {
+    "description": "Template description."
+  },
+  "diagramKindOrgChart": "Organizasyon şeması",
+  "@diagramKindOrgChart": {
+    "description": "Template / default name."
+  },
+  "diagramKindOrgChartHint": "Kim kiminle çalışıyor",
+  "@diagramKindOrgChartHint": {
+    "description": "Template description."
+  },
   "diagramStepsTexts": "Başla|Hazırlık|Yap|Bitir",
   "@diagramStepsTexts": {
     "description": "Steps template boxes, separated by |."
@@ -2330,6 +2362,22 @@
   "diagramBoardTexts": "Bu hafta|Alışveriş|Aranacaklar|Fikirler",
   "@diagramBoardTexts": {
     "description": "Board template notes, separated by |."
+  },
+  "diagramMindMapTexts": "Ana fikir|Neden?|Nasıl?|Kim?|Ne zaman?",
+  "@diagramMindMapTexts": {
+    "description": "Mind map template: main idea, then branches; separated by |."
+  },
+  "diagramFamilyTexts": "Büyükanne ve büyükbaba|Annem ve babam|Teyzem / amcam|Ben|Kardeşim|Kuzenim",
+  "@diagramFamilyTexts": {
+    "description": "Family tree template: grandparents, parents, aunt/uncle, me, sibling, cousin; separated by |."
+  },
+  "diagramDecisionTexts": "Hangisini seçmeli?|A seçeneği|B seçeneği|Artıları|Eksileri",
+  "@diagramDecisionTexts": {
+    "description": "Decision tree template: question, two options, pros, cons; separated by |."
+  },
+  "diagramOrgTexts": "Yönetici|Birinci ekip|İkinci ekip|Ekip üyesi",
+  "@diagramOrgTexts": {
+    "description": "Org chart template: head, two teams, member; separated by |."
   },
   "diagramBoxCount": "{count, plural, =0{Boş} other{{count} kutu}}",
   "@diagramBoxCount": {
@@ -2388,6 +2436,91 @@
   "diagramShapeText": "Yalnızca metin",
   "@diagramShapeText": {
     "description": "Shape."
+  },
+  "diagramShapeImage": "Görsel",
+  "@diagramShapeImage": {
+    "description": "Shape: a picture."
+  },
+  "diagramAddChild": "Dal ekle",
+  "@diagramAddChild": {
+    "description": "Adds a connected box below / beside the selected one."
+  },
+  "diagramAddSibling": "Yanına kutu ekle",
+  "@diagramAddSibling": {
+    "description": "Adds a box next to the selected one under the same parent."
+  },
+  "diagramArrange": "Düzenle",
+  "@diagramArrange": {
+    "description": "Menu: arrange boxes automatically."
+  },
+  "diagramArrangeDown": "Yukarıdan aşağıya",
+  "@diagramArrangeDown": {
+    "description": "Automatic layout direction."
+  },
+  "diagramArrangeRight": "Soldan sağa",
+  "@diagramArrangeRight": {
+    "description": "Automatic layout direction."
+  },
+  "diagramArrangeMindMap": "İki yana (zihin haritası)",
+  "@diagramArrangeMindMap": {
+    "description": "Automatic layout direction."
+  },
+  "diagramArrangeNothing": "Düzenlenecek bağlı kutu yok",
+  "@diagramArrangeNothing": {
+    "description": "Snackbar: no connected boxes to arrange."
+  },
+  "diagramGroup": "Grupla",
+  "@diagramGroup": {
+    "description": "Join selected boxes into a group."
+  },
+  "diagramUngroup": "Grubu çöz",
+  "@diagramUngroup": {
+    "description": "Take boxes out of their group."
+  },
+  "diagramImagePick": "Görsel seç",
+  "@diagramImagePick": {
+    "description": "Picks a picture for the selected image box."
+  },
+  "diagramImageFailed": "Görsel eklenemedi",
+  "@diagramImageFailed": {
+    "description": "Snackbar."
+  },
+  "diagramMaxImages": "Bir şemada en fazla {count} görsel olabilir",
+  "@diagramMaxImages": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagramExportSvg": "SVG olarak paylaş",
+  "@diagramExportSvg": {
+    "description": "Editor menu (phone)."
+  },
+  "diagramSaveSvg": "SVG olarak kaydet",
+  "@diagramSaveSvg": {
+    "description": "Editor menu (desktop)."
+  },
+  "diagramExportPdf": "PDF olarak paylaş",
+  "@diagramExportPdf": {
+    "description": "Editor menu (phone)."
+  },
+  "diagramSavePdf": "PDF olarak kaydet",
+  "@diagramSavePdf": {
+    "description": "Editor menu (desktop)."
+  },
+  "diagramPrint": "Yazdır",
+  "@diagramPrint": {
+    "description": "Editor menu."
+  },
+  "diagramFileSaved": "Dosya kaydedildi",
+  "@diagramFileSaved": {
+    "description": "Snackbar."
+  },
+  "diagramFileFailed": "Dosya hazırlanamadı",
+  "@diagramFileFailed": {
+    "description": "Snackbar."
   },
   "diagramConnect": "Bağla",
   "@diagramConnect": {

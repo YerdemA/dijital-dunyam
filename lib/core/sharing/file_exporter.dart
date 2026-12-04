@@ -39,6 +39,12 @@ class ExportFileType {
     extension: 'pdf',
   );
 
+  static const ExportFileType svg = ExportFileType(
+    label: 'SVG',
+    mimeType: 'image/svg+xml',
+    extension: 'svg',
+  );
+
   static const ExportFileType json = ExportFileType(
     label: 'JSON',
     mimeType: 'application/json',

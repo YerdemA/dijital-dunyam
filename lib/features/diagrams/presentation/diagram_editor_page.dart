@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
+import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/theme/app_palette.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
@@ -14,17 +17,20 @@ import 'package:dijital_dunyam/features/diagrams/data/diagrams_providers.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_edits.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_geometry.dart';
+import 'package:dijital_dunyam/features/diagrams/domain/diagram_layout.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_repository.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagram_labels.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_providers.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/widgets/diagram_painter.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/widgets/diagram_svg.dart';
+import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Menu { rename, duplicate, export, delete }
+enum _Menu { rename, duplicate, png, svg, pdf, print, delete }
 
 /// What a one-finger (or mouse) drag on the canvas does.
 sealed class _Drag;
@@ -109,6 +115,17 @@ class DiagramEditorPage extends ConsumerStatefulWidget {
       ValueKey('diagram.line.${style.name}');
   static const ValueKey<String> arrowEndKey = ValueKey('diagram.arrowEnd');
   static const ValueKey<String> arrowStartKey = ValueKey('diagram.arrowStart');
+  static const ValueKey<String> childKey = ValueKey('diagram.child');
+  static const ValueKey<String> siblingKey = ValueKey('diagram.sibling');
+  static const ValueKey<String> arrangeKey = ValueKey('diagram.arrange');
+  static ValueKey<String> arrangeOptionKey(DiagramLayoutStyle style) =>
+      ValueKey('diagram.arrange.${style.name}');
+  static const ValueKey<String> groupKey = ValueKey('diagram.group');
+  static const ValueKey<String> ungroupKey = ValueKey('diagram.ungroup');
+  static const ValueKey<String> imageKey = ValueKey('diagram.image');
+  static const ValueKey<String> svgKey = ValueKey('diagram.svg');
+  static const ValueKey<String> pdfKey = ValueKey('diagram.pdf');
+  static const ValueKey<String> printKey = ValueKey('diagram.print');
 
   /// Debounce of saving while editing.
   static const Duration saveDelay = Duration(milliseconds: 400);
@@ -120,7 +137,12 @@ class DiagramEditorPage extends ConsumerStatefulWidget {
 class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
   DiagramHistory? _history;
   String _name = '';
+  DiagramKind _kind = DiagramKind.blank;
   late final DiagramRepository _repo = ref.read(diagramRepositoryProvider);
+
+  /// Decoded pictures by file name, and the ones being loaded.
+  final Map<String, ui.Image> _images = {};
+  final Set<String> _loading = {};
 
   Set<String> _selected = const {};
   String? _edge;
@@ -152,6 +174,9 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
 
   @override
   void dispose() {
+    for (final image in _images.values) {
+      image.dispose();
+    }
     if (_saveTimer?.isActive ?? false) {
       _saveTimer!.cancel();
       final history = _history;
@@ -250,16 +275,19 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       HardwareKeyboard.instance.isShiftPressed ||
       HardwareKeyboard.instance.isControlPressed;
 
+  /// Adds or removes [id] (with its group).
   void _toggle(String id) => setState(() {
     _edge = null;
+    final ids = _doc.withGroups({id});
     _selected = _selected.contains(id)
-        ? ({..._selected}..remove(id))
-        : {..._selected, id};
+        ? ({..._selected}..removeAll(ids))
+        : {..._selected, ...ids};
   });
 
+  /// Selects [id] (with its group) only.
   void _selectOnly(String id) => setState(() {
     _edge = null;
-    _selected = {id};
+    _selected = _doc.withGroups({id});
   });
 
   void _clearSelection() => setState(() {
@@ -365,7 +393,7 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       if (!_selected.contains(node.id)) {
         _addsToSelection ? _toggle(node.id) : _selectOnly(node.id);
       }
-      _drag = _MoveDrag(doc, c, {..._selected, node.id});
+      _drag = _MoveDrag(doc, c, doc.withGroups({..._selected, node.id}));
       return;
     }
     _drag = _PanDrag(_pan, start);
@@ -458,6 +486,10 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
 
   void _addBox(DiagramShape shape, {Offset? center}) {
     final l10n = context.l10n;
+    if (shape == DiagramShape.image) {
+      unawaited(_addImage(center: center));
+      return;
+    }
     if (_doc.nodes.length >= DiagramLimits.maxNodes) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -486,6 +518,150 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
     );
     _commit(_doc.addNode(node));
     _selectOnly(node.id);
+  }
+
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  /// Lets the user pick a picture; `null` when cancelled, failed or at the
+  /// picture limit (with a message).
+  Future<String?> _pickImage() async {
+    final l10n = context.l10n;
+    final pictures = _doc.nodes.where((n) => n.image != null).length;
+    if (pictures >= DiagramLimits.maxImages) {
+      _snack(l10n.diagramMaxImages(DiagramLimits.maxImages));
+      return null;
+    }
+    try {
+      return await ref.read(coverStoreProvider).pickAndStore();
+    } on Object catch (e) {
+      debugPrint('Diagram picture pick failed: $e');
+      if (mounted) _snack(l10n.diagramImageFailed);
+      return null;
+    }
+  }
+
+  Future<void> _addImage({Offset? center}) async {
+    final l10n = context.l10n;
+    if (_doc.nodes.length >= DiagramLimits.maxNodes) {
+      _snack(l10n.diagramMaxBoxes(DiagramLimits.maxNodes));
+      return;
+    }
+    final at = center ?? _viewCenter;
+    final file = await _pickImage();
+    if (file == null || !mounted) return;
+    const w = DiagramLimits.nodeWidth * 1.5;
+    const h = DiagramLimits.nodeWidth;
+    final node = DiagramNode(
+      id: newId(),
+      shape: DiagramShape.image,
+      x: DiagramGeometry.snap(at.dx - w / 2),
+      y: DiagramGeometry.snap(at.dy - h / 2),
+      width: w,
+      height: h,
+      image: file,
+    );
+    _commit(_doc.addNode(node));
+    _selectOnly(node.id);
+  }
+
+  /// Another picture for the selected picture box.
+  Future<void> _replaceImage(String id) async {
+    final file = await _pickImage();
+    if (file == null || !mounted) return;
+    _commit(
+      _doc.copyWith(
+        nodes: [
+          for (final n in _doc.nodes)
+            if (n.id == id) n.copyWith(image: file) else n,
+        ],
+      ),
+    );
+  }
+
+  /// Loads the pictures of [doc] that are not loaded yet.
+  void _loadImages(DiagramDoc doc) {
+    final store = ref.read(coverStoreProvider);
+    for (final n in doc.nodes) {
+      final name = n.image;
+      if (name == null || _images.containsKey(name) || !_loading.add(name)) {
+        continue;
+      }
+      final provider = store.image(name);
+      if (provider == null) continue;
+      final stream = provider.resolve(ImageConfiguration.empty);
+      late final ImageStreamListener listener;
+      listener = ImageStreamListener(
+        (info, _) {
+          stream.removeListener(listener);
+          if (!mounted) {
+            info.dispose();
+            return;
+          }
+          setState(() => _images[name] = info.image.clone());
+          info.dispose();
+        },
+        onError: (e, _) {
+          stream.removeListener(listener);
+          debugPrint('Diagram picture $name not loaded: $e');
+        },
+      );
+      stream.addListener(listener);
+    }
+  }
+
+  /// A branch from the selected box ([sibling]: from its parent), then
+  /// the tree is arranged in a tree diagram, and its text is asked for.
+  Future<void> _addBranch({bool sibling = false}) async {
+    if (_selected.length != 1) return;
+    final l10n = context.l10n;
+    final doc = _doc;
+    final from = sibling ? doc.parentOf(_selected.single) : _selected.single;
+    if (from == null) return;
+    if (doc.nodes.length >= DiagramLimits.maxNodes) {
+      _snack(l10n.diagramMaxBoxes(DiagramLimits.maxNodes));
+      return;
+    }
+    final id = newId();
+    var next = doc.addChild(from, id, newId());
+    if (_kind.isTree) {
+      next = DiagramLayout.arrange(
+        next,
+        DiagramLayout.styleFor(_kind),
+        around: id,
+      );
+    }
+    _commit(next);
+    _selectOnly(id);
+    await _editText(id);
+  }
+
+  void _arrange(DiagramLayoutStyle style) {
+    final doc = _doc;
+    final around = _selected.length == 1 ? _selected.single : null;
+    final next = DiagramLayout.arrange(doc, style, around: around);
+    if (next == doc) {
+      _snack(context.l10n.diagramArrangeNothing);
+      return;
+    }
+    _commit(next);
+  }
+
+  /// Whether the selection is exactly one whole group.
+  bool _oneGroup(DiagramDoc doc) {
+    final groups = {for (final id in _selected) doc.node(id)?.group};
+    return groups.length == 1 && groups.single != null;
+  }
+
+  void _group() {
+    if (_selected.length < 2) return;
+    _commit(_doc.group(_selected, newId()));
+  }
+
+  void _ungroup() {
+    if (!_selected.any((id) => _doc.node(id)?.group != null)) return;
+    _commit(_doc.ungroup(_selected));
   }
 
   Future<void> _editText(String id) async {
@@ -605,26 +781,63 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
     unawaited(router.pushReplacement(AppRoutes.diagram(copy.id)));
   }
 
-  Future<void> _export() async {
+  /// The diagram as [type] (PNG, SVG or PDF) for the exporter.
+  Future<Uint8List?> _file(ExportFileType type) async {
+    final doc = _history!.current;
+    final palette = DiagramPalette.of(context);
+    if (type == ExportFileType.svg) {
+      final store = ref.read(coverStoreProvider);
+      final bytes = <String, Uint8List>{};
+      for (final n in doc.nodes) {
+        final name = n.image;
+        if (name == null || bytes.containsKey(name)) continue;
+        if (await store.read(name) case final b?) bytes[name] = b;
+      }
+      final svg = DiagramSvg.encode(doc, palette, images: bytes);
+      return svg == null ? null : utf8.encode(svg);
+    }
+    final png = await DiagramImage.png(doc, palette, images: _images);
+    if (png == null || type == ExportFileType.png) return png;
+    return await ImagePdf.of(
+      png,
+      title: _name,
+      pixelRatio: DiagramImage.pixelRatio,
+    );
+  }
+
+  Future<void> _export(ExportFileType type) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final exporter = ref.read(fileExporterProvider);
-    final palette = DiagramPalette.of(context);
     try {
-      final png = await DiagramImage.png(_history!.current, palette);
-      if (png == null) return;
+      final bytes = await _file(type);
+      if (bytes == null) return;
       final result = await exporter.export(
-        png,
-        fileName: ExportFileType.png.fileName(_name),
-        type: ExportFileType.png,
+        bytes,
+        fileName: type.fileName(_name),
+        type: type,
         dialogTitle: _name,
       );
       if (result == FileExportResult.saved) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.tableImageSaved)));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.diagramFileSaved)));
       }
     } on Object catch (e, s) {
       debugPrint('Diagram export failed: $e\n$s');
-      messenger.showSnackBar(SnackBar(content: Text(l10n.tableImageFailed)));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.diagramFileFailed)));
+    }
+  }
+
+  Future<void> _print() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final printer = ref.read(documentPrinterProvider);
+    try {
+      final pdf = await _file(ExportFileType.pdf);
+      if (pdf == null) return;
+      await printer.printPdf(pdf, name: _name);
+    } on Object catch (e, s) {
+      debugPrint('Diagram print failed: $e\n$s');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.diagramFileFailed)));
     }
   }
 
@@ -654,6 +867,7 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
         case AsyncData(value: final d?):
           _history = DiagramHistory(d.doc);
           _name = d.name;
+          _kind = d.kind;
         case AsyncData():
           return Scaffold(appBar: AppBar());
         case AsyncError(:final error):
@@ -674,6 +888,7 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
     final doc = _doc;
     final history = _history!;
     final hasSelection = _selected.isNotEmpty || _edge != null;
+    _loadImages(doc);
 
     final canvas = LayoutBuilder(
       builder: (context, constraints) {
@@ -718,6 +933,7 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
                     },
                     connectTo: _connectTo,
                     textScaler: MediaQuery.textScalerOf(context),
+                    images: Map.of(_images),
                   ),
                 ),
               ),
@@ -748,6 +964,12 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
           }),
       const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
           _addBox(DiagramShape.rounded),
+      const SingleActivator(LogicalKeyboardKey.keyG, control: true): _group,
+      const SingleActivator(
+        LogicalKeyboardKey.keyG,
+        control: true,
+        shift: true,
+      ): _ungroup,
       const SingleActivator(LogicalKeyboardKey.equal, control: true): () =>
           _zoomBy(1.25),
       const SingleActivator(LogicalKeyboardKey.minus, control: true): () =>
@@ -778,6 +1000,26 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       bindings: shortcuts,
       child: Focus(
         autofocus: true,
+        // Tab / Enter add a branch only while the canvas itself has focus,
+        // so they still move between and press buttons.
+        onKeyEvent: (node, event) {
+          if (event is! KeyDownEvent ||
+              !node.hasPrimaryFocus ||
+              _selected.length != 1 ||
+              HardwareKeyboard.instance.isShiftPressed ||
+              HardwareKeyboard.instance.isControlPressed) {
+            return KeyEventResult.ignored;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.tab) {
+            unawaited(_addBranch());
+            return KeyEventResult.handled;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.enter) {
+            unawaited(_addBranch(sibling: true));
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
         child: Scaffold(
           appBar: AppBar(
             title: Text(_name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -811,13 +1053,52 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
                     ),
                 ],
               ),
+              PopupMenuButton<DiagramLayoutStyle>(
+                key: DiagramEditorPage.arrangeKey,
+                tooltip: l10n.diagramArrange,
+                icon: const Icon(Icons.auto_awesome_mosaic_outlined),
+                onSelected: _arrange,
+                itemBuilder: (context) => [
+                  for (final (style, icon, label) in [
+                    (
+                      DiagramLayoutStyle.down,
+                      Icons.south,
+                      l10n.diagramArrangeDown,
+                    ),
+                    (
+                      DiagramLayoutStyle.right,
+                      Icons.east,
+                      l10n.diagramArrangeRight,
+                    ),
+                    (
+                      DiagramLayoutStyle.mindMap,
+                      Icons.hub_outlined,
+                      l10n.diagramArrangeMindMap,
+                    ),
+                  ])
+                    PopupMenuItem(
+                      key: DiagramEditorPage.arrangeOptionKey(style),
+                      value: style,
+                      child: ListTile(
+                        leading: Icon(icon),
+                        title: Text(label),
+                        trailing: DiagramLayout.styleFor(_kind) == style
+                            ? const Icon(Icons.check)
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
               PopupMenuButton<_Menu>(
                 key: DiagramEditorPage.menuKey,
                 tooltip: l10n.diagramMore,
                 onSelected: (m) => unawaited(switch (m) {
                   _Menu.rename => _rename(),
                   _Menu.duplicate => _duplicateDiagram(),
-                  _Menu.export => _export(),
+                  _Menu.png => _export(ExportFileType.png),
+                  _Menu.svg => _export(ExportFileType.svg),
+                  _Menu.pdf => _export(ExportFileType.pdf),
+                  _Menu.print => _print(),
                   _Menu.delete => _delete(),
                 }),
                 itemBuilder: (context) => [
@@ -831,7 +1112,7 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
                   ),
                   PopupMenuItem(
                     key: DiagramEditorPage.exportKey,
-                    value: _Menu.export,
+                    value: _Menu.png,
                     enabled: !doc.isEmpty,
                     child: ListTile(
                       leading: Icon(
@@ -840,6 +1121,37 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
                       title: Text(
                         saves ? l10n.tableSaveAction : l10n.diagramExportPng,
                       ),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: DiagramEditorPage.svgKey,
+                    value: _Menu.svg,
+                    enabled: !doc.isEmpty,
+                    child: ListTile(
+                      leading: const Icon(Icons.polyline_outlined),
+                      title: Text(
+                        saves ? l10n.diagramSaveSvg : l10n.diagramExportSvg,
+                      ),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: DiagramEditorPage.pdfKey,
+                    value: _Menu.pdf,
+                    enabled: !doc.isEmpty,
+                    child: ListTile(
+                      leading: const Icon(Icons.picture_as_pdf_outlined),
+                      title: Text(
+                        saves ? l10n.diagramSavePdf : l10n.diagramExportPdf,
+                      ),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: DiagramEditorPage.printKey,
+                    value: _Menu.print,
+                    enabled: !doc.isEmpty,
+                    child: ListTile(
+                      leading: const Icon(Icons.print_outlined),
+                      title: Text(l10n.diagramPrint),
                     ),
                   ),
                   PopupMenuItem(
@@ -984,6 +1296,26 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
             l10n.diagramEditText,
             () => unawaited(_editText(_selected.single)),
           ),
+          if (doc.node(_selected.single)?.shape == DiagramShape.image)
+            button(
+              DiagramEditorPage.imageKey,
+              Icons.image_search_outlined,
+              l10n.diagramImagePick,
+              () => unawaited(_replaceImage(_selected.single)),
+            ),
+          button(
+            DiagramEditorPage.childKey,
+            Icons.subdirectory_arrow_right,
+            l10n.diagramAddChild,
+            () => unawaited(_addBranch()),
+          ),
+          if (doc.parentOf(_selected.single) != null)
+            button(
+              DiagramEditorPage.siblingKey,
+              Icons.playlist_add,
+              l10n.diagramAddSibling,
+              () => unawaited(_addBranch(sibling: true)),
+            ),
           _ToggleButton(
             key: DiagramEditorPage.connectKey,
             icon: Icons.east,
@@ -1058,6 +1390,20 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
                   child: ListTile(leading: Icon(icon), title: Text(label)),
                 ),
             ],
+          ),
+        if (_selected.length > 1 && !_oneGroup(doc))
+          button(
+            DiagramEditorPage.groupKey,
+            Icons.workspaces_outline,
+            l10n.diagramGroup,
+            _group,
+          ),
+        if (_selected.any((id) => doc.node(id)?.group != null))
+          button(
+            DiagramEditorPage.ungroupKey,
+            Icons.workspaces_filled,
+            l10n.diagramUngroup,
+            _ungroup,
           ),
         button(
           DiagramEditorPage.frontKey,

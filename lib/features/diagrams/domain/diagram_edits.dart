@@ -183,13 +183,23 @@ extension DiagramEdits on DiagramDoc {
     double offset = DiagramLimits.grid * 2,
   }) {
     final map = <String, String>{};
+    final groups = <String, String>{};
     final copies = <DiagramNode>[];
     for (final n in nodes) {
       if (!ids.contains(n.id)) continue;
       if (nodes.length + copies.length >= DiagramLimits.maxNodes) break;
       final id = newId();
       map[n.id] = id;
-      copies.add(_fit(n.copyWith(id: id, x: n.x + offset, y: n.y + offset)));
+      copies.add(
+        _fit(
+          n.copyWith(
+            id: id,
+            x: n.x + offset,
+            y: n.y + offset,
+            group: n.group == null ? null : groups.putIfAbsent(n.group!, newId),
+          ),
+        ),
+      );
     }
     final edgeCopies = [
       for (final e in edges)
@@ -200,6 +210,104 @@ extension DiagramEdits on DiagramDoc {
     return (
       copyWith(nodes: [...nodes, ...copies], edges: [...edges, ...edgeCopies]),
       map.values.toSet(),
+    );
+  }
+
+  /// [ids] and every box that shares a group with one of them.
+  Set<String> withGroups(Set<String> ids) {
+    final groups = {
+      for (final n in nodes)
+        if (ids.contains(n.id) && n.group != null) n.group,
+    };
+    if (groups.isEmpty) return ids;
+    return {
+      ...ids,
+      for (final n in nodes)
+        if (groups.contains(n.group)) n.id,
+    };
+  }
+
+  /// Joins [ids] (at least two) into the new group [groupId].
+  DiagramDoc group(Set<String> ids, String groupId) {
+    if (ids.where((id) => node(id) != null).length < 2) return this;
+    return copyWith(
+      nodes: [
+        for (final n in nodes)
+          if (ids.contains(n.id)) n.copyWith(group: groupId) else n,
+      ],
+    );
+  }
+
+  /// Takes [ids] out of their groups.
+  DiagramDoc ungroup(Set<String> ids) => copyWith(
+    nodes: [
+      for (final n in nodes)
+        if (ids.contains(n.id)) n.copyWith(group: null) else n,
+    ],
+  );
+
+  /// The box an arrow comes from into [id] (its branch parent), if any.
+  String? parentOf(String id) {
+    for (final e in edges) {
+      if (e.to == id) return e.from;
+    }
+    return null;
+  }
+
+  /// A new box [childId] joined to [parentId] by arrow [edgeId]: a branch.
+  /// It takes the parent's size and shape (a plain box for questions,
+  /// texts and pictures), the style of the parent's arrows and sits to the
+  /// right of the parent, below its other branches. Unchanged at the box
+  /// limit or for a missing parent.
+  DiagramDoc addChild(String parentId, String childId, String edgeId) {
+    final parent = node(parentId);
+    if (parent == null || nodes.length >= DiagramLimits.maxNodes) return this;
+    DiagramEdge? model;
+    for (final e in edges) {
+      if (e.from == parentId || e.to == parentId) {
+        model = e;
+        if (e.from == parentId) break;
+      }
+    }
+    var y = parent.y;
+    for (final e in edges) {
+      if (e.from != parentId) continue;
+      final c = node(e.to);
+      if (c != null && c.bottom + DiagramLimits.grid * 2 > y) {
+        y = c.bottom + DiagramLimits.grid * 2;
+      }
+    }
+    final shape = switch (parent.shape) {
+      DiagramShape.diamond ||
+      DiagramShape.text ||
+      DiagramShape.image => DiagramShape.rounded,
+      final s => s,
+    };
+    final child = DiagramNode(
+      id: childId,
+      shape: shape,
+      x: parent.right + DiagramLimits.grid * 5,
+      y: y,
+      width: parent.shape == DiagramShape.image
+          ? DiagramLimits.nodeWidth
+          : parent.width,
+      height: switch (parent.shape) {
+        DiagramShape.diamond || DiagramShape.image => DiagramLimits.nodeHeight,
+        _ => parent.height,
+      },
+    );
+    return addNode(child).copyWith(
+      edges: [
+        ...edges,
+        DiagramEdge(
+          id: edgeId,
+          from: parentId,
+          to: childId,
+          lineStyle: model?.lineStyle ?? DiagramLineStyle.straight,
+          arrowEnd: model?.arrowEnd ?? true,
+          arrowStart: model?.arrowStart ?? false,
+        ),
+      ],
     );
   }
 

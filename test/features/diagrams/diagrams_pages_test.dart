@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/widgets/text_input_dialog.dart';
 import 'package:dijital_dunyam/features/diagrams/data/drift_diagram_repository.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram.dart';
+import 'package:dijital_dunyam/features/diagrams/domain/diagram_edits.dart';
+import 'package:dijital_dunyam/features/diagrams/domain/diagram_layout.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagram_editor_page.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_page.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/new_diagram_flow.dart';
@@ -448,5 +452,148 @@ void main() {
     await tester.tap(find.text(l10n.undo));
     await tester.pumpAndSettle();
     expect(await tester.runAsync(repo.getDiagrams), hasLength(1));
+  });
+
+  Future<DiagramDoc> stored(
+    WidgetTester tester,
+    DriftDiagramRepository repo,
+    String id,
+  ) async {
+    await saved(tester);
+    return (await tester.runAsync(() => repo.getDiagram(id)))!.doc;
+  }
+
+  testWidgets('mind map: a branch is added, named and arranged', (
+    tester,
+  ) async {
+    final (_, repo) = await openDiagrams(tester);
+    await tapKey(tester, DiagramsPage.newKey);
+    await tapKey(tester, diagramTemplateKey(DiagramKind.mindMap));
+    final d = await only(tester, repo);
+    expect(d.kind, DiagramKind.mindMap);
+    final root = d.doc.nodes.first;
+    await tapCanvas(tester, centerOf(root));
+    await tapKey(tester, DiagramEditorPage.childKey);
+    expect(find.text(l10n.diagramEditText), findsOneWidget);
+    await tester.enterText(find.byKey(textInputDialogFieldKey), 'Bütçe');
+    await tester.tap(find.text(l10n.save));
+    await tester.pumpAndSettle();
+    final doc = await stored(tester, repo, d.id);
+    final branch = doc.nodes.firstWhere((n) => n.text == 'Bütçe');
+    expect(doc.parentOf(branch.id), root.id);
+    expect(
+      branch.x > root.right || branch.right < root.x,
+      isTrue,
+      reason: 'placed on a side of the main idea',
+    );
+    // Its sibling via the selection bar.
+    expect(find.byKey(DiagramEditorPage.siblingKey), findsOneWidget);
+    await tapKey(tester, DiagramEditorPage.siblingKey);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    final after = await stored(tester, repo, d.id);
+    expect(after.nodes, hasLength(doc.nodes.length + 1));
+    expect(after.parentOf(after.nodes.last.id), root.id);
+  });
+
+  testWidgets('arrange lays a tree out top-down', (tester) async {
+    final (_, repo, d) = await openEditor(
+      tester,
+      doc: two.copyWith(
+        edges: const [DiagramEdge(id: 'e', from: 'b', to: 'a')],
+      ),
+    );
+    await tapKey(tester, DiagramEditorPage.arrangeKey);
+    await tapKey(
+      tester,
+      DiagramEditorPage.arrangeOptionKey(DiagramLayoutStyle.down),
+    );
+    final doc = await stored(tester, repo, d.id);
+    final a = doc.node('a')!;
+    final b = doc.node('b')!;
+    expect((b.x, b.y), (320.0, 160.0), reason: 'the root stays');
+    expect(a.y, b.bottom + DiagramLayout.levelGap);
+    expect(a.centerX, b.centerX);
+  });
+
+  testWidgets('group: boxes are selected together; ungroup', (tester) async {
+    final (_, repo, d) = await openEditor(tester);
+    await tapKey(tester, DiagramEditorPage.multiKey);
+    await tapCanvas(tester, centerOf(two.nodes.first));
+    await tapCanvas(tester, centerOf(two.nodes.last));
+    await tapKey(tester, DiagramEditorPage.groupKey);
+    var doc = await stored(tester, repo, d.id);
+    expect(doc.nodes.map((n) => n.group).toSet(), hasLength(1));
+    expect(doc.nodes.first.group, isNotNull);
+
+    await tapKey(tester, DiagramEditorPage.multiKey);
+    await tapCanvas(tester, const Offset(-400, -400));
+    await tapCanvas(tester, centerOf(two.nodes.first));
+    expect(find.text(l10n.diagramSelected(2)), findsOneWidget);
+    await tapKey(tester, DiagramEditorPage.ungroupKey);
+    doc = await stored(tester, repo, d.id);
+    expect(doc.nodes.map((n) => n.group), everyElement(isNull));
+  });
+
+  testWidgets('picture box: pick, replace; the file is kept in sync', (
+    tester,
+  ) async {
+    final (deps, repo, d) = await openEditor(tester);
+    deps.covers.nextPick = 'pic1.jpg';
+    await tapKey(tester, DiagramEditorPage.addKey);
+    await tapKey(tester, DiagramEditorPage.shapeOptionKey(DiagramShape.image));
+    var doc = await stored(tester, repo, d.id);
+    final picture = doc.nodes.last;
+    expect(picture.shape, DiagramShape.image);
+    expect(picture.image, 'pic1.jpg');
+
+    deps.covers.nextPick = 'pic2.jpg';
+    await tapKey(tester, DiagramEditorPage.imageKey);
+    doc = await stored(tester, repo, d.id);
+    expect(doc.node(picture.id)!.image, 'pic2.jpg');
+    final used = await tester.runAsync(deps.db.usedImageFiles);
+    expect(used, contains('pic2.jpg'));
+
+    deps.covers.failPick = true;
+    await tapKey(tester, DiagramEditorPage.imageKey);
+    expect(find.text(l10n.diagramImageFailed), findsOneWidget);
+  });
+
+  testWidgets('SVG and PDF export, print', (tester) async {
+    final (deps, _, _) = await openEditor(tester);
+    Future<void> menu(Key key, bool Function() done) async {
+      await tapKey(tester, DiagramEditorPage.menuKey);
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(key));
+        for (var i = 0; i < 100 && !done(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+      });
+      await tester.pumpAndSettle();
+    }
+
+    await menu(
+      DiagramEditorPage.svgKey,
+      () => deps.exporter.exports.isNotEmpty,
+    );
+    final svg = deps.exporter.exports.single;
+    expect(svg.type, ExportFileType.svg);
+    expect(svg.fileName, 'Plan.svg');
+    expect(utf8.decode(svg.bytes), contains('<svg'));
+
+    await menu(
+      DiagramEditorPage.pdfKey,
+      () => deps.exporter.exports.length > 1,
+    );
+    final pdf = deps.exporter.exports.last;
+    expect(pdf.type, ExportFileType.pdf);
+    expect(ascii.decode(pdf.bytes.sublist(0, 4)), '%PDF');
+
+    await menu(
+      DiagramEditorPage.printKey,
+      () => deps.printer.printed.isNotEmpty,
+    );
+    expect(deps.printer.printed.single.name, 'Plan');
   });
 }

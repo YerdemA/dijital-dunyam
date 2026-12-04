@@ -7,7 +7,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_geometry.dart';
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 import 'package:material_ui/material_ui.dart';
 
 /// Theme colors and text style of a diagram, read once per build.
@@ -56,6 +56,7 @@ class DiagramPalette {
     if (color == null) {
       return n.shape == DiagramShape.text ? null : boxFill;
     }
+    if (n.shape == DiagramShape.image) return boxFill;
     return Color.lerp(
       background,
       AppPalette.noteHues[color.name],
@@ -105,6 +106,7 @@ class DiagramPainter extends CustomPainter {
     this.connectTo,
     this.showGrid = true,
     this.textScaler = TextScaler.noScaling,
+    this.images = const {},
   });
 
   final DiagramDoc doc;
@@ -123,6 +125,9 @@ class DiagramPainter extends CustomPainter {
   final Offset? connectTo;
   final bool showGrid;
   final TextScaler textScaler;
+
+  /// Loaded pictures by file name; a missing one shows a placeholder.
+  final Map<String, ui.Image> images;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,7 +169,7 @@ class DiagramPainter extends CustomPainter {
     final r = DiagramGeometry.rectOf(n);
     return switch (n.shape) {
       DiagramShape.rectangle || DiagramShape.text => Path()..addRect(r),
-      DiagramShape.rounded =>
+      DiagramShape.rounded || DiagramShape.image =>
         Path()..addRRect(
           RRect.fromRectAndRadius(
             r,
@@ -199,6 +204,7 @@ class DiagramPainter extends CustomPainter {
     if (palette.fill(n) case final fill?) {
       canvas.drawPath(path, Paint()..color = fill);
     }
+    if (n.shape == DiagramShape.image) _paintImage(canvas, n, path);
     if (n.shape != DiagramShape.text) {
       canvas.drawPath(
         path,
@@ -211,15 +217,71 @@ class DiagramPainter extends CustomPainter {
     if (n.text.isNotEmpty) _paintText(canvas, n);
   }
 
+  /// Height of a picture's caption strip.
+  double _captionHeight(DiagramNode n) => n.text.isEmpty
+      ? 0
+      : math.min(
+          n.height / 2,
+          textScaler.scale(palette.text.fontSize ?? 14) * 2 +
+              AppSizes.diagramPadding,
+        );
+
+  /// The picture fills the box above its caption (cropped to fit); a
+  /// placeholder while it loads or when the file is missing.
+  void _paintImage(Canvas canvas, DiagramNode n, Path outline) {
+    final r = DiagramGeometry.rectOf(n);
+    final area = Rect.fromLTRB(
+      r.left,
+      r.top,
+      r.right,
+      r.bottom - _captionHeight(n),
+    );
+    final image = n.image == null ? null : images[n.image];
+    if (image == null) {
+      final icon = TextPainter(
+        text: TextSpan(
+          text: String.fromCharCode(Icons.image_outlined.codePoint),
+          style: TextStyle(
+            fontFamily: Icons.image_outlined.fontFamily,
+            package: Icons.image_outlined.fontPackage,
+            fontSize: math.min(area.width, area.height) / 3,
+            color: palette.edge,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      icon
+        ..paint(canvas, area.center - Offset(icon.width / 2, icon.height / 2))
+        ..dispose();
+      return;
+    }
+    canvas
+      ..save()
+      ..clipPath(outline);
+    paintImage(canvas: canvas, rect: area, image: image, fit: BoxFit.cover);
+    canvas.restore();
+  }
+
   /// Text inside the box (diamond and ellipse keep to their inner area),
-  /// centered, cut with "…" when it does not fit.
+  /// centered, cut with "…" when it does not fit. A picture's text is a
+  /// caption under it.
   void _paintText(Canvas canvas, DiagramNode n) {
     final inset = switch (n.shape) {
       DiagramShape.diamond => 0.25,
       DiagramShape.ellipse => 0.15,
       _ => 0.0,
     };
-    final area = DiagramGeometry.rectOf(n).deflate(AppSizes.diagramPadding);
+    final box = DiagramGeometry.rectOf(n);
+    final area =
+        (n.shape == DiagramShape.image
+                ? Rect.fromLTRB(
+                    box.left,
+                    box.bottom - _captionHeight(n),
+                    box.right,
+                    box.bottom,
+                  )
+                : box)
+            .deflate(AppSizes.diagramPadding);
     final inner = Rect.fromLTRB(
       area.left + area.width * inset,
       area.top + area.height * inset,
@@ -346,6 +408,26 @@ class DiagramPainter extends CustomPainter {
         line,
       );
     }
+    // Selected groups: a faint frame around all their boxes.
+    final groups = {
+      for (final n in selected)
+        if (n.group != null) n.group,
+    };
+    final frame = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = accent.withValues(alpha: AppOpacity.dragging)
+      ..strokeWidth = AppSizes.diagramStroke / scale;
+    for (final g in groups) {
+      final members = [
+        for (final n in doc.nodes)
+          if (n.group == g) DiagramGeometry.rectOf(n),
+      ];
+      final bounds = members.reduce((a, b) => a.expandToInclude(b));
+      canvas.drawRect(
+        bounds.inflate(AppSizes.diagramPadding * 2 / scale),
+        frame,
+      );
+    }
     if (selected.length == 1) {
       final n = selected.single;
       final resize = DiagramHandles.resize(n, scale);
@@ -376,7 +458,8 @@ class DiagramPainter extends CustomPainter {
       old.connectFrom != connectFrom ||
       old.connectTo != connectTo ||
       old.showGrid != showGrid ||
-      old.palette != palette;
+      old.palette != palette ||
+      !mapEquals(old.images, images);
 }
 
 /// A diagram as a PNG image (no grid, no selection).
@@ -388,7 +471,11 @@ abstract final class DiagramImage {
   static const double maxSide = 6000;
 
   /// PNG bytes of [doc] with a margin; `null` for an empty diagram.
-  static Future<Uint8List?> png(DiagramDoc doc, DiagramPalette palette) async {
+  static Future<Uint8List?> png(
+    DiagramDoc doc,
+    DiagramPalette palette, {
+    Map<String, ui.Image> images = const {},
+  }) async {
     final bounds = DiagramGeometry.bounds(doc);
     if (bounds == null) return null;
     final area = bounds.inflate(AppSizes.diagramExportMargin);
@@ -407,6 +494,7 @@ abstract final class DiagramImage {
       palette: palette,
       pan: -area.topLeft,
       showGrid: false,
+      images: images,
     ).paint(canvas, area.size);
     final picture = recorder.endRecording();
     final image = await picture.toImage(width, height);

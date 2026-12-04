@@ -15,6 +15,24 @@ enum DiagramKind {
 
   /// Plan board: sticky notes.
   board,
+
+  /// Mind map: a main idea with branches on both sides.
+  mindMap,
+
+  /// Family tree: generations from top to bottom.
+  familyTree,
+
+  /// Decision tree: a question, the options and their pros and cons.
+  decision,
+
+  /// Organization chart: who works with whom.
+  orgChart;
+
+  /// Whether new branches are placed automatically (`DiagramLayout`).
+  bool get isTree => switch (this) {
+    mindMap || familyTree || decision || orgChart => true,
+    _ => false,
+  };
 }
 
 /// Outline of a box.
@@ -31,6 +49,9 @@ enum DiagramShape {
 
   /// Text only, no outline.
   text,
+
+  /// A picture (`DiagramNode.image`) with an optional caption.
+  image,
 }
 
 /// Fill of a box; the same hues as notes and table cells.
@@ -57,6 +78,13 @@ abstract class DiagramNode with _$DiagramNode {
     required double height,
     @Default('') String text,
     DiagramColor? color,
+
+    /// Boxes with the same group are selected and moved together.
+    String? group,
+
+    /// Stored picture of an [DiagramShape.image] box (a file name of the
+    /// image store, like list covers).
+    String? image,
   }) = _DiagramNode;
 
   const new _();
@@ -141,6 +169,9 @@ abstract final class DiagramLimits {
 
   /// Boxes and arrows stay within ± this many units of the origin.
   static const double extent = 20000;
+
+  /// Pictures in one diagram.
+  static const int maxImages = 30;
 
   /// Zoom range of the editor.
   static const double minZoom = 0.25;

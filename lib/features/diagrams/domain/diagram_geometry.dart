@@ -48,7 +48,8 @@ abstract final class DiagramGeometry {
       case DiagramShape.rectangle ||
           DiagramShape.rounded ||
           DiagramShape.note ||
-          DiagramShape.text:
+          DiagramShape.text ||
+          DiagramShape.image:
         final tx = d.dx == 0 ? double.infinity : a / d.dx.abs();
         final ty = d.dy == 0 ? double.infinity : b / d.dy.abs();
         t = math.min(tx, ty);

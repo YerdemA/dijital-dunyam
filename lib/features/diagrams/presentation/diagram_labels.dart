@@ -1,5 +1,6 @@
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram.dart';
+import 'package:dijital_dunyam/features/diagrams/domain/diagram_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 extension DiagramKindLabels on DiagramKind {
@@ -8,6 +9,10 @@ extension DiagramKindLabels on DiagramKind {
     DiagramKind.steps => Icons.linear_scale,
     DiagramKind.flow => Icons.account_tree_outlined,
     DiagramKind.board => Icons.sticky_note_2_outlined,
+    DiagramKind.mindMap => Icons.hub_outlined,
+    DiagramKind.familyTree => Icons.family_restroom,
+    DiagramKind.decision => Icons.alt_route,
+    DiagramKind.orgChart => Icons.groups_outlined,
   };
 
   /// Template name, also the default name of a new diagram.
@@ -16,6 +21,10 @@ extension DiagramKindLabels on DiagramKind {
     DiagramKind.steps => l10n.diagramKindSteps,
     DiagramKind.flow => l10n.diagramKindFlow,
     DiagramKind.board => l10n.diagramKindBoard,
+    DiagramKind.mindMap => l10n.diagramKindMindMap,
+    DiagramKind.familyTree => l10n.diagramKindFamilyTree,
+    DiagramKind.decision => l10n.diagramKindDecision,
+    DiagramKind.orgChart => l10n.diagramKindOrgChart,
   };
 
   String hint(AppLocalizations l10n) => switch (this) {
@@ -23,6 +32,10 @@ extension DiagramKindLabels on DiagramKind {
     DiagramKind.steps => l10n.diagramKindStepsHint,
     DiagramKind.flow => l10n.diagramKindFlowHint,
     DiagramKind.board => l10n.diagramKindBoardHint,
+    DiagramKind.mindMap => l10n.diagramKindMindMapHint,
+    DiagramKind.familyTree => l10n.diagramKindFamilyTreeHint,
+    DiagramKind.decision => l10n.diagramKindDecisionHint,
+    DiagramKind.orgChart => l10n.diagramKindOrgChartHint,
   };
 }
 
@@ -34,6 +47,7 @@ extension DiagramShapeLabels on DiagramShape {
     DiagramShape.diamond => Icons.change_history,
     DiagramShape.note => Icons.sticky_note_2_outlined,
     DiagramShape.text => Icons.title,
+    DiagramShape.image => Icons.image_outlined,
   };
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -43,6 +57,7 @@ extension DiagramShapeLabels on DiagramShape {
     DiagramShape.diamond => l10n.diagramShapeDiamond,
     DiagramShape.note => l10n.diagramShapeNote,
     DiagramShape.text => l10n.diagramShapeText,
+    DiagramShape.image => l10n.diagramShapeImage,
   };
 }
 
@@ -95,6 +110,21 @@ abstract final class DiagramTemplates {
     );
     DiagramEdge edge(DiagramNode a, DiagramNode b, [String label = '']) =>
         DiagramEdge(id: newId(), from: a.id, to: b.id, label: label);
+    // Tree templates: lines without arrow heads.
+    DiagramEdge line(
+      DiagramNode a,
+      DiagramNode b, {
+      DiagramLineStyle style = DiagramLineStyle.straight,
+    }) => DiagramEdge(
+      id: newId(),
+      from: a.id,
+      to: b.id,
+      lineStyle: style,
+      arrowEnd: false,
+    );
+    String at(List<String> list, int i) => i < list.length ? list[i] : '';
+    DiagramDoc arranged(DiagramDoc doc) =>
+        DiagramLayout.arrange(doc, DiagramLayout.styleFor(kind));
 
     switch (kind) {
       case DiagramKind.blank:
@@ -114,7 +144,6 @@ abstract final class DiagramTemplates {
       case DiagramKind.flow:
         final t = _split(l10n.diagramFlowTexts);
         final labels = _split(l10n.diagramFlowLabels);
-        String at(List<String> list, int i) => i < list.length ? list[i] : '';
         const side = w + gap;
         final start = node(
           at(t, 0),
@@ -161,6 +190,129 @@ abstract final class DiagramTemplates {
                 height: w,
               ),
           ],
+        );
+      case DiagramKind.mindMap:
+        final t = _split(l10n.diagramMindMapTexts);
+        final root = node(
+          at(t, 0),
+          0,
+          0,
+          shape: DiagramShape.ellipse,
+          color: DiagramColor.teal,
+          width: w + DiagramLimits.grid * 2,
+        );
+        const branchColors = [
+          DiagramColor.yellow,
+          DiagramColor.pink,
+          DiagramColor.blue,
+          DiagramColor.green,
+        ];
+        final branches = [
+          for (final (i, text) in t.skip(1).indexed)
+            node(
+              text,
+              0,
+              0,
+              color: branchColors[i % branchColors.length],
+              height: h - DiagramLimits.grid,
+            ),
+        ];
+        return arranged(
+          DiagramDoc(
+            nodes: [root, ...branches],
+            edges: [for (final b in branches) line(root, b)],
+          ),
+        );
+      case DiagramKind.familyTree:
+        final t = _split(l10n.diagramFamilyTexts);
+        const wide = w + DiagramLimits.grid * 3;
+        final grand = node(at(t, 0), 0, 0, width: wide);
+        final parents = node(at(t, 1), 0, 0, width: wide);
+        final aunt = node(at(t, 2), 0, 0);
+        final me = node(at(t, 3), 0, 0, color: DiagramColor.teal);
+        final sibling = node(at(t, 4), 0, 0);
+        final cousin = node(at(t, 5), 0, 0);
+        const elbow = DiagramLineStyle.elbow;
+        return arranged(
+          DiagramDoc(
+            nodes: [grand, parents, aunt, me, sibling, cousin],
+            edges: [
+              line(grand, parents, style: elbow),
+              line(grand, aunt, style: elbow),
+              line(parents, me, style: elbow),
+              line(parents, sibling, style: elbow),
+              line(aunt, cousin, style: elbow),
+            ],
+          ),
+        );
+      case DiagramKind.decision:
+        final t = _split(l10n.diagramDecisionTexts);
+        final question = node(
+          at(t, 0),
+          0,
+          0,
+          shape: DiagramShape.diamond,
+          color: DiagramColor.yellow,
+          width: w + DiagramLimits.grid * 2,
+          height: h * 1.5,
+        );
+        final a = node(at(t, 1), 0, 0);
+        final b = node(at(t, 2), 0, 0);
+        DiagramNode pro() => node(
+          at(t, 3),
+          0,
+          0,
+          shape: DiagramShape.note,
+          color: DiagramColor.green,
+        );
+        DiagramNode con() => node(
+          at(t, 4),
+          0,
+          0,
+          shape: DiagramShape.note,
+          color: DiagramColor.red,
+        );
+        final notes = [pro(), con(), pro(), con()];
+        return arranged(
+          DiagramDoc(
+            nodes: [question, a, b, ...notes],
+            edges: [
+              edge(question, a),
+              edge(question, b),
+              line(a, notes[0]),
+              line(a, notes[1]),
+              line(b, notes[2]),
+              line(b, notes[3]),
+            ],
+          ),
+        );
+      case DiagramKind.orgChart:
+        final t = _split(l10n.diagramOrgTexts);
+        final head = node(
+          at(t, 0),
+          0,
+          0,
+          shape: DiagramShape.rectangle,
+          color: DiagramColor.blue,
+        );
+        final teams = [
+          node(at(t, 1), 0, 0, shape: DiagramShape.rectangle),
+          node(at(t, 2), 0, 0, shape: DiagramShape.rectangle),
+        ];
+        final members = [
+          for (var i = 0; i < 4; i++)
+            node(at(t, 3), 0, 0, height: h - DiagramLimits.grid),
+        ];
+        const elbow = DiagramLineStyle.elbow;
+        return arranged(
+          DiagramDoc(
+            nodes: [head, ...teams, ...members],
+            edges: [
+              for (final team in teams) line(head, team, style: elbow),
+              for (final (i, m) in members.indexed)
+                line(teams[i ~/ 2], m, style: elbow),
+            ],
+          ),
         );
     }
   }
