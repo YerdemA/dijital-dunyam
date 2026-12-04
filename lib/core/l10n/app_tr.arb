@@ -1,4 +1,40 @@
 {
+  "desktopSectionTitle": "Arka planda çalışma",
+  "@desktopSectionTitle": {
+    "description": "Settings section (Windows)."
+  },
+  "desktopKeepRunning": "Kapatınca bildirim alanında çalışsın",
+  "@desktopKeepRunning": {
+    "description": "Settings switch (Windows)."
+  },
+  "desktopKeepRunningHint": "Pencere kapansa da hatırlatmalar güncel kalır. Tamamen çıkmak için bildirim alanındaki simgeye sağ tıklayın.",
+  "@desktopKeepRunningHint": {
+    "description": "Settings switch subtitle."
+  },
+  "desktopLaunchAtLogin": "Windows açılınca başlat",
+  "@desktopLaunchAtLogin": {
+    "description": "Settings switch (Windows)."
+  },
+  "desktopLaunchAtLoginHint": "Pencere açılmadan, bildirim alanında başlar.",
+  "@desktopLaunchAtLoginHint": {
+    "description": "Settings switch subtitle."
+  },
+  "desktopLaunchAtLoginFailed": "Başlangıç ayarı değiştirilemedi",
+  "@desktopLaunchAtLoginFailed": {
+    "description": "Snackbar."
+  },
+  "trayTooltip": "Şebbo",
+  "@trayTooltip": {
+    "description": "Notification-area icon tooltip and startup entry name."
+  },
+  "trayOpen": "Şebbo'yu aç",
+  "@trayOpen": {
+    "description": "Notification-area menu item."
+  },
+  "trayQuit": "Çıkış",
+  "@trayQuit": {
+    "description": "Notification-area menu item: quit the app."
+  },
   "homeWidgetTodayEmpty": "Bugün için plan yok",
   "@homeWidgetTodayEmpty": {
     "description": "Home screen widget: nothing today."

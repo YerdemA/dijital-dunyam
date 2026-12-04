@@ -37,6 +37,8 @@ dependencies:
   # Material widgets (moved out of the SDK in Flutter 3.50).
   local_auth: 3.0.2
   material_ui: ^1.12.0
+  # Tray icon and launch at login (window_manager's own native layer).
+  nativeapi: ^0.6.3
   package_info_plus: ^10.2.2
   path: ^1.9.1
   path_provider: ^2.1.6
@@ -74,6 +76,8 @@ flutter:
 
   assets:
     - assets/holidays/tr_religious.json
+    # Windows notification-area icon (32 px, from sebbo_logo.png).
+    - assets/icon/tray.png
     # Shown in the app (Settings > Hakkında); same file as the web page.
     - docs/legal/gizlilik-politikasi.md
     - assets/fonts/inter/OFL.txt

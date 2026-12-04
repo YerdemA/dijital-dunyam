@@ -32,6 +32,10 @@ abstract final class AppPlatform {
   /// Native window control (min size, title...) via window_manager.
   static bool get supportsWindowManagement => isDesktop;
 
+  /// Notification-area icon, keep running when closed, launch at login.
+  // TODO(macos): nativeapi supports the menu bar and login items too.
+  static bool get supportsTray => isWindows;
+
   /// Periodic background work via workmanager (Android/iOS only). On desktop,
   /// notifications are rescheduled on app start and on data changes.
   static bool get supportsBackgroundTasks => isMobile;

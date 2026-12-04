@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dijital_dunyam/core/database/sync_columns.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
+import 'package:dijital_dunyam/core/platform/app_tray.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
 import 'package:dijital_dunyam/core/sharing/document_printer.dart';
@@ -259,6 +260,42 @@ class FakeHomeWidgets implements HomeWidgetBridge {
 
   @override
   Stream<Uri?> get links => linkController.stream;
+}
+
+/// Notification-area icon of the test; [supported] shows the settings.
+class FakeAppTray implements AppTray {
+  bool supportedHere = false;
+  bool keepRunning = true;
+  bool login = false;
+
+  /// What the next launch-at-login change answers.
+  bool loginWorks = true;
+  AppTrayStrings? started;
+
+  @override
+  bool get supported => supportedHere;
+
+  @override
+  Future<void> start(
+    AppTrayStrings strings, {
+    required bool keepRunning,
+  }) async {
+    started = strings;
+    this.keepRunning = keepRunning;
+  }
+
+  @override
+  void keepRunningOnClose(bool value) => keepRunning = value;
+
+  @override
+  bool get launchAtLogin => login;
+
+  @override
+  bool setLaunchAtLogin({required bool on}) {
+    if (!loginWorks) return false;
+    login = on;
+    return true;
+  }
 }
 
 /// [BiometricAuth] whose answers the test sets.

@@ -45,6 +45,12 @@ Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "startup"; Description: "Windows açılınca Şebbo'yu bildirim alanında başlat (hatırlatmalar için)"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+; Same value the app's setting writes (lib/core/platform/app_tray_io.dart:
+; LaunchAtLogin id "Sebbo"), so either one can turn it off.
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Sebbo"; ValueData: """{app}\dijital_dunyam.exe"" --minimized"; Tasks: startup; Flags: uninsdeletevalue
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

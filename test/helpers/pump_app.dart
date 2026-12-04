@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
 import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
+import 'package:dijital_dunyam/core/platform/app_tray.dart';
 import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
@@ -80,6 +81,9 @@ class TestDeps {
   /// Fingerprint / Windows Hello: unavailable unless set.
   final FakeBiometricAuth biometrics = FakeBiometricAuth();
 
+  /// Windows notification area: off unless `supportedHere` is set.
+  final FakeAppTray tray = FakeAppTray();
+
   /// Home screen widgets: records what the app publishes.
   final FakeHomeWidgets homeWidgets = FakeHomeWidgets();
 
@@ -144,6 +148,7 @@ extension PumpApp on WidgetTester {
         fileExporterProvider.overrideWithValue(d.exporter),
         documentPrinterProvider.overrideWithValue(d.printer),
         biometricAuthProvider.overrideWithValue(d.biometrics),
+        appTrayProvider.overrideWithValue(d.tray),
         homeWidgetBridgeProvider.overrideWithValue(d.homeWidgets),
         fileImporterProvider.overrideWithValue(d.importer),
         authRepositoryProvider.overrideWithValue(d.auth),

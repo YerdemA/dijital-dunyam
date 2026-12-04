@@ -12,6 +12,7 @@ import 'package:dijital_dunyam/features/home_widgets/data/home_widget_background
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
+import 'package:dijital_dunyam/features/settings/presentation/desktop_background_controller.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,11 @@ Future<void> main() async {
     ),
   );
 
+  // Windows: notification-area icon; closing the window keeps the app
+  // (and its reminder planning) running unless turned off.
+  unawaited(
+    container.read(desktopBackgroundControllerProvider.notifier).start(),
+  );
   // Android: routine rows on the home screen widget are marked in the
   // background.
   unawaited(registerHomeWidgetTaps());

@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/notifications/notification_permission_controller.dart';
 import 'package:dijital_dunyam/core/notifications/presentation/notification_permission_sheet.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
+import 'package:dijital_dunyam/core/platform/app_tray.dart';
 import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
@@ -17,6 +18,7 @@ import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_pr
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
+import 'package:dijital_dunyam/features/settings/presentation/desktop_background_section.dart';
 import 'package:dijital_dunyam/features/settings/presentation/feedback_tiles.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,6 +59,10 @@ class SettingsPage extends ConsumerWidget {
               const PhoneCalendarsTile(),
             ],
             const CalendarTransferTiles(),
+            if (ref.watch(appTrayProvider).supported) ...[
+              _SectionHeader(l10n.desktopSectionTitle),
+              const DesktopBackgroundSection(),
+            ],
             _SectionHeader(l10n.notificationsSectionTitle),
             const _NotificationSettings(),
             _SectionHeader(l10n.backupSectionTitle),

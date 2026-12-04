@@ -20,6 +20,10 @@ enum SettingsFlag {
 
   /// Religious days are not shown (shown by default).
   religiousDaysHidden,
+
+  /// Windows: closing the window quits the app (by default it stays in the
+  /// notification area so reminders keep being planned).
+  closeQuitsApp,
 }
 
 /// Device-local preferences (not synced to the cloud).
