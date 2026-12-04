@@ -2085,6 +2085,127 @@
   "@gridKindBlankHint": {
     "description": "Template description."
   },
+  "gridKindChores": "Ev işleri çizelgesi",
+  "@gridKindChores": {
+    "description": "Template / default name: weekly chores chart."
+  },
+  "gridKindChoresHint": "7 gün, işaretlenecek işler",
+  "@gridKindChoresHint": {
+    "description": "Template description."
+  },
+  "gridKindMeals": "Haftalık yemek planı",
+  "@gridKindMeals": {
+    "description": "Template / default name."
+  },
+  "gridKindMealsHint": "7 gün × kahvaltı, öğle, akşam",
+  "@gridKindMealsHint": {
+    "description": "Template description."
+  },
+  "gridKindShopping": "Alışveriş listesi",
+  "@gridKindShopping": {
+    "description": "Template / default name."
+  },
+  "gridKindShoppingHint": "Ürün, adet, reyon etiketi, alındı kutusu",
+  "@gridKindShoppingHint": {
+    "description": "Template description."
+  },
+  "gridKindTracker": "Alışkanlık takibi",
+  "@gridKindTracker": {
+    "description": "Template / default name: water, sleep, reading tracker."
+  },
+  "gridKindTrackerHint": "Su, uyku, okuma… her gün işaretle",
+  "@gridKindTrackerHint": {
+    "description": "Template description."
+  },
+  "gridKindShifts": "Nöbet / vardiya listesi",
+  "@gridKindShifts": {
+    "description": "Template / default name."
+  },
+  "gridKindShiftsHint": "Kişiler × 7 gün, vardiya etiketleri",
+  "@gridKindShiftsHint": {
+    "description": "Template description."
+  },
+  "gridKindTravel": "Seyahat hazırlığı",
+  "@gridKindTravel": {
+    "description": "Template / default name: packing list."
+  },
+  "gridKindTravelHint": "Eşya listesi, hazır kutusu",
+  "@gridKindTravelHint": {
+    "description": "Template description."
+  },
+  "gridChoresRows": "Bulaşık|Çamaşır|Süpürme|Çöp|Banyo",
+  "@gridChoresRows": {
+    "description": "Chores template rows, separated by |."
+  },
+  "gridMealsRows": "Kahvaltı|Öğle|Akşam",
+  "@gridMealsRows": {
+    "description": "Meal plan rows, separated by |."
+  },
+  "gridShoppingColumns": "Ürün|Adet|Reyon|Alındı",
+  "@gridShoppingColumns": {
+    "description": "Shopping list columns (text, text, tag, tick box), separated by |."
+  },
+  "gridShoppingTags": "Manav|Şarküteri|Fırın|Temizlik",
+  "@gridShoppingTags": {
+    "description": "Shopping list tags, separated by |."
+  },
+  "gridTrackerRows": "Su (8 bardak)|Uyku (8 saat)|Okuma (20 sayfa)|Yürüyüş",
+  "@gridTrackerRows": {
+    "description": "Habit tracker rows, separated by |."
+  },
+  "gridShiftTags": "Sabah|Akşam|Gece|İzin",
+  "@gridShiftTags": {
+    "description": "Shift tags, separated by |."
+  },
+  "gridPersonRow": "{n}. kişi",
+  "@gridPersonRow": {
+    "description": "Row label in a shift list.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gridTravelColumns": "Eşya|Hazır",
+  "@gridTravelColumns": {
+    "description": "Packing list columns (text, tick box), separated by |."
+  },
+  "gridTravelItems": "Kimlik / pasaport|Telefon şarjı|İlaçlar|Diş fırçası|Kıyafetler|Gözlük / lens",
+  "@gridTravelItems": {
+    "description": "Packing list items, separated by |."
+  },
+  "gridMyTemplates": "Şablonlarım",
+  "@gridMyTemplates": {
+    "description": "Template sheet: section of saved templates."
+  },
+  "gridReadyTemplates": "Hazır şablonlar",
+  "@gridReadyTemplates": {
+    "description": "Template sheet: built-in section."
+  },
+  "gridSaveTemplate": "Şablon olarak kaydet",
+  "@gridSaveTemplate": {
+    "description": "Table menu."
+  },
+  "gridTemplateSaved": "Şablon kaydedildi",
+  "@gridTemplateSaved": {
+    "description": "Snackbar."
+  },
+  "gridTemplateDeleted": "Şablon silindi",
+  "@gridTemplateDeleted": {
+    "description": "Snackbar with undo."
+  },
+  "gridDeleteTemplate": "Şablonu sil",
+  "@gridDeleteTemplate": {
+    "description": "Tooltip in the template sheet."
+  },
+  "gridNewWeek": "Yeni hafta",
+  "@gridNewWeek": {
+    "description": "Table menu: copy with ticks cleared."
+  },
+  "gridNewWeekDone": "İşaretler temizlenmiş kopya açıldı",
+  "@gridNewWeekDone": {
+    "description": "Snackbar."
+  },
   "gridLessonRow": "{n}. ders",
   "@gridLessonRow": {
     "description": "Row label in a timetable.",

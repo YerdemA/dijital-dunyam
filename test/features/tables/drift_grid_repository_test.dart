@@ -624,4 +624,94 @@ void main() {
       ));
     });
   });
+  group('templates (10.3)', () {
+    test('create with column types, tags, cells and look', () async {
+      final g = await at(
+        () => repo.createGrid(
+          name: 'Alışveriş',
+          kind: GridKind.shopping,
+          rows: ['1', '2'],
+          columns: ['Ürün', 'Reyon', 'Alındı'],
+          columnTypes: [GridCellType.text, GridCellType.tag],
+          tags: [(label: 'Manav', color: GridCellColor.green)],
+          cells: {
+            (0, 0): (text: 'Elma', tag: null),
+            (0, 1): (text: '', tag: 'Manav'),
+            (5, 0): (text: 'dışarıda', tag: null),
+          },
+          style: const GridStyle(theme: GridTheme.banded),
+        ),
+      );
+      expect(g.kind, GridKind.shopping);
+      expect(
+        [for (final c in g.columns) c.type],
+        [GridCellType.text, GridCellType.tag, GridCellType.text],
+      );
+      expect(g.tags.single.label, 'Manav');
+      expect(g.style.theme, GridTheme.banded);
+      final cells = await repo.getCells(g.id);
+      expect(cells, hasLength(2));
+      expect(
+        cells.firstWhere((c) => c.columnId == g.columns[0].id).text,
+        'Elma',
+      );
+      expect(
+        cells.firstWhere((c) => c.columnId == g.columns[1].id).tagId,
+        g.tags.single.id,
+      );
+      // Cell texts are searchable.
+      expect(await repo.searchGrids('elma').first, hasLength(1));
+    });
+
+    test('save as template: kept apart from the tables', () async {
+      final g = await timetable();
+      await repo.setCell(g.id, g.rows[0].id, g.columns[0].id, text: 'Fizik');
+      final template = await repo.duplicateGrid(
+        g.id,
+        name: g.name,
+        asTemplate: true,
+      );
+      expect(template.isTemplate, isTrue);
+      expect(await repo.getGrids(), [await repo.getGrid(g.id)]);
+      expect(await repo.watchTemplates().first, [template]);
+      expect(await repo.searchGrids('fizik').first, hasLength(1));
+
+      final made = await repo.duplicateGrid(template.id, name: template.name);
+      expect(made.isTemplate, isFalse);
+      expect(await repo.getGrids(), hasLength(2));
+      expect((await repo.getCells(made.id)).single.text, 'Fizik');
+
+      await repo.deleteGrid(template.id);
+      expect(await repo.watchTemplates().first, isEmpty);
+      await repo.restoreGrid(template.id);
+      expect(await repo.watchTemplates().first, hasLength(1));
+    });
+
+    test('new week: ticks cleared, everything else kept', () async {
+      final g = await timetable();
+      final r = g.rows[0].id;
+      await repo.setCell(g.id, r, g.columns[0].id, text: 'Koşu');
+      await repo.toggleCheck(g.id, r, g.columns[0].id);
+      await repo.toggleCheck(g.id, r, g.columns[1].id);
+      await repo.toggleCheck(g.id, r, g.columns[1].id);
+      final copy = await repo.duplicateGrid(
+        g.id,
+        name: g.name,
+        clearChecks: true,
+      );
+      final cells = await repo.getCells(copy.id);
+      expect(cells, hasLength(2));
+      expect(cells.map((c) => c.checked), everyElement(isFalse));
+      expect(
+        cells.firstWhere((c) => c.columnId == g.columns[0].id).text,
+        'Koşu',
+      );
+      // The original is untouched.
+      final before = await repo.getCells(g.id);
+      expect(
+        before.firstWhere((c) => c.columnId == g.columns[0].id).checked,
+        isTrue,
+      );
+    });
+  });
 }

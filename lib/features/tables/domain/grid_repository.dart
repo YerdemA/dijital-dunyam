@@ -2,8 +2,11 @@ import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 
 /// User tables and their cells. Results are filtered `deletedAt IS NULL`.
 abstract interface class GridRepository {
-  /// Most recently changed first.
+  /// Most recently changed first; templates are left out.
   Stream<List<Grid>> watchGrids();
+
+  /// Saved templates, by name.
+  Stream<List<Grid>> watchTemplates();
 
   Future<List<Grid>> getGrids();
 
@@ -15,13 +18,20 @@ abstract interface class GridRepository {
   /// latest changed first; empty for a blank query.
   Stream<List<Grid>> searchGrids(String query);
 
-  /// Creates a table with one line per label. Throws [ArgumentError] for a
-  /// blank name, no rows or columns, or more than [GridLimits.maxLines].
+  /// Creates a table with one line per label. [columnTypes] go with the
+  /// columns in order, [tags] are made first, and [cells] (row index,
+  /// column index) get text and, by tag label, a tag. Throws
+  /// [ArgumentError] for a blank name, no rows or columns, or more than
+  /// [GridLimits.maxLines].
   Future<Grid> createGrid({
     required String name,
     required GridKind kind,
     required List<String> rows,
     required List<String> columns,
+    List<GridCellType> columnTypes = const [],
+    List<({String label, GridCellColor color})> tags = const [],
+    Map<(int, int), ({String text, String? tag})> cells = const {},
+    GridStyle style = const GridStyle(),
   });
 
   /// Throws [ArgumentError] for a blank name.
@@ -117,8 +127,15 @@ abstract interface class GridRepository {
     required String label,
   });
 
-  /// A new table with the same lines, cells, tags and look.
-  Future<Grid> duplicateGrid(String gridId, {required String name});
+  /// A new table with the same lines, cells, tags and look. [asTemplate]
+  /// makes it a template (or, from a template, a table); [clearChecks]
+  /// unticks every tick box ("Yeni hafta").
+  Future<Grid> duplicateGrid(
+    String gridId, {
+    required String name,
+    bool asTemplate = false,
+    bool clearChecks = false,
+  });
 
   /// Sets the table's theme and header color (merges are kept).
   Future<void> setTheme(

@@ -23,7 +23,7 @@ class DriftGridRepository implements GridRepository {
   $GridCellsTable get _cells => _db.gridCells;
 
   SimpleSelectStatement<$GridsTable, GridRow> _alive() => _db.select(_grids)
-    ..where((g) => g.deletedAt.isNull())
+    ..where((g) => g.deletedAt.isNull() & g.isTemplate.equals(false))
     ..orderBy([
       (g) => OrderingTerm.desc(g.updatedAt),
       (g) => OrderingTerm.asc(g.id),
@@ -35,6 +35,17 @@ class DriftGridRepository implements GridRepository {
   @override
   Stream<List<Grid>> watchGrids() =>
       _alive().watch().map((rows) => rows.map(_toGrid).toList());
+
+  @override
+  Stream<List<Grid>> watchTemplates() =>
+      (_db.select(_grids)
+            ..where((g) => g.deletedAt.isNull() & g.isTemplate.equals(true))
+            ..orderBy([
+              (g) => OrderingTerm.asc(g.name),
+              (g) => OrderingTerm.asc(g.id),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_toGrid).toList());
 
   @override
   Stream<List<Grid>> searchGrids(String query) {
@@ -65,15 +76,31 @@ class DriftGridRepository implements GridRepository {
     required GridKind kind,
     required List<String> rows,
     required List<String> columns,
-  }) async {
+    List<GridCellType> columnTypes = const [],
+    List<({String label, GridCellColor color})> tags = const [],
+    Map<(int, int), ({String text, String? tag})> cells = const {},
+    GridStyle style = const GridStyle(),
+  }) => _db.transaction(() async {
     final trimmed = _checkName(name);
     for (final (labels, what) in [(rows, 'rows'), (columns, 'columns')]) {
       if (labels.isEmpty || labels.length > GridLimits.maxLines) {
         throw ArgumentError.value(labels.length, what);
       }
     }
-    List<GridLine> lines(List<String> labels) => [
-      for (final l in labels) GridLine(id: newId(), label: l.trim()),
+    final rowLines = [
+      for (final l in rows) GridLine(id: newId(), label: l.trim()),
+    ];
+    final columnLines = [
+      for (final (i, l) in columns.indexed)
+        GridLine(
+          id: newId(),
+          label: l.trim(),
+          type: i < columnTypes.length ? columnTypes[i] : GridCellType.text,
+        ),
+    ];
+    final gridTags = [
+      for (final t in tags.take(GridLimits.maxTags))
+        GridTag(id: newId(), label: t.label.trim(), color: t.color),
     ];
     final now = nowUtc();
     final row = await _db
@@ -82,15 +109,39 @@ class DriftGridRepository implements GridRepository {
           GridsCompanion.insert(
             name: trimmed,
             kind: kind,
-            rowLines: _encode(lines(rows)),
-            columnLines: _encode(lines(columns)),
+            rowLines: _encode(rowLines),
+            columnLines: _encode(columnLines),
+            tags: Value(_encodeTags(gridTags)),
+            style: Value(_encodeStyle(style)),
             searchText: Value(SearchText.of([trimmed])),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
         );
-    return _toGrid(row);
-  }
+    if (cells.isEmpty) return _toGrid(row);
+    for (final MapEntry(key: (r, c), value: content) in cells.entries) {
+      if (r < 0 || r >= rowLines.length || c < 0 || c >= columnLines.length) {
+        continue;
+      }
+      String? tagId;
+      for (final t in gridTags) {
+        if (t.label == content.tag) tagId = t.id;
+      }
+      await _insertCell(
+        row.id,
+        GridCell(
+          rowId: rowLines[r].id,
+          columnId: columnLines[c].id,
+          text: content.text.trim(),
+          tagId: tagId,
+        ),
+        now,
+      );
+    }
+    // Cell texts are searchable.
+    await _touch(row.id, const GridsCompanion());
+    return (await getGrid(row.id))!;
+  });
 
   @override
   Future<void> renameGrid(String id, String name) async {
@@ -467,33 +518,44 @@ class DriftGridRepository implements GridRepository {
   });
 
   @override
-  Future<Grid> duplicateGrid(String gridId, {required String name}) =>
-      _db.transaction(() async {
-        final grid = await _require(gridId);
-        final trimmed = _checkName(name);
-        final now = nowUtc();
-        // Same line ids: cells and merges refer to them, and ids only need
-        // to be unique within a table.
-        final row = await _db
-            .into(_grids)
-            .insertReturning(
-              GridsCompanion.insert(
-                name: trimmed,
-                kind: grid.kind,
-                rowLines: _encode(grid.rows),
-                columnLines: _encode(grid.columns),
-                tags: Value(_encodeTags(grid.tags)),
-                style: Value(_encodeStyle(grid.style)),
-                createdAt: Value(now),
-                updatedAt: Value(now),
-              ),
-            );
-        for (final cell in await getCells(gridId)) {
-          await _insertCell(row.id, cell, now);
-        }
-        await _touch(row.id, const GridsCompanion());
-        return (await getGrid(row.id))!;
-      });
+  Future<Grid> duplicateGrid(
+    String gridId, {
+    required String name,
+    bool asTemplate = false,
+    bool clearChecks = false,
+  }) => _db.transaction(() async {
+    final grid = await _require(gridId);
+    final trimmed = _checkName(name);
+    final now = nowUtc();
+    // Same line ids: cells and merges refer to them, and ids only need
+    // to be unique within a table.
+    final row = await _db
+        .into(_grids)
+        .insertReturning(
+          GridsCompanion.insert(
+            name: trimmed,
+            kind: grid.kind,
+            rowLines: _encode(grid.rows),
+            columnLines: _encode(grid.columns),
+            tags: Value(_encodeTags(grid.tags)),
+            style: Value(_encodeStyle(grid.style)),
+            isTemplate: Value(asTemplate),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    for (final cell in await getCells(gridId)) {
+      await _insertCell(
+        row.id,
+        clearChecks && cell.checked == true
+            ? cell.copyWith(checked: false)
+            : cell,
+        now,
+      );
+    }
+    await _touch(row.id, const GridsCompanion());
+    return (await getGrid(row.id))!;
+  });
 
   @override
   Future<void> setTheme(
@@ -759,6 +821,7 @@ class DriftGridRepository implements GridRepository {
     columns: _decode(row.columnLines),
     tags: _decodeTags(row.tags),
     style: _decodeStyle(row.style),
+    isTemplate: row.isTemplate,
     createdAt: row.createdAt.toUtc(),
     updatedAt: row.updatedAt.toUtc(),
   );

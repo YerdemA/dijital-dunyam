@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -390,6 +391,36 @@ void main() {
         final grid = await newDb.select(newDb.grids).getSingle();
         expect(grid.style, '{}');
         expect(grid.columnLines, contains('checkbox'));
+      },
+    );
+  });
+  test('migration from v10 to v11: tables are not templates', () async {
+    const at = '2026-12-04T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 10,
+      newVersion: 11,
+      createOld: v10.DatabaseAtV10.new,
+      createNew: v11.DatabaseAtV11.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.grids,
+          v10.GridsCompanion.insert(
+            id: '0b8c9d3e-9999-4c2a-9a55-000000000002',
+            createdAt: at,
+            updatedAt: at,
+            name: 'Ders programı',
+            kind: 'lessons',
+            rowLines: '[{"id":"r1","label":"1"}]',
+            columnLines: '[{"id":"c1","label":"A"}]',
+            style: const Value('{"theme":"banded"}'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final grid = await newDb.select(newDb.grids).getSingle();
+        expect(grid.isTemplate, 0);
+        expect(grid.style, '{"theme":"banded"}');
       },
     );
   });

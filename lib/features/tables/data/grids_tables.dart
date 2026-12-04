@@ -21,6 +21,9 @@ class Grids extends Table with SyncColumns {
   /// merges}`), schema v10.
   TextColumn get style => text().withDefault(const Constant('{}'))();
 
+  /// A saved template (schema v11): listed in the "new table" sheet only.
+  BoolColumn get isTemplate => boolean().withDefault(const Constant(false))();
+
   /// `SearchText.of(name)`; see core/utils (global search, Faz 5).
   TextColumn get searchText => text().withDefault(const Constant(''))();
 }

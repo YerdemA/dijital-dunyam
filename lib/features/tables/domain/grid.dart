@@ -12,6 +12,26 @@ enum GridKind {
 
   /// Empty 3 × 3.
   blank,
+
+  // Faz 10.3. Older app versions do not know these kinds.
+
+  /// Weekly chores: tasks × 7 days, tick boxes.
+  chores,
+
+  /// Meal plan: breakfast / lunch / dinner × 7 days.
+  meals,
+
+  /// Shopping list: item, amount, aisle tag, tick box.
+  shopping,
+
+  /// Habit tracker (water, sleep, reading): habits × 7 days, tick boxes.
+  tracker,
+
+  /// Shift list: people × 7 days, shift tags.
+  shifts,
+
+  /// Packing list: item, tick box.
+  travel,
 }
 
 /// Background color of a cell; `null` = none.
@@ -134,6 +154,9 @@ abstract class Grid with _$Grid {
     /// The table's colored labels, in the order they were made.
     @Default(<GridTag>[]) List<GridTag> tags,
     @Default(GridStyle()) GridStyle style,
+
+    /// A saved template: not listed with the tables, copied into new ones.
+    @Default(false) bool isTemplate,
   }) = _Grid;
 
   const new _();

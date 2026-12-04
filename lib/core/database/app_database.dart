@@ -220,7 +220,7 @@ class AppDatabase extends _$AppDatabase {
   });
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -298,6 +298,9 @@ class AppDatabase extends _$AppDatabase {
       // v10: a table's theme, header color and merged cells.
       from9To10: (m, schema) async {
         await m.addColumn(schema.grids, schema.grids.style);
+      },
+      from10To11: (m, schema) async {
+        await m.addColumn(schema.grids, schema.grids.isTemplate);
       },
     ),
     beforeOpen: (details) async {

@@ -29,7 +29,9 @@ enum _GridMenu {
   hidden,
   addRow,
   addColumn,
+  newWeek,
   duplicate,
+  saveTemplate,
   delete,
 }
 
@@ -62,6 +64,10 @@ class GridEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> tableLookKey = ValueKey('gridEditor.look');
   static const ValueKey<String> hiddenKey = ValueKey('gridEditor.hidden');
   static const ValueKey<String> duplicateKey = ValueKey('gridEditor.duplicate');
+  static const ValueKey<String> newWeekKey = ValueKey('gridEditor.newWeek');
+  static const ValueKey<String> saveTemplateKey = ValueKey(
+    'gridEditor.saveTemplate',
+  );
   static const ValueKey<String> deleteKey = ValueKey('gridEditor.delete');
   static const ValueKey<String> menuAddRowKey = ValueKey('gridEditor.addRow');
   static const ValueKey<String> menuAddColumnKey = ValueKey(
@@ -378,18 +384,40 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
     ),
   );
 
-  Future<void> _duplicate(Grid grid) async {
+  /// A copy of the table; [newWeek] keeps the name and unticks the boxes.
+  Future<void> _duplicate(Grid grid, {bool newWeek = false}) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final copy = await ref
         .read(gridRepositoryProvider)
-        .duplicateGrid(grid.id, name: l10n.gridCopyLabel(grid.name));
+        .duplicateGrid(
+          grid.id,
+          name: newWeek ? grid.name : l10n.gridCopyLabel(grid.name),
+          clearChecks: newWeek,
+        );
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.gridTableDuplicated)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            newWeek ? l10n.gridNewWeekDone : l10n.gridTableDuplicated,
+          ),
+        ),
+      );
     // Opens the copy in place of the original.
     unawaited(router.pushReplacement(AppRoutes.table(copy.id)));
+  }
+
+  Future<void> _saveTemplate(Grid grid) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref
+        .read(gridRepositoryProvider)
+        .duplicateGrid(grid.id, name: grid.name, asTemplate: true);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.gridTemplateSaved)));
   }
 
   Future<void> _manageTags(Grid grid) => showDialog<void>(
@@ -625,6 +653,10 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
 
   Widget _buildEditor(Grid grid, Map<(String, String), GridCell> cells) {
     final l10n = context.l10n;
+    // "Yeni hafta" only makes sense with tick boxes.
+    final hasChecks =
+        grid.columns.any((c) => c.type == GridCellType.checkbox) ||
+        cells.values.any((c) => c.checked != null);
     final table = Listener(
       onPointerDown: _onPointerDown,
       onPointerMove: _onPointerMove,
@@ -721,6 +753,8 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                   _GridMenu.tags => _manageTags(grid),
                   _GridMenu.hidden => _hiddenColumns(grid),
                   _GridMenu.duplicate => _duplicate(grid),
+                  _GridMenu.newWeek => _duplicate(grid, newWeek: true),
+                  _GridMenu.saveTemplate => _saveTemplate(grid),
                   _GridMenu.addRow => _addLine(grid, GridAxis.row),
                   _GridMenu.addColumn => _addLine(grid, GridAxis.column),
                   _GridMenu.delete => _delete(grid),
@@ -785,12 +819,29 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                       title: Text(l10n.gridAddColumn),
                     ),
                   ),
+                  if (hasChecks)
+                    PopupMenuItem(
+                      key: GridEditorPage.newWeekKey,
+                      value: _GridMenu.newWeek,
+                      child: ListTile(
+                        leading: const Icon(Icons.restart_alt),
+                        title: Text(l10n.gridNewWeek),
+                      ),
+                    ),
                   PopupMenuItem(
                     key: GridEditorPage.duplicateKey,
                     value: _GridMenu.duplicate,
                     child: ListTile(
                       leading: const Icon(Icons.copy_all_outlined),
                       title: Text(l10n.gridDuplicateTable),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: GridEditorPage.saveTemplateKey,
+                    value: _GridMenu.saveTemplate,
+                    child: ListTile(
+                      leading: const Icon(Icons.bookmark_add_outlined),
+                      title: Text(l10n.gridSaveTemplate),
                     ),
                   ),
                   PopupMenuItem(

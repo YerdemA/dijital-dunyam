@@ -9,6 +9,11 @@ part 'tables_providers.g.dart';
 Stream<List<Grid>> grids(Ref ref) =>
     ref.watch(gridRepositoryProvider).watchGrids();
 
+/// Saved templates, by name.
+@riverpod
+Stream<List<Grid>> gridTemplates(Ref ref) =>
+    ref.watch(gridRepositoryProvider).watchTemplates();
+
 /// One table (`null` once deleted).
 @riverpod
 Stream<Grid?> grid(Ref ref, String id) =>

@@ -848,4 +848,100 @@ void main() {
       expect(find.text(copy.name), findsOneWidget);
     });
   });
+  group('templates (10.3)', () {
+    for (final kind in [
+      GridKind.chores,
+      GridKind.meals,
+      GridKind.shopping,
+      GridKind.tracker,
+      GridKind.shifts,
+      GridKind.travel,
+    ]) {
+      testWidgets('ready template: ${kind.name}', (tester) async {
+        final repo = await openTables(tester);
+        await tapKey(tester, TablesPage.newTableKey);
+        await tester.ensureVisible(find.byKey(gridTemplateKey(kind)));
+        await tester.pumpAndSettle();
+        await tapKey(tester, gridTemplateKey(kind));
+        final g = await only(tester, repo);
+        final spec = GridTemplates.spec(l10n, kind);
+        expect(g.kind, kind);
+        expect(g.name, kind.label(l10n));
+        expect(labels(g.rows), spec.rows);
+        expect(labels(g.columns), spec.columns);
+        expect(g.tags.map((t) => t.label), spec.tags.map((t) => t.label));
+        expect(await cells(tester, repo, g.id), hasLength(spec.cells.length));
+        expect(find.text(g.name), findsWidgets);
+      });
+    }
+
+    testWidgets('chores: tap ticks; "Yeni hafta" opens an unticked copy', (
+      tester,
+    ) async {
+      final repo = await openTables(tester, size: const Size(1200, 900));
+      final g = await createFromTemplate(tester, repo, GridKind.chores);
+      await tapKey(tester, GridTable.cellKey(g.rows[0].id, g.columns[0].id));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect((await cells(tester, repo, g.id)).single.checked, isTrue);
+
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.newWeekKey);
+      final all = await grids(tester, repo);
+      expect(all, hasLength(2));
+      final copy = all.firstWhere((x) => x.id != g.id);
+      expect(copy.name, g.name);
+      expect((await cells(tester, repo, copy.id)).single.checked, isFalse);
+      expect(find.text(l10n.gridNewWeekDone), findsOneWidget);
+    });
+
+    testWidgets('"Yeni hafta" is hidden without tick boxes', (tester) async {
+      final repo = await openTables(tester);
+      await createFromTemplate(tester, repo, GridKind.meals);
+      await tapKey(tester, GridEditorPage.menuKey);
+      expect(find.byKey(GridEditorPage.newWeekKey), findsNothing);
+    });
+
+    testWidgets('save as template, make a table from it, delete it', (
+      tester,
+    ) async {
+      final repo = await openTables(tester);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      await tester.runAsync(
+        () => repo.setCell(g.id, g.rows[0].id, g.columns[0].id, text: 'Not'),
+      );
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.saveTemplateKey);
+      expect(find.text(l10n.gridTemplateSaved), findsOneWidget);
+      final template = (await tester.runAsync(
+        () => repo.watchTemplates().first,
+      ))!.single;
+      // Not among the tables.
+      expect(await grids(tester, repo), hasLength(1));
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapKey(tester, TablesPage.newTableKey);
+      expect(find.text(l10n.gridMyTemplates), findsOneWidget);
+      await tapKey(tester, savedTemplateKey(template.id));
+      final all = await grids(tester, repo);
+      expect(all, hasLength(2));
+      final made = all.firstWhere((x) => x.id != g.id);
+      expect(made.name, template.name);
+      expect((await cells(tester, repo, made.id)).single.text, 'Not');
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapKey(tester, TablesPage.newTableKey);
+      await tapKey(tester, deleteTemplateKey(template.id));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(savedTemplateKey(template.id)), findsNothing);
+      expect(find.text(l10n.gridMyTemplates), findsNothing);
+    });
+  });
 }

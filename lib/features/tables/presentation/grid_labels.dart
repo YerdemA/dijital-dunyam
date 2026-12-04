@@ -10,6 +10,12 @@ extension GridKindLabels on GridKind {
     GridKind.lessons => Icons.school_outlined,
     GridKind.sport => Icons.fitness_center,
     GridKind.blank => Icons.grid_on,
+    GridKind.chores => Icons.cleaning_services_outlined,
+    GridKind.meals => Icons.restaurant_outlined,
+    GridKind.shopping => Icons.shopping_cart_outlined,
+    GridKind.tracker => Icons.water_drop_outlined,
+    GridKind.shifts => Icons.badge_outlined,
+    GridKind.travel => Icons.luggage_outlined,
   };
 
   /// Template name, also the default name of a new table.
@@ -17,12 +23,24 @@ extension GridKindLabels on GridKind {
     GridKind.lessons => l10n.gridKindLessons,
     GridKind.sport => l10n.gridKindSport,
     GridKind.blank => l10n.gridKindBlank,
+    GridKind.chores => l10n.gridKindChores,
+    GridKind.meals => l10n.gridKindMeals,
+    GridKind.shopping => l10n.gridKindShopping,
+    GridKind.tracker => l10n.gridKindTracker,
+    GridKind.shifts => l10n.gridKindShifts,
+    GridKind.travel => l10n.gridKindTravel,
   };
 
   String hint(AppLocalizations l10n) => switch (this) {
     GridKind.lessons => l10n.gridKindLessonsHint,
     GridKind.sport => l10n.gridKindSportHint,
     GridKind.blank => l10n.gridKindBlankHint,
+    GridKind.chores => l10n.gridKindChoresHint,
+    GridKind.meals => l10n.gridKindMealsHint,
+    GridKind.shopping => l10n.gridKindShoppingHint,
+    GridKind.tracker => l10n.gridKindTrackerHint,
+    GridKind.shifts => l10n.gridKindShiftsHint,
+    GridKind.travel => l10n.gridKindTravelHint,
   };
 }
 
@@ -67,6 +85,14 @@ abstract final class GridTemplates {
   static const int schoolDays = 5;
   static const int exerciseCount = 4;
   static const int blankSize = 3;
+  static const int shoppingRows = 10;
+  static const int shiftPeople = 4;
+
+  /// Empty rows after the ready items of a packing list.
+  static const int travelSpare = 4;
+
+  /// A `|`-separated ARB list.
+  static List<String> _split(String list) => list.split('|');
 
   /// "Pazartesi" .. "Pazar".
   static List<String> dayNames(AppLocalizations l10n) {
@@ -76,6 +102,100 @@ abstract final class GridTemplates {
       for (var i = 0; i < DateTime.daysPerWeek; i++)
         format.format(DateTime(2024, 1, 1 + i)),
     ];
+  }
+
+  /// Everything a new table of [kind] starts with.
+  static GridTemplateSpec spec(AppLocalizations l10n, GridKind kind) {
+    final days = dayNames(l10n);
+    List<String> numbers(int count) => [for (var n = 1; n <= count; n++) '$n'];
+    switch (kind) {
+      case GridKind.lessons || GridKind.sport || GridKind.blank:
+        final l = lines(l10n, kind);
+        return (
+          rows: l.rows,
+          columns: l.columns,
+          columnTypes: const [],
+          tags: const [],
+          cells: const {},
+          style: const GridStyle(),
+        );
+      case GridKind.chores || GridKind.tracker:
+        return (
+          rows: _split(
+            kind == GridKind.chores
+                ? l10n.gridChoresRows
+                : l10n.gridTrackerRows,
+          ),
+          columns: days,
+          columnTypes: [for (final _ in days) GridCellType.checkbox],
+          tags: const [],
+          cells: const {},
+          style: const GridStyle(theme: GridTheme.banded),
+        );
+      case GridKind.meals:
+        return (
+          rows: _split(l10n.gridMealsRows),
+          columns: days,
+          columnTypes: const [],
+          tags: const [],
+          cells: const {},
+          style: const GridStyle(theme: GridTheme.accent),
+        );
+      case GridKind.shopping:
+        final colors = [
+          GridCellColor.green,
+          GridCellColor.orange,
+          GridCellColor.yellow,
+          GridCellColor.blue,
+        ];
+        return (
+          rows: numbers(shoppingRows),
+          columns: _split(l10n.gridShoppingColumns),
+          columnTypes: const [
+            GridCellType.text,
+            GridCellType.text,
+            GridCellType.tag,
+            GridCellType.checkbox,
+          ],
+          tags: [
+            for (final (i, label) in _split(l10n.gridShoppingTags).indexed)
+              (label: label, color: colors[i % colors.length]),
+          ],
+          cells: const {},
+          style: const GridStyle(theme: GridTheme.banded),
+        );
+      case GridKind.shifts:
+        final colors = [
+          GridCellColor.yellow,
+          GridCellColor.orange,
+          GridCellColor.purple,
+          GridCellColor.green,
+        ];
+        return (
+          rows: [for (var n = 1; n <= shiftPeople; n++) l10n.gridPersonRow(n)],
+          columns: days,
+          columnTypes: [for (final _ in days) GridCellType.tag],
+          tags: [
+            for (final (i, label) in _split(l10n.gridShiftTags).indexed)
+              (label: label, color: colors[i % colors.length]),
+          ],
+          cells: const {},
+          style: const GridStyle(theme: GridTheme.accent),
+        );
+      case GridKind.travel:
+        final items = _split(l10n.gridTravelItems);
+        return (
+          rows: numbers(items.length + travelSpare),
+          columns: _split(l10n.gridTravelColumns),
+          columnTypes: const [GridCellType.text, GridCellType.checkbox],
+          tags: const [],
+          cells: {
+            for (final (i, item) in items.indexed)
+              (i, 0): (text: item, tag: null),
+          },
+          style: const GridStyle(theme: GridTheme.banded),
+        );
+    }
   }
 
   static ({List<String> rows, List<String> columns}) lines(
@@ -94,6 +214,7 @@ abstract final class GridTemplates {
       rows: [for (var n = 1; n <= blankSize; n++) '$n'],
       columns: [for (var i = 0; i < blankSize; i++) letter(i)],
     ),
+    _ => (rows: spec(l10n, kind).rows, columns: spec(l10n, kind).columns),
   };
 
   /// Label of a line inserted at [index]: the next lesson / exercise
@@ -111,7 +232,13 @@ abstract final class GridTemplates {
         return switch (grid.kind) {
           GridKind.lessons => l10n.gridLessonRow(n),
           GridKind.sport => l10n.gridSportRow(n),
-          GridKind.blank => '$n',
+          GridKind.shifts => l10n.gridPersonRow(n),
+          GridKind.blank ||
+          GridKind.chores ||
+          GridKind.meals ||
+          GridKind.shopping ||
+          GridKind.tracker ||
+          GridKind.travel => '$n',
         };
       case GridAxis.column:
         final days = dayNames(l10n);
@@ -137,3 +264,14 @@ abstract final class GridTemplates {
     return buffer.toString().split('').reversed.join();
   }
 }
+
+/// What a template makes: lines, column types, tags, starting cell texts
+/// (row index, column index) and look.
+typedef GridTemplateSpec = ({
+  List<String> rows,
+  List<String> columns,
+  List<GridCellType> columnTypes,
+  List<({String label, GridCellColor color})> tags,
+  Map<(int, int), ({String text, String? tag})> cells,
+  GridStyle style,
+});
