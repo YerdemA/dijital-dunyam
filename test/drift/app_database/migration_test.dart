@@ -5,8 +5,8 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'generated/schema.dart';
-
 import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -363,4 +363,34 @@ void main() {
       );
     },
   );
+  test('migration from v9 to v10 gives tables an empty style', () async {
+    const at = '2026-12-04T09:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 9,
+      newVersion: 10,
+      createOld: v9.DatabaseAtV9.new,
+      createNew: v10.DatabaseAtV10.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.grids,
+          v9.GridsCompanion.insert(
+            id: '0b8c9d3e-9999-4c2a-9a55-000000000001',
+            createdAt: at,
+            updatedAt: at,
+            name: 'Ev işleri',
+            kind: 'blank',
+            rowLines: '[{"id":"r1","label":"1"}]',
+            columnLines: '[{"id":"c1","label":"A","type":"checkbox"}]',
+            tags: const Value('[]'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final grid = await newDb.select(newDb.grids).getSingle();
+        expect(grid.style, '{}');
+        expect(grid.columnLines, contains('checkbox'));
+      },
+    );
+  });
 }

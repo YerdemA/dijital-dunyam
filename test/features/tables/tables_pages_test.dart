@@ -6,10 +6,12 @@ import 'package:dijital_dunyam/core/widgets/text_input_dialog.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
 import 'package:dijital_dunyam/features/tables/data/drift_grid_repository.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid_layout.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_cell_dialog.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_share_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_style_dialogs.dart';
 import 'package:dijital_dunyam/features/tables/presentation/new_grid_flow.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_snapshot.dart';
@@ -633,6 +635,217 @@ void main() {
       expect(cell.note, '5 km');
       expect(find.text('🏃 Koşu'), findsOneWidget);
       expect(find.byKey(GridCellBox.noteMarkKey), findsOneWidget);
+    });
+  });
+
+  group('layout and look (10.2)', () {
+    const wide = Size(1200, 900);
+
+    Future<void> headerMenu(
+      WidgetTester tester,
+      GridAxis axis,
+      GridLine line,
+      Key action,
+    ) async {
+      await tapKey(tester, GridTable.headerKey(axis, line.id));
+      await tapKey(tester, action);
+    }
+
+    double widthOf(WidgetTester tester, GridLine column) => tester
+        .getSize(find.byKey(GridTable.headerKey(GridAxis.column, column.id)))
+        .width;
+
+    testWidgets('column look: bold, color, size; reset size', (tester) async {
+      final repo = await openTables(tester, size: wide);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final b = g.columns[1];
+      await headerMenu(tester, GridAxis.column, b, GridEditorPage.lineLookKey);
+      await tapKey(tester, GridStyleKeys.bold);
+      await tapKey(tester, GridStyleKeys.color(GridCellColor.teal));
+      await tapKey(tester, GridStyleKeys.textSize(GridTextSize.large));
+      await tapKey(tester, GridStyleKeys.save);
+      final line = (await only(tester, repo)).columns[1];
+      expect(line.bold, isTrue);
+      expect(line.color, GridCellColor.teal);
+      expect(line.textSize, GridTextSize.large);
+
+      // Drag the header's edge 56 px wider.
+      final before = widthOf(tester, b);
+      await tester.drag(
+        find.byKey(GridTable.resizeKey(GridAxis.column, b.id)),
+        const Offset(56, 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(widthOf(tester, b), greaterThan(before));
+      final size = (await only(tester, repo)).columns[1].size;
+      expect(size, greaterThan(1));
+
+      await headerMenu(tester, GridAxis.column, b, GridEditorPage.resetSizeKey);
+      expect((await only(tester, repo)).columns[1].size, 1);
+    });
+
+    testWidgets('hide a column, undo, hide again, show from the menu', (
+      tester,
+    ) async {
+      final repo = await openTables(tester, size: wide);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final a = g.columns.first;
+      await headerMenu(tester, GridAxis.column, a, GridEditorPage.hideKey);
+      expect(
+        find.byKey(GridTable.headerKey(GridAxis.column, a.id)),
+        findsNothing,
+      );
+      await tester.tap(find.text(l10n.undo));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(GridTable.headerKey(GridAxis.column, a.id)), findsOne);
+
+      await headerMenu(tester, GridAxis.column, a, GridEditorPage.hideKey);
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.hiddenKey);
+      await tapKey(tester, GridStyleKeys.show(a.id));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect((await only(tester, repo)).hiddenColumns, isEmpty);
+      expect(find.byKey(GridTable.headerKey(GridAxis.column, a.id)), findsOne);
+    });
+
+    testWidgets('move and duplicate lines from the header menu', (
+      tester,
+    ) async {
+      final repo = await openTables(tester, size: wide);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      await headerMenu(
+        tester,
+        GridAxis.column,
+        g.columns.first,
+        GridEditorPage.moveAfterKey,
+      );
+      expect(labels((await only(tester, repo)).columns), ['B', 'A', 'C']);
+      await headerMenu(
+        tester,
+        GridAxis.row,
+        g.rows.last,
+        GridEditorPage.moveBeforeKey,
+      );
+      expect(labels((await only(tester, repo)).rows), ['1', '3', '2']);
+      await headerMenu(
+        tester,
+        GridAxis.row,
+        g.rows.first,
+        GridEditorPage.duplicateLineKey,
+      );
+      expect(labels((await only(tester, repo)).rows), [
+        '1',
+        l10n.gridCopyLabel('1'),
+        '3',
+        '2',
+      ]);
+    });
+
+    testWidgets('long-press a header and drop it on another', (tester) async {
+      final repo = await openTables(tester, size: wide);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final a = find.byKey(
+        GridTable.headerKey(GridAxis.column, g.columns[0].id),
+      );
+      final c = find.byKey(
+        GridTable.headerKey(GridAxis.column, g.columns[2].id),
+      );
+      final gesture = await tester.startGesture(tester.getCenter(a));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await gesture.moveTo(tester.getCenter(c));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(labels((await only(tester, repo)).columns), ['B', 'C', 'A']);
+    });
+
+    testWidgets('table look: theme and header color', (tester) async {
+      final repo = await openTables(tester, size: wide);
+      await createFromTemplate(tester, repo, GridKind.blank);
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.tableLookKey);
+      await tapKey(tester, GridStyleKeys.theme(GridTheme.colorful));
+      await tapKey(tester, GridStyleKeys.headerColor(GridCellColor.purple));
+      await tapKey(tester, GridStyleKeys.save);
+      final style = (await only(tester, repo)).style;
+      expect(style.theme, GridTheme.colorful);
+      expect(style.headerColor, GridCellColor.purple);
+    });
+
+    testWidgets('merge cells from the cell editor, then unmerge', (
+      tester,
+    ) async {
+      final repo = await openTables(tester, size: wide);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final r = g.rows.first;
+      final a = g.columns.first;
+      await tester.runAsync(
+        () => repo.setCell(g.id, r.id, a.id, text: 'Öğle arası'),
+      );
+      await tester.pumpAndSettle();
+      final cell = find.byKey(GridTable.cellKey(r.id, a.id));
+      final single = tester.getSize(cell);
+
+      await tester.longPress(cell);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(GridCellDialogKeys.merge));
+      await tester.pumpAndSettle();
+      await tapKey(tester, GridCellDialogKeys.merge);
+      await tapKey(tester, GridStyleKeys.columnsMore);
+      await tapKey(tester, GridStyleKeys.columnsMore);
+      // Three columns is the whole width: no more.
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(GridStyleKeys.columnsMore))
+            .onPressed,
+        isNull,
+      );
+      await tapKey(tester, GridStyleKeys.merge);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.gridMergeSize(1, 3)), findsOneWidget);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+
+      final grid = await only(tester, repo);
+      expect(GridLayout.of(grid).blocks.single.columnSpan, 3);
+      expect(tester.getSize(cell).width, closeTo(single.width * 3, 0.5));
+      expect(find.text('Öğle arası'), findsOneWidget);
+
+      await tester.longPress(cell);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(GridCellDialogKeys.merge));
+      await tester.pumpAndSettle();
+      await tapKey(tester, GridCellDialogKeys.merge);
+      await tapKey(tester, GridStyleKeys.unmerge);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+      expect((await only(tester, repo)).style.merges, isEmpty);
+    });
+
+    testWidgets('duplicate the table: the copy opens', (tester) async {
+      final repo = await openTables(tester, size: wide);
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.duplicateKey);
+      final all = await grids(tester, repo);
+      expect(all, hasLength(2));
+      final copy = all.firstWhere((x) => x.id != g.id);
+      expect(copy.name, l10n.gridCopyLabel(g.name));
+      expect(find.text(copy.name), findsOneWidget);
     });
   });
 }

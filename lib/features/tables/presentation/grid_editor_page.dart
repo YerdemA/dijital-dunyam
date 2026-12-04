@@ -1,25 +1,51 @@
 import 'dart:async';
 
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
+import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/text_input_dialog.dart';
 import 'package:dijital_dunyam/core/widgets/undo_snack_bar.dart';
 import 'package:dijital_dunyam/features/tables/data/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid_layout.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_cell_dialog.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_share_page.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_style_dialogs.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/widgets/grid_table.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _GridMenu { share, rename, tags, addRow, addColumn, delete }
+enum _GridMenu {
+  share,
+  rename,
+  look,
+  tags,
+  hidden,
+  addRow,
+  addColumn,
+  duplicate,
+  delete,
+}
 
-enum _LineAction { rename, type, insertBefore, insertAfter, delete }
+enum _LineAction {
+  rename,
+  type,
+  look,
+  resetSize,
+  moveBefore,
+  moveAfter,
+  insertBefore,
+  insertAfter,
+  duplicate,
+  hide,
+  delete,
+}
 
 /// Full-screen editor of a table: tap a cell to write in it, tap a header
 /// for its row / column actions; zoom with the buttons, Ctrl +/− or a pinch.
@@ -33,6 +59,9 @@ class GridEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> shareKey = ValueKey('gridEditor.share');
   static const ValueKey<String> renameKey = ValueKey('gridEditor.rename');
   static const ValueKey<String> tagsKey = ValueKey('gridEditor.tags');
+  static const ValueKey<String> tableLookKey = ValueKey('gridEditor.look');
+  static const ValueKey<String> hiddenKey = ValueKey('gridEditor.hidden');
+  static const ValueKey<String> duplicateKey = ValueKey('gridEditor.duplicate');
   static const ValueKey<String> deleteKey = ValueKey('gridEditor.delete');
   static const ValueKey<String> menuAddRowKey = ValueKey('gridEditor.addRow');
   static const ValueKey<String> menuAddColumnKey = ValueKey(
@@ -44,6 +73,12 @@ class GridEditorPage extends ConsumerStatefulWidget {
       ValueKey('gridEditor.line.$action');
   static final ValueKey<String> renameLineKey = lineActionKey('rename');
   static final ValueKey<String> columnTypeKey = lineActionKey('type');
+  static final ValueKey<String> lineLookKey = lineActionKey('look');
+  static final ValueKey<String> resetSizeKey = lineActionKey('resetSize');
+  static final ValueKey<String> moveBeforeKey = lineActionKey('moveBefore');
+  static final ValueKey<String> moveAfterKey = lineActionKey('moveAfter');
+  static final ValueKey<String> duplicateLineKey = lineActionKey('duplicate');
+  static final ValueKey<String> hideKey = lineActionKey('hide');
   static final ValueKey<String> insertBeforeKey = lineActionKey('before');
   static final ValueKey<String> insertAfterKey = lineActionKey('after');
   static final ValueKey<String> deleteLineKey = lineActionKey('delete');
@@ -206,9 +241,63 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
       cell: current,
       tags: grid.tags,
       onNewTag: () => _newTag(grid),
+      mergeLabel: _mergeLabel(grid, row, column),
+      onMerge: () => _merge(grid.id, row, column),
     );
     if (result == null || result == current) return;
     await ref.read(gridRepositoryProvider).saveCell(grid.id, result);
+  }
+
+  String _mergeLabel(Grid grid, GridLine row, GridLine column) {
+    final layout = GridLayout.of(grid);
+    final r = layout.rows.indexWhere((l) => l.id == row.id);
+    final c = layout.columns.indexWhere((l) => l.id == column.id);
+    final block = layout.blockAt(r, c);
+    return context.l10n.gridMergeSize(
+      block?.rowSpan ?? 1,
+      block?.columnSpan ?? 1,
+    );
+  }
+
+  /// Merge dialog for the cell; returns the new size label when changed.
+  Future<String?> _merge(String gridId, GridLine row, GridLine column) async {
+    final repo = ref.read(gridRepositoryProvider);
+    final grid = await repo.getGrid(gridId);
+    if (grid == null || !mounted) return null;
+    final layout = GridLayout.of(grid);
+    final r = layout.rows.indexWhere((l) => l.id == row.id);
+    final c = layout.columns.indexWhere((l) => l.id == column.id);
+    if (r < 0 || c < 0) return null;
+    final block = layout.blockAt(r, c);
+    // Checked against the other merges (this cell's own may change).
+    final others = GridLayout.of(
+      grid.copyWith(
+        style: grid.style.copyWith(
+          merges: [
+            for (final m in grid.style.merges)
+              if (m.rowId != row.id || m.columnId != column.id) m,
+          ],
+        ),
+      ),
+    );
+    final spans = await showGridMergeDialog(
+      context,
+      rowSpan: block?.rowSpan ?? 1,
+      columnSpan: block?.columnSpan ?? 1,
+      maxRows: layout.rows.length - r,
+      maxColumns: layout.columns.length - c,
+      canMerge: (rows, columns) => others.canMerge(r, c, rows, columns),
+    );
+    if (spans == null) return null;
+    await repo.setMerge(
+      gridId,
+      row.id,
+      column.id,
+      rowSpan: spans.rows,
+      columnSpan: spans.columns,
+    );
+    if (!mounted) return null;
+    return context.l10n.gridMergeSize(spans.rows, spans.columns);
   }
 
   /// Makes a tag from the tag dialog; `null` when cancelled or full.
@@ -247,6 +336,60 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
           ..showSnackBar(SnackBar(content: Text(l10n.gridTagDeleted)));
       case null:
     }
+  }
+
+  Future<void> _tableLook(Grid grid) async {
+    final result = await showGridThemeDialog(context, grid.style);
+    if (result == null) return;
+    await ref
+        .read(gridRepositoryProvider)
+        .setTheme(
+          grid.id,
+          theme: result.theme,
+          headerColor: result.headerColor,
+        );
+  }
+
+  Future<void> _hiddenColumns(Grid grid) => showDialog<void>(
+    context: context,
+    builder: (dialog) => Consumer(
+      builder: (dialog, ref, _) {
+        final live = ref.watch(gridProvider(grid.id)).value ?? grid;
+        final hidden = live.hiddenColumns;
+        if (hidden.isEmpty) {
+          // All shown again: nothing left to list.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (dialog.mounted) Navigator.of(dialog).maybePop();
+          });
+        }
+        return GridHiddenColumnsDialog(
+          columns: hidden,
+          onShow: (c) => unawaited(
+            ref
+                .read(gridRepositoryProvider)
+                .updateLine(
+                  live.id,
+                  GridAxis.column,
+                  c.copyWith(hidden: false),
+                ),
+          ),
+        );
+      },
+    ),
+  );
+
+  Future<void> _duplicate(Grid grid) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final copy = await ref
+        .read(gridRepositoryProvider)
+        .duplicateGrid(grid.id, name: l10n.gridCopyLabel(grid.name));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.gridTableDuplicated)));
+    // Opens the copy in place of the original.
+    unawaited(router.pushReplacement(AppRoutes.table(copy.id)));
   }
 
   Future<void> _manageTags(Grid grid) => showDialog<void>(
@@ -297,6 +440,8 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
         title: Text(label),
       ),
     );
+    final shown = isRow ? grid.rows : grid.shownColumns;
+    final shownIndex = shown.indexWhere((l) => l.id == line.id);
     final action = await showMenu<_LineAction>(
       context: context,
       useRootNavigator: true,
@@ -319,6 +464,33 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
             l10n.gridColumnType,
           ),
         item(
+          _LineAction.look,
+          GridEditorPage.lineLookKey,
+          Icons.palette_outlined,
+          l10n.gridLineLook,
+        ),
+        if (line.size != 1)
+          item(
+            _LineAction.resetSize,
+            GridEditorPage.resetSizeKey,
+            Icons.fit_screen_outlined,
+            l10n.gridResetSize,
+          ),
+        item(
+          _LineAction.moveBefore,
+          GridEditorPage.moveBeforeKey,
+          isRow ? Icons.arrow_upward : Icons.arrow_back,
+          isRow ? l10n.gridMoveUp : l10n.gridMoveLeft,
+          enabled: shownIndex > 0,
+        ),
+        item(
+          _LineAction.moveAfter,
+          GridEditorPage.moveAfterKey,
+          isRow ? Icons.arrow_downward : Icons.arrow_forward,
+          isRow ? l10n.gridMoveDown : l10n.gridMoveRight,
+          enabled: shownIndex < shown.length - 1,
+        ),
+        item(
           _LineAction.insertBefore,
           GridEditorPage.insertBeforeKey,
           isRow ? Icons.north : Icons.west,
@@ -331,11 +503,25 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
           isRow ? l10n.gridInsertBelow : l10n.gridInsertRight,
         ),
         item(
+          _LineAction.duplicate,
+          GridEditorPage.duplicateLineKey,
+          Icons.content_copy_outlined,
+          isRow ? l10n.gridDuplicateRow : l10n.gridDuplicateColumn,
+        ),
+        if (!isRow)
+          item(
+            _LineAction.hide,
+            GridEditorPage.hideKey,
+            Icons.visibility_off_outlined,
+            l10n.gridHideColumn,
+            enabled: shown.length > 1,
+          ),
+        item(
           _LineAction.delete,
           GridEditorPage.deleteLineKey,
           Icons.delete_outline,
           isRow ? l10n.gridDeleteRow : l10n.gridDeleteColumn,
-          enabled: grid.lines(axis).length > 1,
+          enabled: shown.length > 1,
         ),
       ],
     );
@@ -356,6 +542,47 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
         final type = await showGridTypeDialog(context, line.type);
         if (type == null || type == line.type) return;
         await repo.setColumnType(grid.id, line.id, type);
+      case _LineAction.look:
+        final changed = await showGridLineLookDialog(context, axis, line);
+        if (changed == null || changed == line) return;
+        await repo.updateLine(grid.id, axis, changed);
+      case _LineAction.resetSize:
+        await repo.updateLine(grid.id, axis, line.copyWith(size: 1));
+      case _LineAction.moveBefore || _LineAction.moveAfter:
+        // Next to the neighbor that is shown (hidden columns stay put).
+        final step = action == _LineAction.moveBefore ? -1 : 1;
+        final neighbor = shown[shownIndex + step];
+        await repo.moveLine(
+          grid.id,
+          axis,
+          line.id,
+          grid.lines(axis).indexWhere((l) => l.id == neighbor.id),
+        );
+      case _LineAction.duplicate:
+        if (grid.lines(axis).length >= GridLimits.maxLines) {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(l10n.gridMaxLines(GridLimits.maxLines))),
+            );
+          return;
+        }
+        await repo.duplicateLine(
+          grid.id,
+          axis,
+          line.id,
+          label: l10n.gridCopyLabel(line.label),
+        );
+      case _LineAction.hide:
+        await repo.updateLine(grid.id, axis, line.copyWith(hidden: true));
+        showUndoSnackBar(
+          messenger,
+          message: l10n.gridColumnHidden,
+          undoLabel: l10n.undo,
+          onUndo: () => unawaited(
+            repo.updateLine(grid.id, axis, line.copyWith(hidden: false)),
+          ),
+        );
       case _LineAction.insertBefore:
         await _addLine(grid, axis, index);
       case _LineAction.insertAfter:
@@ -416,6 +643,16 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
             _lineMenu(grid, axis, line, position),
         onAddRow: () => _addLine(grid, GridAxis.row),
         onAddColumn: () => _addLine(grid, GridAxis.column),
+        onResize: (axis, line, size) => unawaited(
+          ref
+              .read(gridRepositoryProvider)
+              .updateLine(grid.id, axis, line.copyWith(size: size)),
+        ),
+        onMove: (axis, lineId, index) => unawaited(
+          ref
+              .read(gridRepositoryProvider)
+              .moveLine(grid.id, axis, lineId, index),
+        ),
       ),
     );
 
@@ -480,7 +717,10 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                 onSelected: (choice) => switch (choice) {
                   _GridMenu.share => showGridSharePage(context, grid.id),
                   _GridMenu.rename => _rename(grid),
+                  _GridMenu.look => _tableLook(grid),
                   _GridMenu.tags => _manageTags(grid),
+                  _GridMenu.hidden => _hiddenColumns(grid),
+                  _GridMenu.duplicate => _duplicate(grid),
                   _GridMenu.addRow => _addLine(grid, GridAxis.row),
                   _GridMenu.addColumn => _addLine(grid, GridAxis.column),
                   _GridMenu.delete => _delete(grid),
@@ -503,6 +743,25 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                     ),
                   ),
                   PopupMenuItem(
+                    key: GridEditorPage.tableLookKey,
+                    value: _GridMenu.look,
+                    child: ListTile(
+                      leading: const Icon(Icons.palette_outlined),
+                      title: Text(l10n.gridTableLook),
+                    ),
+                  ),
+                  if (grid.hiddenColumns.isNotEmpty)
+                    PopupMenuItem(
+                      key: GridEditorPage.hiddenKey,
+                      value: _GridMenu.hidden,
+                      child: ListTile(
+                        leading: const Icon(Icons.visibility_outlined),
+                        title: Text(
+                          l10n.gridHiddenColumns(grid.hiddenColumns.length),
+                        ),
+                      ),
+                    ),
+                  PopupMenuItem(
                     key: GridEditorPage.tagsKey,
                     value: _GridMenu.tags,
                     child: ListTile(
@@ -524,6 +783,14 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                     child: ListTile(
                       leading: const Icon(Icons.view_column_outlined),
                       title: Text(l10n.gridAddColumn),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: GridEditorPage.duplicateKey,
+                    value: _GridMenu.duplicate,
+                    child: ListTile(
+                      leading: const Icon(Icons.copy_all_outlined),
+                      title: Text(l10n.gridDuplicateTable),
                     ),
                   ),
                   PopupMenuItem(

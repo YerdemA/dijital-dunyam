@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/features/tables/data/drift_grid_repository.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid_layout.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -422,6 +423,205 @@ void main() {
         ),
       );
       expect(await repo.searchGrids('pergel').first, hasLength(1));
+    });
+  });
+
+  group('layout and look (10.2)', () {
+    test('line look round-trips; size is clamped; defaults stay out', () async {
+      final g = await timetable();
+      final sal = g.columns[1];
+      await repo.updateLine(
+        g.id,
+        GridAxis.column,
+        sal.copyWith(
+          size: 9,
+          color: GridCellColor.teal,
+          bold: true,
+          align: GridAlign.start,
+          textSize: GridTextSize.large,
+        ),
+      );
+      final after = (await repo.getGrid(g.id))!.columns[1];
+      expect(after.size, GridLimits.maxSize);
+      expect(after.color, GridCellColor.teal);
+      expect(after.bold, isTrue);
+      expect(after.align, GridAlign.start);
+      expect(after.textSize, GridTextSize.large);
+      final raw = await db.select(db.grids).getSingle();
+      expect(raw.rowLines, isNot(contains('size')));
+    });
+
+    test('hide and show a column; the last shown one stays', () async {
+      final g = await timetable();
+      final [pzt, sal, car] = g.columns;
+      await repo.setCell(g.id, g.rows.first.id, sal.id, text: 'Müzik');
+      await repo.updateLine(g.id, GridAxis.column, sal.copyWith(hidden: true));
+      var grid = (await repo.getGrid(g.id))!;
+      expect(labels(grid.shownColumns), ['Pzt', 'Çar']);
+      expect(labels(grid.hiddenColumns), ['Sal']);
+      // Cells of hidden columns are kept.
+      expect(await repo.getCells(g.id), hasLength(1));
+
+      await repo.updateLine(g.id, GridAxis.column, pzt.copyWith(hidden: true));
+      await expectLater(
+        () =>
+            repo.updateLine(g.id, GridAxis.column, car.copyWith(hidden: true)),
+        throwsStateError,
+      );
+      await expectLater(
+        () => repo.removeLine(g.id, GridAxis.column, car.id),
+        throwsStateError,
+      );
+      // Rows never hide.
+      await repo.updateLine(
+        g.id,
+        GridAxis.row,
+        g.rows.first.copyWith(hidden: true),
+      );
+      grid = (await repo.getGrid(g.id))!;
+      expect(grid.rows.first.hidden, isFalse);
+      await repo.updateLine(g.id, GridAxis.column, sal);
+      grid = (await repo.getGrid(g.id))!;
+      expect(labels(grid.shownColumns), ['Sal', 'Çar']);
+    });
+
+    test('move a line', () async {
+      final g = await timetable();
+      await repo.moveLine(g.id, GridAxis.column, g.columns.first.id, 2);
+      expect(labels((await repo.getGrid(g.id))!.columns), [
+        'Sal',
+        'Çar',
+        'Pzt',
+      ]);
+      await repo.moveLine(g.id, GridAxis.row, g.rows.last.id, 0);
+      expect(labels((await repo.getGrid(g.id))!.rows), ['2. ders', '1. ders']);
+    });
+
+    test('duplicate a line with its cells, and a whole table', () async {
+      final g = await timetable();
+      final r = g.rows.first;
+      await repo.saveCell(
+        g.id,
+        GridCell(
+          rowId: r.id,
+          columnId: g.columns.first.id,
+          text: 'Fizik',
+          checked: true,
+        ),
+      );
+      final copy = await repo.duplicateLine(
+        g.id,
+        GridAxis.row,
+        r.id,
+        label: '1. ders (kopya)',
+      );
+      var grid = (await repo.getGrid(g.id))!;
+      expect(labels(grid.rows), ['1. ders', '1. ders (kopya)', '2. ders']);
+      final cells = await repo.getCells(g.id);
+      expect(cells, hasLength(2));
+      expect(
+        cells.firstWhere((c) => c.rowId == copy.id),
+        isA<GridCell>()
+            .having((c) => c.text, 'text', 'Fizik')
+            .having((c) => c.checked, 'checked', isTrue),
+      );
+
+      await repo.saveTag(g.id, label: 'Sınav', color: GridCellColor.red);
+      await repo.setTheme(g.id, theme: GridTheme.banded);
+      final twin = await repo.duplicateGrid(g.id, name: 'Kopya');
+      expect(twin.id, isNot(g.id));
+      expect(twin.name, 'Kopya');
+      expect(labels(twin.rows), labels(grid.rows));
+      expect(twin.tags.single.label, 'Sınav');
+      expect(twin.style.theme, GridTheme.banded);
+      expect(await repo.getCells(twin.id), hasLength(2));
+      // The original is untouched.
+      grid = (await repo.getGrid(g.id))!;
+      expect(await repo.getCells(g.id), hasLength(2));
+    });
+
+    test('theme and header color', () async {
+      final g = await timetable();
+      await repo.setTheme(
+        g.id,
+        theme: GridTheme.colorful,
+        headerColor: GridCellColor.purple,
+      );
+      final style = (await repo.getGrid(g.id))!.style;
+      expect(style.theme, GridTheme.colorful);
+      expect(style.headerColor, GridCellColor.purple);
+    });
+
+    test('merge: fits, no overlap, unmerge; dropped by moves', () async {
+      final g = await at(
+        () => repo.createGrid(
+          name: 'Program',
+          kind: GridKind.blank,
+          rows: ['1', '2', '3'],
+          columns: ['A', 'B', 'C'],
+        ),
+      );
+      final [r1, r2, r3] = g.rows;
+      final [a, b, c] = g.columns;
+      await repo.setMerge(g.id, r1.id, a.id, rowSpan: 2, columnSpan: 2);
+      var layout = GridLayout.of((await repo.getGrid(g.id))!);
+      expect(layout.blockAt(1, 1), (
+        row: 0,
+        column: 0,
+        rowSpan: 2,
+        columnSpan: 2,
+      ));
+      expect(layout.isCovered(1, 1), isTrue);
+      expect(layout.isCovered(0, 0), isFalse);
+      expect(layout.blockAt(2, 2), isNull);
+
+      // Overlaps the first block / leaves the table.
+      await expectLater(
+        () => repo.setMerge(g.id, r2.id, b.id, rowSpan: 2, columnSpan: 1),
+        throwsStateError,
+      );
+      await expectLater(
+        () => repo.setMerge(g.id, r3.id, c.id, rowSpan: 2, columnSpan: 1),
+        throwsStateError,
+      );
+      // Growing the same block is fine.
+      await repo.setMerge(g.id, r1.id, a.id, rowSpan: 3, columnSpan: 2);
+      layout = GridLayout.of((await repo.getGrid(g.id))!);
+      expect(layout.blocks.single.rowSpan, 3);
+
+      // Moving a column it spans drops the block.
+      await repo.moveLine(g.id, GridAxis.column, b.id, 2);
+      expect((await repo.getGrid(g.id))!.style.merges, isEmpty);
+
+      await repo.setMerge(g.id, r1.id, a.id, rowSpan: 1, columnSpan: 2);
+      await repo.setMerge(g.id, r1.id, a.id, rowSpan: 1, columnSpan: 1);
+      expect((await repo.getGrid(g.id))!.style.merges, isEmpty);
+    });
+
+    test('layout ignores broken merges', () async {
+      final g = await timetable();
+      final grid = g.copyWith(
+        style: GridStyle(
+          merges: [
+            GridMerge(
+              rowId: g.rows.first.id,
+              columnId: g.columns.last.id,
+              rowSpan: 5,
+              columnSpan: 5,
+            ),
+            GridMerge(rowId: 'gone', columnId: g.columns.first.id, rowSpan: 2),
+            GridMerge(rowId: g.rows.last.id, columnId: g.columns.last.id),
+          ],
+        ),
+      );
+      final layout = GridLayout.of(grid);
+      // Cut at the edge: 2 rows × 1 column; the overlapping one is ignored.
+      expect(layout.blocks.single, (
+        row: 0,
+        column: 2,
+        rowSpan: 2,
+        columnSpan: 1,
+      ));
     });
   });
 }

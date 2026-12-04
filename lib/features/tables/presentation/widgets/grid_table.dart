@@ -2,7 +2,9 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tables/domain/grid_layout.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:dijital_dunyam/features/tables/presentation/grid_look.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
@@ -42,9 +44,15 @@ class GridMetrics {
   final TextScaler textScaler;
 }
 
+/// What is being dragged: a row or column header.
+typedef GridLineDrag = ({GridAxis axis, String lineId});
+
 /// A table with pinned header row and column, scrolling both ways. The last
-/// row and column hold the "add" buttons.
-class GridTable extends StatelessWidget {
+/// row and column hold the "add" buttons. Lines have their own sizes and
+/// looks, hidden columns are left out and merged cells span their block.
+/// A header's outer edge resizes its line; long-press a header to drag the
+/// line to another place.
+class GridTable extends StatefulWidget {
   const new({
     required this.grid,
     required this.cells,
@@ -54,6 +62,8 @@ class GridTable extends StatelessWidget {
     required this.onAddRow,
     required this.onAddColumn,
     this.onCellLongPress,
+    this.onResize,
+    this.onMove,
     this.scrollable = true,
     super.key,
   });
@@ -71,74 +81,166 @@ class GridTable extends StatelessWidget {
   final VoidCallback onAddRow;
   final VoidCallback onAddColumn;
 
+  /// A header edge was dragged: the line's new size (a multiple).
+  final void Function(GridAxis axis, GridLine line, double size)? onResize;
+
+  /// A header was dropped on another: move the line to that line's index
+  /// (in all lines of the axis, hidden ones included).
+  final void Function(GridAxis axis, String lineId, int index)? onMove;
+
   static ValueKey<String> cellKey(String rowId, String columnId) =>
       ValueKey('grid.cell.$rowId.$columnId');
   static ValueKey<String> headerKey(GridAxis axis, String lineId) =>
       ValueKey('grid.header.${axis.name}.$lineId');
+  static ValueKey<String> resizeKey(GridAxis axis, String lineId) =>
+      ValueKey('grid.resize.${axis.name}.$lineId');
   static const ValueKey<String> addRowKey = ValueKey('grid.addRow');
   static const ValueKey<String> addColumnKey = ValueKey('grid.addColumn');
 
   @override
+  State<GridTable> createState() => _GridTableState();
+}
+
+class _GridTableState extends State<GridTable> {
+  /// Size shown while an edge is being dragged.
+  ({String lineId, double size})? _resizing;
+
+  double _sizeOf(GridLine line) {
+    final r = _resizing;
+    return r != null && r.lineId == line.id ? r.size : line.size;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final m = GridMetrics.of(context, zoom);
-    final rows = grid.rows;
-    final columns = grid.columns;
-    final physics = scrollable ? null : const NeverScrollableScrollPhysics();
+    final grid = widget.grid;
+    final m = GridMetrics.of(context, widget.zoom);
+    final layout = GridLayout.of(grid);
+    final rows = layout.rows;
+    final columns = layout.columns;
+    final style = grid.style;
+    final physics = widget.scrollable
+        ? null
+        : const NeverScrollableScrollPhysics();
 
     Span span(double extent) => Span(extent: FixedSpanExtent(extent));
+
+    Widget header(GridAxis axis, GridLine line, double base) {
+      final resize = widget.onResize;
+      final move = widget.onMove;
+      return GridHeaderBox(
+        key: GridTable.headerKey(axis, line.id),
+        label: line.label,
+        style: style,
+        axis: axis,
+        onTap: (p) => widget.onHeaderTap(axis, line, p),
+        resizeKey: GridTable.resizeKey(axis, line.id),
+        onResize: resize == null
+            ? null
+            : (delta) => setState(() {
+                final current = _sizeOf(line);
+                _resizing = (
+                  lineId: line.id,
+                  size: (current + delta / base).clamp(
+                    GridLimits.minSize,
+                    GridLimits.maxSize,
+                  ),
+                );
+              }),
+        onResizeEnd: resize == null
+            ? null
+            : () {
+                final r = _resizing;
+                if (r == null) return;
+                // Kept until the stored size comes back.
+                resize(axis, line, r.size);
+              },
+        drag: move == null ? null : (axis: axis, lineId: line.id),
+        onDrop: move == null
+            ? null
+            : (dragged) => move(
+                axis,
+                dragged.lineId,
+                grid.lines(axis).indexWhere((l) => l.id == line.id),
+              ),
+      );
+    }
 
     TableViewCell cell(BuildContext context, TableVicinity v) {
       final r = v.row - 1;
       final c = v.column - 1;
       final isAddRow = r == rows.length;
       final isAddColumn = c == columns.length;
-      final Widget child;
       if (r < 0 && c < 0) {
-        child = const GridCorner();
-      } else if (r < 0) {
-        child = isAddColumn
-            ? GridAddButton(
-                key: addColumnKey,
-                tooltip: l10n.gridAddColumn,
-                onPressed: onAddColumn,
-              )
-            : GridHeaderBox(
-                key: headerKey(GridAxis.column, columns[c].id),
-                label: columns[c].label,
-                onTap: (p) => onHeaderTap(GridAxis.column, columns[c], p),
-              );
-      } else if (c < 0) {
-        child = isAddRow
-            ? GridAddButton(
-                key: addRowKey,
-                tooltip: l10n.gridAddRow,
-                onPressed: onAddRow,
-              )
-            : GridHeaderBox(
-                key: headerKey(GridAxis.row, rows[r].id),
-                label: rows[r].label,
-                onTap: (p) => onHeaderTap(GridAxis.row, rows[r], p),
-              );
-      } else if (isAddRow || isAddColumn) {
-        child = const SizedBox.shrink();
-      } else {
-        final row = rows[r];
-        final column = columns[c];
-        final content = cells[(row.id, column.id)];
-        final longPress = onCellLongPress;
-        child = GridCellBox(
-          key: cellKey(row.id, column.id),
-          cell: content,
-          type: column.type,
-          tag: grid.tag(content?.tagId),
-          semanticLabel: (text) =>
-              l10n.gridCellLabel(row.label, column.label, text),
-          onTap: () => onCellTap(row, column),
-          onLongPress: longPress == null ? null : () => longPress(row, column),
+        return TableViewCell(child: GridCorner(style: style));
+      }
+      if (r < 0) {
+        return TableViewCell(
+          child: isAddColumn
+              ? GridAddButton(
+                  key: GridTable.addColumnKey,
+                  tooltip: l10n.gridAddColumn,
+                  onPressed: widget.onAddColumn,
+                )
+              : header(GridAxis.column, columns[c], m.cellWidth),
         );
       }
-      return TableViewCell(child: child);
+      if (c < 0) {
+        return TableViewCell(
+          child: isAddRow
+              ? GridAddButton(
+                  key: GridTable.addRowKey,
+                  tooltip: l10n.gridAddRow,
+                  onPressed: widget.onAddRow,
+                )
+              : header(GridAxis.row, rows[r], m.cellHeight),
+        );
+      }
+      if (isAddRow || isAddColumn) {
+        return const TableViewCell(child: SizedBox.shrink());
+      }
+      // A merged block: every vicinity in it returns the anchor's cell.
+      final block = layout.blockAt(r, c);
+      final ar = block?.row ?? r;
+      final ac = block?.column ?? c;
+      final row = rows[ar];
+      final column = columns[ac];
+      final content = widget.cells[(row.id, column.id)];
+      final longPress = widget.onCellLongPress;
+      final child = GridCellBox(
+        key: GridTable.cellKey(row.id, column.id),
+        cell: content,
+        type: column.type,
+        tag: grid.tag(content?.tagId),
+        background: GridLook.cellBackground(
+          context,
+          style,
+          rowIndex: ar,
+          cell: content,
+          row: row,
+          column: column,
+        ),
+        look: GridTextLook.of(row, column),
+        semanticLabel: (text) =>
+            l10n.gridCellLabel(row.label, column.label, text),
+        onTap: () => widget.onCellTap(row, column),
+        onLongPress: longPress == null ? null : () => longPress(row, column),
+      );
+      if (block == null) return TableViewCell(child: child);
+      return TableViewCell(
+        rowMergeStart: block.row + 1,
+        rowMergeSpan: block.rowSpan,
+        columnMergeStart: block.column + 1,
+        columnMergeSpan: block.columnSpan,
+        child: child,
+      );
+    }
+
+    // The stored size arrived: stop showing the dragged one.
+    final r = _resizing;
+    if (r != null) {
+      final line = [...rows, ...columns].where((l) => l.id == r.lineId);
+      if (line.isEmpty || line.first.size == r.size) _resizing = null;
     }
 
     return MediaQuery(
@@ -154,12 +256,12 @@ class GridTable extends StatelessWidget {
         rowBuilder: (i) => span(switch (i) {
           0 => m.headerHeight,
           _ when i == rows.length + 1 => AppSizes.minTapTarget,
-          _ => m.cellHeight,
+          _ => m.cellHeight * _sizeOf(rows[i - 1]),
         }),
         columnBuilder: (i) => span(switch (i) {
           0 => m.headerWidth,
           _ when i == columns.length + 1 => AppSizes.minTapTarget,
-          _ => m.cellWidth,
+          _ => m.cellWidth * _sizeOf(columns[i - 1]),
         }),
         cellBuilder: cell,
       ),
@@ -174,33 +276,89 @@ Border _gridLines(BuildContext context) {
 
 /// Top-left corner of a table.
 class GridCorner extends StatelessWidget {
-  const new({super.key});
+  const new({this.style = const GridStyle(), super.key});
+
+  final GridStyle style;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: context.colorScheme.surfaceContainerHigh,
+      color: GridLook.headerBackground(context, style),
       border: _gridLines(context),
     ),
   );
 }
 
 /// A row or column header; [onTap] gets the tap position (for a menu).
-class GridHeaderBox extends StatelessWidget {
-  const new({required this.label, this.onTap, super.key});
+/// With [onResize] its outer edge (right for columns, bottom for rows) can
+/// be dragged; with [drag] a long press picks it up, and [onDrop] takes
+/// another header of the same axis.
+class GridHeaderBox extends StatefulWidget {
+  const new({
+    required this.label,
+    this.style = const GridStyle(),
+    this.axis = GridAxis.column,
+    this.onTap,
+    this.onResize,
+    this.onResizeEnd,
+    this.resizeKey,
+    this.drag,
+    this.onDrop,
+    super.key,
+  });
 
   final String label;
+  final GridStyle style;
+  final GridAxis axis;
   final ValueChanged<Offset>? onTap;
+  final ValueChanged<double>? onResize;
+  final VoidCallback? onResizeEnd;
+  final Key? resizeKey;
+  final GridLineDrag? drag;
+  final ValueChanged<GridLineDrag>? onDrop;
+
+  @override
+  State<GridHeaderBox> createState() => _GridHeaderBoxState();
+}
+
+class _GridHeaderBoxState extends State<GridHeaderBox> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tap = onTap;
-    return Material(
-      color: context.colorScheme.surfaceContainerHigh,
+    final tap = widget.onTap;
+    final foreground = GridLook.headerForeground(context, widget.style);
+    final background = GridLook.headerBackground(context, widget.style);
+    final isColumn = widget.axis == GridAxis.column;
+
+    Widget label({bool elevated = false}) => Material(
+      color: background,
+      elevation: elevated ? AppSpacing.xs : 0,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: Center(
+          child: Text(
+            widget.label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: foreground,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Widget box = Material(
+      color: _hovered
+          ? Color.lerp(background, foreground, AppOpacity.tint)
+          : background,
       child: Semantics(
         button: tap != null,
-        label: tap == null ? label : l10n.gridHeaderLabel(label),
+        label: tap == null ? widget.label : l10n.gridHeaderLabel(widget.label),
         excludeSemantics: true,
         child: InkWell(
           onTapUp: tap == null ? null : (d) => tap(d.globalPosition),
@@ -211,19 +369,107 @@ class GridHeaderBox extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.xs),
               child: Center(
                 child: Text(
-                  label,
+                  widget.label,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: context.colors.tables,
+                    color: foreground,
                   ),
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+
+    final drag = widget.drag;
+    if (drag != null) {
+      final plain = box;
+      box = LayoutBuilder(
+        builder: (context, constraints) => LongPressDraggable<GridLineDrag>(
+          data: drag,
+          axis: isColumn ? Axis.horizontal : Axis.vertical,
+          feedback: SizedBox(
+            width: constraints.maxWidth,
+            height: constraints.maxHeight,
+            child: Opacity(
+              opacity: AppOpacity.dragging,
+              child: label(elevated: true),
+            ),
+          ),
+          childWhenDragging: Opacity(
+            opacity: AppOpacity.dragging,
+            child: plain,
+          ),
+          child: plain,
+        ),
+      );
+    }
+
+    final drop = widget.onDrop;
+    if (drop != null && drag != null) {
+      final inner = box;
+      box = DragTarget<GridLineDrag>(
+        onWillAcceptWithDetails: (d) =>
+            d.data.axis == drag.axis && d.data.lineId != drag.lineId,
+        onAcceptWithDetails: (d) => drop(d.data),
+        builder: (context, candidates, _) => DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: candidates.isEmpty
+                ? null
+                : Border.all(
+                    color: context.colors.tables,
+                    width: AppSizes.selectedBorder,
+                  ),
+          ),
+          child: inner,
+        ),
+      );
+    }
+
+    final resize = widget.onResize;
+    if (resize == null) return box;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Stack(
+        children: [
+          Positioned.fill(child: box),
+          PositionedDirectional(
+            // Columns: the full-height right edge; rows: the bottom edge.
+            top: isColumn ? 0 : null,
+            bottom: 0,
+            end: 0,
+            start: isColumn ? null : 0,
+            width: isColumn ? AppSizes.gridResizeHandle : null,
+            height: isColumn ? null : AppSizes.gridResizeHandle,
+            child: MouseRegion(
+              cursor: isColumn
+                  ? SystemMouseCursors.resizeColumn
+                  : SystemMouseCursors.resizeRow,
+              child: GestureDetector(
+                key: widget.resizeKey,
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: isColumn
+                    ? (d) => resize(d.primaryDelta ?? 0)
+                    : null,
+                onHorizontalDragEnd: isColumn
+                    ? (_) => widget.onResizeEnd?.call()
+                    : null,
+                onVerticalDragUpdate: isColumn
+                    ? null
+                    : (d) => resize(d.primaryDelta ?? 0),
+                onVerticalDragEnd: isColumn
+                    ? null
+                    : (_) => widget.onResizeEnd?.call(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -236,6 +482,8 @@ class GridCellBox extends StatelessWidget {
     required this.cell,
     this.type = GridCellType.text,
     this.tag,
+    this.background,
+    this.look = GridTextLook.plain,
     this.onTap,
     this.onLongPress,
     this.semanticLabel,
@@ -243,6 +491,12 @@ class GridCellBox extends StatelessWidget {
   });
 
   final GridCell? cell;
+
+  /// Background from the table look; default: the cell's color.
+  final Color? background;
+
+  /// Text weight, alignment and size from the cell's row and column.
+  final GridTextLook look;
 
   /// Its column's type: a tick-box column shows an empty box.
   final GridCellType type;
@@ -294,7 +548,7 @@ class GridCellBox extends StatelessWidget {
     final label = semanticLabel;
     final checked = _checked(c, type);
     final onSurface = context.colorScheme.onSurface;
-    final small = context.textTheme.bodySmall?.copyWith(color: onSurface);
+    final small = look.style(context, onSurface);
     final title = [
       ?c?.emoji,
       if (c?.text case final t? when t.isNotEmpty) t,
@@ -304,6 +558,7 @@ class GridCellBox extends StatelessWidget {
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: look.crossAxis,
       children: [
         if (checked != null)
           Icon(
@@ -317,7 +572,7 @@ class GridCellBox extends StatelessWidget {
           Flexible(
             child: Text(
               title,
-              textAlign: TextAlign.center,
+              textAlign: look.textAlign,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: checked ?? false
@@ -344,6 +599,7 @@ class GridCellBox extends StatelessWidget {
 
     return Material(
       color:
+          background ??
           c?.color.background(context, context.colorScheme.surface) ??
           context.colorScheme.surface,
       child: Semantics(
@@ -360,7 +616,7 @@ class GridCellBox extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.xs),
-                  child: Center(child: content),
+                  child: Align(alignment: look.alignment, child: content),
                 ),
                 if (c?.note != null)
                   PositionedDirectional(

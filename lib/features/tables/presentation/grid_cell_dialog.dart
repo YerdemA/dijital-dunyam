@@ -20,6 +20,7 @@ abstract final class GridCellDialogKeys {
   static const ValueKey<String> clearDate = ValueKey('gridCell.clearDate');
   static const ValueKey<String> note = ValueKey('gridCell.note');
   static const ValueKey<String> newTag = ValueKey('gridCell.newTag');
+  static const ValueKey<String> merge = ValueKey('gridCell.merge');
   static ValueKey<String> color(GridCellColor? color) =>
       ValueKey('gridCell.color.${color?.name ?? 'none'}');
   static ValueKey<String> emoji(String? emoji) =>
@@ -59,10 +60,18 @@ Future<GridCell?> showGridCellDialog(
   required GridCell cell,
   required List<GridTag> tags,
   required Future<GridTag?> Function() onNewTag,
+  String? mergeLabel,
+  Future<String?> Function()? onMerge,
 }) => showDialog(
   context: context,
-  builder: (_) =>
-      _GridCellDialog(title: title, cell: cell, tags: tags, onNewTag: onNewTag),
+  builder: (_) => _GridCellDialog(
+    title: title,
+    cell: cell,
+    tags: tags,
+    onNewTag: onNewTag,
+    mergeLabel: mergeLabel,
+    onMerge: onMerge,
+  ),
 );
 
 class _GridCellDialog extends StatefulWidget {
@@ -71,12 +80,20 @@ class _GridCellDialog extends StatefulWidget {
     required this.cell,
     required this.tags,
     required this.onNewTag,
+    this.mergeLabel,
+    this.onMerge,
   });
 
   final String title;
   final GridCell cell;
   final List<GridTag> tags;
   final Future<GridTag?> Function() onNewTag;
+
+  /// Current block size ("1 satır × 1 sütun").
+  final String? mergeLabel;
+
+  /// Opens the merge dialog; returns the new [mergeLabel] (or `null`).
+  final Future<String?> Function()? onMerge;
 
   @override
   State<_GridCellDialog> createState() => _GridCellDialogState();
@@ -91,6 +108,7 @@ class _GridCellDialogState extends State<_GridCellDialog> {
   late final _note = TextEditingController(text: widget.cell.note ?? '');
   late GridCell _cell = widget.cell;
   late final List<GridTag> _tags = [...widget.tags];
+  late String? _mergeLabel = widget.mergeLabel;
 
   @override
   void dispose() {
@@ -270,6 +288,20 @@ class _GridCellDialogState extends State<_GridCellDialog> {
                           setState(() => _cell = _cell.copyWith(date: null)),
                     ),
             ),
+            if (widget.onMerge case final merge?)
+              ListTile(
+                key: GridCellDialogKeys.merge,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.call_merge),
+                title: Text(l10n.gridMerge),
+                subtitle: _mergeLabel == null ? null : Text(_mergeLabel!),
+                onTap: () async {
+                  final label = await merge();
+                  if (label != null && mounted) {
+                    setState(() => _mergeLabel = label);
+                  }
+                },
+              ),
             section(l10n.gridCellNote),
             TextField(
               key: GridCellDialogKeys.note,

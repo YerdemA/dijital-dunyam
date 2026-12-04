@@ -101,6 +101,9 @@ abstract final class AppSizes {
   static const double gridHeaderWidth = 80;
   static const double gridHeaderHeight = 48;
 
+  /// Draggable outer edge of a table header (resizes its line).
+  static const double gridResizeHandle = 12;
+
   /// Corner mark of a table cell with a note.
   static const double gridNoteMark = 10;
 

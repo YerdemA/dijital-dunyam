@@ -36,15 +36,73 @@ enum GridCellType {
   date,
 }
 
-/// A row or column: a stable id (cells refer to it), its header label and,
-/// for columns, the [type] of its cells.
+/// Horizontal place of a line's texts.
+enum GridAlign { start, center, end }
+
+/// Text size of a line's cells.
+enum GridTextSize { small, normal, large }
+
+/// A row or column: a stable id (cells refer to it), its header label,
+/// for columns the [type] of its cells, and how it looks.
 @freezed
 abstract class GridLine with _$GridLine {
   const factory({
     required String id,
     required String label,
     @Default(GridCellType.text) GridCellType type,
+
+    /// Width (columns) or height (rows) as a multiple of the default,
+    /// within [GridLimits.minSize]–[GridLimits.maxSize].
+    @Default(1.0) double size,
+
+    /// Hidden columns are kept with their cells but not shown.
+    @Default(false) bool hidden,
+
+    /// Background of the line's cells (a cell's own color wins).
+    GridCellColor? color,
+    @Default(false) bool bold,
+    @Default(GridAlign.center) GridAlign align,
+    @Default(GridTextSize.normal) GridTextSize textSize,
   }) = _GridLine;
+}
+
+/// Ready-made looks of a table (colors follow the app style).
+enum GridTheme {
+  /// Plain cells, gray headers (as before).
+  plain,
+
+  /// Every other row tinted.
+  banded,
+
+  /// Headers in the tables accent color.
+  accent,
+
+  /// Accent headers and tinted rows.
+  colorful,
+}
+
+/// One merged block: the cell at [rowId] × [columnId] spans [rowSpan] rows
+/// and [columnSpan] columns (counted over shown lines).
+@freezed
+abstract class GridMerge with _$GridMerge {
+  const factory({
+    required String rowId,
+    required String columnId,
+    @Default(1) int rowSpan,
+    @Default(1) int columnSpan,
+  }) = _GridMerge;
+}
+
+/// Table-wide look and merged cells.
+@freezed
+abstract class GridStyle with _$GridStyle {
+  const factory({
+    @Default(GridTheme.plain) GridTheme theme,
+
+    /// Header color; `null` = the theme's.
+    GridCellColor? headerColor,
+    @Default(<GridMerge>[]) List<GridMerge> merges,
+  }) = _GridStyle;
 }
 
 /// A colored label of a table, reused by its cells.
@@ -75,6 +133,7 @@ abstract class Grid with _$Grid {
 
     /// The table's colored labels, in the order they were made.
     @Default(<GridTag>[]) List<GridTag> tags,
+    @Default(GridStyle()) GridStyle style,
   }) = _Grid;
 
   const new _();
@@ -83,6 +142,18 @@ abstract class Grid with _$Grid {
     GridAxis.row => rows,
     GridAxis.column => columns,
   };
+
+  /// Columns that are shown, left to right.
+  List<GridLine> get shownColumns => [
+    for (final c in columns)
+      if (!c.hidden) c,
+  ];
+
+  /// Hidden columns.
+  List<GridLine> get hiddenColumns => [
+    for (final c in columns)
+      if (c.hidden) c,
+  ];
 
   /// The tag called [id]; `null` for none or a removed tag.
   GridTag? tag(String? id) {
@@ -143,7 +214,11 @@ abstract class GridCell with _$GridCell {
 /// Limits of a table.
 abstract final class GridLimits {
   /// Rows or columns per table.
-  static const int maxLines = 50;
+  static const int maxLines = 100;
+
+  /// Smallest and largest line size (multiple of the default).
+  static const double minSize = 0.5;
+  static const double maxSize = 4;
 
   /// Characters of a cell.
   static const int maxCellText = 200;

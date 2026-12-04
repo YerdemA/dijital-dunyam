@@ -2341,6 +2341,213 @@
       }
     }
   },
+  "gridLineLook": "Görünüm",
+  "@gridLineLook": {
+    "description": "Row/column header menu: style dialog."
+  },
+  "gridRowLookTitle": "Satır görünümü",
+  "@gridRowLookTitle": {
+    "description": "Dialog title."
+  },
+  "gridColumnLookTitle": "Sütun görünümü",
+  "@gridColumnLookTitle": {
+    "description": "Dialog title."
+  },
+  "gridLookColor": "Renk",
+  "@gridLookColor": {
+    "description": "Style dialog: background color."
+  },
+  "gridLookBold": "Kalın yazı",
+  "@gridLookBold": {
+    "description": "Style dialog switch."
+  },
+  "gridLookAlign": "Hizalama",
+  "@gridLookAlign": {
+    "description": "Style dialog."
+  },
+  "gridAlignStart": "Sola",
+  "@gridAlignStart": {
+    "description": "Alignment."
+  },
+  "gridAlignCenter": "Ortaya",
+  "@gridAlignCenter": {
+    "description": "Alignment."
+  },
+  "gridAlignEnd": "Sağa",
+  "@gridAlignEnd": {
+    "description": "Alignment."
+  },
+  "gridLookTextSize": "Yazı boyutu",
+  "@gridLookTextSize": {
+    "description": "Style dialog."
+  },
+  "gridTextSmall": "Küçük",
+  "@gridTextSmall": {
+    "description": "Text size."
+  },
+  "gridTextNormal": "Normal",
+  "@gridTextNormal": {
+    "description": "Text size."
+  },
+  "gridTextLarge": "Büyük",
+  "@gridTextLarge": {
+    "description": "Text size."
+  },
+  "gridLookSize": "Boyut",
+  "@gridLookSize": {
+    "description": "Style dialog: line size slider."
+  },
+  "gridResetSize": "Boyutu sıfırla",
+  "@gridResetSize": {
+    "description": "Header menu."
+  },
+  "gridMoveLeft": "Sola taşı",
+  "@gridMoveLeft": {
+    "description": "Header menu."
+  },
+  "gridMoveRight": "Sağa taşı",
+  "@gridMoveRight": {
+    "description": "Header menu."
+  },
+  "gridMoveUp": "Yukarı taşı",
+  "@gridMoveUp": {
+    "description": "Header menu."
+  },
+  "gridMoveDown": "Aşağı taşı",
+  "@gridMoveDown": {
+    "description": "Header menu."
+  },
+  "gridDuplicateRow": "Satırı çoğalt",
+  "@gridDuplicateRow": {
+    "description": "Header menu."
+  },
+  "gridDuplicateColumn": "Sütunu çoğalt",
+  "@gridDuplicateColumn": {
+    "description": "Header menu."
+  },
+  "gridCopyLabel": "{label} (kopya)",
+  "@gridCopyLabel": {
+    "description": "Label of a copied row/column/table.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "gridHideColumn": "Sütunu gizle",
+  "@gridHideColumn": {
+    "description": "Header menu."
+  },
+  "gridColumnHidden": "Sütun gizlendi",
+  "@gridColumnHidden": {
+    "description": "Snackbar with undo."
+  },
+  "gridHiddenColumns": "Gizli sütunlar ({count})",
+  "@gridHiddenColumns": {
+    "description": "Table menu.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gridHiddenColumnsTitle": "Gizli sütunlar",
+  "@gridHiddenColumnsTitle": {
+    "description": "Dialog title."
+  },
+  "gridShowColumn": "Göster",
+  "@gridShowColumn": {
+    "description": "Hidden columns dialog: show again."
+  },
+  "gridTableLook": "Tablo görünümü",
+  "@gridTableLook": {
+    "description": "Table menu and dialog title."
+  },
+  "gridThemePlain": "Sade",
+  "@gridThemePlain": {
+    "description": "Table theme."
+  },
+  "gridThemeBanded": "Çizgili",
+  "@gridThemeBanded": {
+    "description": "Table theme: every other row tinted."
+  },
+  "gridThemeAccent": "Renkli başlık",
+  "@gridThemeAccent": {
+    "description": "Table theme."
+  },
+  "gridThemeColorful": "Canlı",
+  "@gridThemeColorful": {
+    "description": "Table theme: accent headers and tinted rows."
+  },
+  "gridHeaderColor": "Başlık rengi",
+  "@gridHeaderColor": {
+    "description": "Table look dialog."
+  },
+  "gridHeaderColorTheme": "Temaya göre",
+  "@gridHeaderColorTheme": {
+    "description": "Header color: none (theme decides)."
+  },
+  "gridDuplicateTable": "Tabloyu çoğalt",
+  "@gridDuplicateTable": {
+    "description": "Table menu."
+  },
+  "gridTableDuplicated": "Tablonun kopyası oluşturuldu",
+  "@gridTableDuplicated": {
+    "description": "Snackbar."
+  },
+  "gridMerge": "Hücreleri birleştir",
+  "@gridMerge": {
+    "description": "Cell editor row and dialog title."
+  },
+  "gridMergeSize": "{rows} satır × {columns} sütun",
+  "@gridMergeSize": {
+    "description": "Size of a merged block.",
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "gridMergeRows": "Aşağı doğru",
+  "@gridMergeRows": {
+    "description": "Merge dialog: rows spanned."
+  },
+  "gridMergeColumns": "Sağa doğru",
+  "@gridMergeColumns": {
+    "description": "Merge dialog: columns spanned."
+  },
+  "gridMergeHint": "Birleşen hücrelerde yalnızca bu hücrenin içeriği görünür; diğerleri saklanır.",
+  "@gridMergeHint": {
+    "description": "Merge dialog note."
+  },
+  "gridUnmerge": "Birleştirmeyi kaldır",
+  "@gridUnmerge": {
+    "description": "Merge dialog button."
+  },
+  "gridMergeBlocked": "Bu alanda başka bir birleştirme var",
+  "@gridMergeBlocked": {
+    "description": "Merge dialog: overlaps."
+  },
+  "gridLessCount": "Azalt",
+  "@gridLessCount": {
+    "description": "Stepper tooltip."
+  },
+  "gridMoreCount": "Artır",
+  "@gridMoreCount": {
+    "description": "Stepper tooltip."
+  },
+  "gridPercent": "%{value}",
+  "@gridPercent": {
+    "description": "A line size in percent (Turkish puts % first).",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "gridCellTitle": "{row} · {column}",
   "@gridCellTitle": {
     "description": "Cell dialog title: row and column headers.",

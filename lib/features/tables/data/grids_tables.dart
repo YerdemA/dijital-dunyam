@@ -17,6 +17,10 @@ class Grids extends Table with SyncColumns {
   /// JSON list of the table's tags (`[{id, label, color}]`), schema v9.
   TextColumn get tags => text().withDefault(const Constant('[]'))();
 
+  /// JSON of the table's look and merged cells (`{theme, headerColor,
+  /// merges}`), schema v10.
+  TextColumn get style => text().withDefault(const Constant('{}'))();
+
   /// `SearchText.of(name)`; see core/utils (global search, Faz 5).
   TextColumn get searchText => text().withDefault(const Constant(''))();
 }

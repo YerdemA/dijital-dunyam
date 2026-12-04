@@ -98,4 +98,43 @@ abstract interface class GridRepository {
 
   /// Removes a tag and takes it off its cells.
   Future<void> removeTag(String gridId, String tagId);
+
+  /// Changes a line's look, size or hidden state ([line] carries its id;
+  /// label and type are kept as given). Hiding a column or resizing keeps
+  /// its cells; merges across a column being hidden are dropped.
+  Future<void> updateLine(String gridId, GridAxis axis, GridLine line);
+
+  /// Moves a line to [index] (in all lines of that axis); merges across it
+  /// are dropped.
+  Future<void> moveLine(String gridId, GridAxis axis, String lineId, int index);
+
+  /// Copies a line with its cells right after it, labelled [label]. Throws
+  /// [StateError] when the table already has [GridLimits.maxLines].
+  Future<GridLine> duplicateLine(
+    String gridId,
+    GridAxis axis,
+    String lineId, {
+    required String label,
+  });
+
+  /// A new table with the same lines, cells, tags and look.
+  Future<Grid> duplicateGrid(String gridId, {required String name});
+
+  /// Sets the table's theme and header color (merges are kept).
+  Future<void> setTheme(
+    String gridId, {
+    required GridTheme theme,
+    GridCellColor? headerColor,
+  });
+
+  /// Makes the cell at [rowId] × [columnId] span [rowSpan] × [columnSpan]
+  /// shown lines (1 × 1 unmerges). Throws [StateError] when the block does
+  /// not fit or overlaps another merge.
+  Future<void> setMerge(
+    String gridId,
+    String rowId,
+    String columnId, {
+    required int rowSpan,
+    required int columnSpan,
+  });
 }
