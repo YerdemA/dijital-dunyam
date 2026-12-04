@@ -1,4 +1,5 @@
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
+import 'package:dijital_dunyam/features/app_lock/domain/app_lock.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
@@ -38,6 +39,12 @@ class _FailingSettingsRepository implements SettingsRepository {
 
   @override
   Future<String?> loadCalendarMode() => throw StateError('db');
+
+  @override
+  Future<AppLockSettings> loadAppLock() => throw StateError('db');
+
+  @override
+  Future<void> saveAppLock(AppLockSettings settings) => throw StateError('db');
 
   @override
   Future<void> saveCalendarMode(String mode) => throw StateError('db');

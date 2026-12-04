@@ -1,5 +1,6 @@
 package com.yerdema.dijitaldunyam
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// A FragmentActivity: the app lock's fingerprint dialog (local_auth) needs it.
+class MainActivity : FlutterFragmentActivity()

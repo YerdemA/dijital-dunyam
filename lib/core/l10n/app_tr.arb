@@ -1,4 +1,130 @@
 {
+  "appLockSectionTitle": "Uygulama kilidi",
+  "@appLockSectionTitle": {
+    "description": "Settings section."
+  },
+  "appLockToggle": "Uygulamayı kilitle",
+  "@appLockToggle": {
+    "description": "Settings switch."
+  },
+  "appLockToggleHint": "Açılışta PIN ister. PIN unutulursa kurtarılamaz.",
+  "@appLockToggleHint": {
+    "description": "Settings switch subtitle."
+  },
+  "appLockChangePin": "PIN'i değiştir",
+  "@appLockChangePin": {
+    "description": "Settings tile."
+  },
+  "appLockBiometricsPhone": "Parmak izi veya yüzle aç",
+  "@appLockBiometricsPhone": {
+    "description": "Settings switch (phone)."
+  },
+  "appLockBiometricsDesktop": "Windows Hello ile aç",
+  "@appLockBiometricsDesktop": {
+    "description": "Settings switch (Windows)."
+  },
+  "appLockTimeout": "Otomatik kilit",
+  "@appLockTimeout": {
+    "description": "Settings tile: lock again after leaving the app."
+  },
+  "appLockTimeoutImmediately": "Hemen",
+  "@appLockTimeoutImmediately": {
+    "description": "Lock timeout option."
+  },
+  "appLockTimeoutOneMinute": "1 dakika sonra",
+  "@appLockTimeoutOneMinute": {
+    "description": "Lock timeout option."
+  },
+  "appLockTimeoutFiveMinutes": "5 dakika sonra",
+  "@appLockTimeoutFiveMinutes": {
+    "description": "Lock timeout option."
+  },
+  "appLockTimeoutFifteenMinutes": "15 dakika sonra",
+  "@appLockTimeoutFifteenMinutes": {
+    "description": "Lock timeout option."
+  },
+  "appLockNewPinTitle": "Yeni PIN",
+  "@appLockNewPinTitle": {
+    "description": "Dialog title."
+  },
+  "appLockCurrentPinTitle": "Mevcut PIN",
+  "@appLockCurrentPinTitle": {
+    "description": "Dialog title."
+  },
+  "appLockPinField": "PIN (4–8 rakam)",
+  "@appLockPinField": {
+    "description": "PIN field label."
+  },
+  "appLockPinRepeat": "PIN tekrar",
+  "@appLockPinRepeat": {
+    "description": "Second PIN field label."
+  },
+  "appLockPinShape": "PIN 4 ile 8 rakam arasında olmalı",
+  "@appLockPinShape": {
+    "description": "Validation."
+  },
+  "appLockPinMismatch": "PIN'ler aynı değil",
+  "@appLockPinMismatch": {
+    "description": "Validation."
+  },
+  "appLockPinWrong": "PIN yanlış",
+  "@appLockPinWrong": {
+    "description": "Validation / lock screen."
+  },
+  "appLockOn": "Uygulama kilidi açıldı",
+  "@appLockOn": {
+    "description": "Snackbar."
+  },
+  "appLockOff": "Uygulama kilidi kapatıldı",
+  "@appLockOff": {
+    "description": "Snackbar."
+  },
+  "appLockPinChanged": "PIN değiştirildi",
+  "@appLockPinChanged": {
+    "description": "Snackbar."
+  },
+  "appLockLockedTitle": "Şebbo kilitli",
+  "@appLockLockedTitle": {
+    "description": "Lock screen title."
+  },
+  "appLockEnterPin": "Devam etmek için PIN'inizi girin",
+  "@appLockEnterPin": {
+    "description": "Lock screen subtitle."
+  },
+  "appLockWait": "Çok fazla yanlış deneme. {seconds} sn sonra tekrar deneyin.",
+  "@appLockWait": {
+    "description": "Lock screen after many wrong PINs.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appLockUnlock": "Kilidi aç",
+  "@appLockUnlock": {
+    "description": "Lock screen button."
+  },
+  "appLockDelete": "Son rakamı sil",
+  "@appLockDelete": {
+    "description": "Lock screen button."
+  },
+  "appLockUseBiometrics": "Parmak izi / Windows Hello",
+  "@appLockUseBiometrics": {
+    "description": "Lock screen button."
+  },
+  "appLockBiometricReason": "Şebbo'yu açmak için kimliğinizi doğrulayın",
+  "@appLockBiometricReason": {
+    "description": "System biometric prompt reason."
+  },
+  "appLockPinDots": "{count} rakam girildi",
+  "@appLockPinDots": {
+    "description": "Screen reader: PIN digits entered.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@@locale": "tr",
   "appTitle": "Şebbo",
   "@appTitle": {

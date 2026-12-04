@@ -1,3 +1,4 @@
+import 'package:dijital_dunyam/features/app_lock/domain/app_lock.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 
 /// One-time device-local facts. Stored by name — never rename values.
@@ -48,4 +49,9 @@ abstract interface class SettingsRepository {
   Future<String?> loadCalendarMode();
 
   Future<void> saveCalendarMode(String mode);
+
+  /// The app lock; [AppLockSettings.off] when never set or unreadable.
+  Future<AppLockSettings> loadAppLock();
+
+  Future<void> saveAppLock(AppLockSettings settings);
 }

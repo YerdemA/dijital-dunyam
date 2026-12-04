@@ -8,6 +8,7 @@ import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
+import 'package:dijital_dunyam/features/app_lock/presentation/app_lock_section.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
 import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart';
@@ -47,6 +48,8 @@ class SettingsPage extends ConsumerWidget {
             ],
             _SectionHeader(l10n.appearanceSectionTitle),
             const AppearanceSection(),
+            _SectionHeader(l10n.appLockSectionTitle),
+            const AppLockSection(),
             _SectionHeader(l10n.calendarSectionTitle),
             const HolidaySwitches(),
             if (ref.watch(deviceCalendarSourceProvider).isAvailable) ...[

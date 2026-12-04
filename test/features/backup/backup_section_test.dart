@@ -20,11 +20,15 @@ void main() {
     final d = await tester.pumpAppAt(size, deps: deps);
     await tester.tap(find.byTooltip(l10n.settingsTitle));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(BackupSection.importKey),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
+    // Both buttons: scroll to each (the list is longer than the window).
+    for (final key in [BackupSection.importKey, BackupSection.exportKey]) {
+      await tester.scrollUntilVisible(
+        find.byKey(key),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+    }
+    await tester.pumpAndSettle();
     return d;
   }
 

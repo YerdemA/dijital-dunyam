@@ -8,6 +8,8 @@ import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
+import 'package:dijital_dunyam/features/app_lock/data/biometric_auth.dart';
+import 'package:dijital_dunyam/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
 import 'package:dijital_dunyam/features/birthdays/data/plugin_phone_contacts_source.dart';
@@ -74,6 +76,9 @@ class TestDeps {
   /// Records printed PDFs instead of opening the print dialog.
   final FakeDocumentPrinter printer = FakeDocumentPrinter();
 
+  /// Fingerprint / Windows Hello: unavailable unless set.
+  final FakeBiometricAuth biometrics = FakeBiometricAuth();
+
   /// Accounts; `null` = a build without cloud (account UI hidden).
   final FakeAuthRepository? auth;
 
@@ -134,6 +139,7 @@ extension PumpApp on WidgetTester {
         settingsRepositoryProvider.overrideWithValue(d.settings),
         fileExporterProvider.overrideWithValue(d.exporter),
         documentPrinterProvider.overrideWithValue(d.printer),
+        biometricAuthProvider.overrideWithValue(d.biometrics),
         fileImporterProvider.overrideWithValue(d.importer),
         authRepositoryProvider.overrideWithValue(d.auth),
         syncRemoteProvider.overrideWithValue(d.remote),
@@ -157,6 +163,7 @@ extension PumpApp on WidgetTester {
     );
     // Same startup order as main(): stored appearance first.
     await container.read(appearanceControllerProvider.notifier).load();
+    await container.read(appLockControllerProvider.notifier).load();
     // May query the database: real async work.
     await runAsync(
       () => container.read(onboardingControllerProvider.notifier).load(),

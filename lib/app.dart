@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/router/app_router.dart';
 import 'package:dijital_dunyam/core/theme/app_theme.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
+import 'package:dijital_dunyam/features/app_lock/presentation/lock_screen.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -45,6 +46,8 @@ class DijitalDunyamApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
+      // The app lock covers every page (and dialogs) while locked.
+      builder: (context, child) => AppLockGate(child: child!),
     );
   }
 }

@@ -9,6 +9,8 @@ import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
 import 'package:dijital_dunyam/core/sharing/document_printer.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
+import 'package:dijital_dunyam/features/app_lock/data/biometric_auth.dart';
+import 'package:dijital_dunyam/features/app_lock/domain/app_lock.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:dijital_dunyam/features/birthdays/domain/phone_contacts.dart';
 import 'package:dijital_dunyam/features/calendar/data/religious_days_source.dart';
@@ -229,6 +231,33 @@ class InMemorySettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveCalendarMode(String mode) async => calendarMode = mode;
+
+  AppLockSettings appLock = AppLockSettings.off;
+
+  @override
+  Future<AppLockSettings> loadAppLock() async => appLock;
+
+  @override
+  Future<void> saveAppLock(AppLockSettings settings) async =>
+      appLock = settings;
+}
+
+/// [BiometricAuth] whose answers the test sets.
+class FakeBiometricAuth implements BiometricAuth {
+  bool available = false;
+
+  /// What the next prompt answers.
+  bool passes = false;
+  int prompts = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts++;
+    return passes;
+  }
 }
 
 /// Cover store without files: [pickAndStore] returns [nextPick] (or throws

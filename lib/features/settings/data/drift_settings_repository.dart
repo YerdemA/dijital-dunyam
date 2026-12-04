@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
+import 'package:dijital_dunyam/features/app_lock/domain/app_lock.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
+import 'package:flutter/foundation.dart';
 
 class DriftSettingsRepository implements SettingsRepository {
   new(this._db);
@@ -15,6 +17,10 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String hiddenPhoneCalendarsKey = 'deviceCalendar.hidden';
   static const String religiousDaysKey = 'holidays.religious';
   static const String calendarModeKey = 'calendar.mode';
+
+  /// The app lock as one JSON value (device only: app settings are not
+  /// synced or backed up).
+  static const String appLockKey = 'appLock';
 
   /// Storage name of a flag: `flag.onboardingDone`.
   static String flagKey(SettingsFlag flag) => 'flag.${flag.name}';
@@ -104,5 +110,49 @@ class DriftSettingsRepository implements SettingsRepository {
       .into(_db.appSettings)
       .insertOnConflictUpdate(
         AppSettingsCompanion.insert(name: religiousDaysKey, value: json),
+      );
+
+  @override
+  Future<AppLockSettings> loadAppLock() async {
+    final row = await (_db.select(
+      _db.appSettings,
+    )..where((s) => s.name.equals(appLockKey))).getSingleOrNull();
+    if (row == null) return AppLockSettings.off;
+    try {
+      final map = jsonDecode(row.value);
+      if (map is! Map<String, dynamic>) return AppLockSettings.off;
+      final pin = map['pin'];
+      final until = map['blockedUntil'];
+      final enabled = map['enabled'] == true && pin is String;
+      return AppLockSettings(
+        enabled: enabled,
+        pinHash: pin is String ? pin : null,
+        biometrics: map['biometrics'] == true,
+        timeout: AppLockTimeout.parse(map['timeout'] as String?),
+        failures: map['failures'] is int ? map['failures'] as int : 0,
+        blockedUntil: until is String ? DateTime.tryParse(until) : null,
+      );
+    } on Object catch (e) {
+      debugPrint('Reading the app lock failed: $e');
+      return AppLockSettings.off;
+    }
+  }
+
+  @override
+  Future<void> saveAppLock(AppLockSettings settings) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(
+          name: appLockKey,
+          value: jsonEncode({
+            'enabled': settings.enabled,
+            'pin': ?settings.pinHash,
+            'biometrics': settings.biometrics,
+            'timeout': settings.timeout.name,
+            'failures': settings.failures,
+            if (settings.blockedUntil case final until?)
+              'blockedUntil': until.toUtc().toIso8601String(),
+          }),
+        ),
       );
 }
