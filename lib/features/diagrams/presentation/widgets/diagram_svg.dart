@@ -44,40 +44,7 @@ abstract final class DiagramSvg {
         'fill="${_c(palette.background)}"/>',
       );
 
-    for (final e in doc.edges) {
-      final points = DiagramGeometry.edgePath(doc, e);
-      if (points == null) continue;
-      final stroke = _c(palette.edge);
-      final coords = points.map((p) => '${_n(p.dx)},${_n(p.dy)}').join(' ');
-      out.writeln(
-        '<polyline points="$coords" '
-        'fill="none" stroke="$stroke" '
-        'stroke-width="${_n(AppSizes.diagramStroke)}" '
-        'stroke-linejoin="round"/>',
-      );
-      if (e.arrowEnd) {
-        _arrowHead(out, points[points.length - 2], points.last, stroke);
-      }
-      if (e.arrowStart) _arrowHead(out, points[1], points.first, stroke);
-      if (e.label.isNotEmpty) {
-        final at = DiagramGeometry.midpoint(points);
-        final size = fontSize * 0.85;
-        final lines = _wrap(e.label, DiagramLimits.nodeWidth, size, 2);
-        final width =
-            lines.map((l) => l.length).reduce(math.max) * size * letterWidth +
-            AppSizes.diagramPadding;
-        final height = lines.length * size * 1.3 + AppSizes.diagramPadding / 2;
-        out.writeln(
-          '<rect x="${_n(at.dx - width / 2)}" y="${_n(at.dy - height / 2)}" '
-          'width="${_n(width)}" height="${_n(height)}" '
-          'rx="${_n(AppSizes.diagramPadding)}" '
-          'fill="${_c(palette.background)}"/>',
-        );
-        _text(out, lines, at, size, palette.text.color ?? palette.edge);
-      }
-    }
-
-    for (final n in doc.nodes) {
+    void writeNode(DiagramNode n) {
       final r = DiagramGeometry.rectOf(n);
       final fill = palette.fill(n);
       final fillAttr = fill == null ? 'none' : _c(fill);
@@ -90,7 +57,11 @@ abstract final class DiagramSvg {
         math.min(r.width, r.height) / 2,
       );
       final shape = switch (n.shape) {
-        DiagramShape.rectangle || DiagramShape.text =>
+        DiagramShape.rectangle ||
+        DiagramShape.text ||
+        DiagramShape.classBox ||
+        DiagramShape.actor ||
+        DiagramShape.frame =>
           '<rect x="${_n(r.left)}" y="${_n(r.top)}" width="${_n(r.width)}" '
               'height="${_n(r.height)}"',
         DiagramShape.rounded || DiagramShape.image =>
@@ -113,7 +84,33 @@ abstract final class DiagramSvg {
               '${_n(r.left)},${_n(r.bottom)}"';
         }(),
       };
+      if (n.shape == DiagramShape.actor) {
+        _actor(out, n, r, fontSize, palette);
+        return;
+      }
       out.writeln('$shape fill="$fillAttr"$strokeAttr/>');
+      final textColor = palette.text.color ?? palette.outline;
+      if (n.shape == DiagramShape.frame) {
+        if (n.text.isNotEmpty) {
+          final lines = _wrap(
+            n.text,
+            r.width - AppSizes.diagramPadding * 2,
+            fontSize,
+            1,
+          );
+          out.writeln(
+            '<text x="${_n(r.left + AppSizes.diagramPadding)}" '
+            'y="${_n(r.top + AppSizes.diagramPadding / 2 + fontSize)}" '
+            'font-weight="600" fill="${_c(textColor)}">'
+            '${_esc(lines.first)}</text>',
+          );
+        }
+        return;
+      }
+      if (n.shape == DiagramShape.classBox) {
+        _classBox(out, n, r, fontSize, palette);
+        return;
+      }
 
       var textArea = r;
       if (n.shape == DiagramShape.image) {
@@ -145,7 +142,7 @@ abstract final class DiagramSvg {
             );
         }
       }
-      if (n.text.isEmpty) continue;
+      if (n.text.isEmpty) return;
       final inset = switch (n.shape) {
         DiagramShape.diamond => 0.25,
         DiagramShape.ellipse => 0.15,
@@ -158,7 +155,7 @@ abstract final class DiagramSvg {
         pad.right - pad.width * inset,
         pad.bottom - pad.height * inset,
       );
-      if (inner.width <= 0 || inner.height <= 0) continue;
+      if (inner.width <= 0 || inner.height <= 0) return;
       final maxLines = math.max(1, (inner.height / (fontSize * 1.3)).floor());
       _text(
         out,
@@ -168,8 +165,169 @@ abstract final class DiagramSvg {
         palette.text.color ?? palette.outline,
       );
     }
+
+    for (final n in doc.nodes) {
+      if (n.shape == DiagramShape.frame) writeNode(n);
+    }
+    for (final e in doc.edges) {
+      final points = DiagramGeometry.edgePath(doc, e);
+      if (points == null) continue;
+      final stroke = _c(palette.edge);
+      final coords = points.map((p) => '${_n(p.dx)},${_n(p.dy)}').join(' ');
+      final dash = e.dashed
+          ? ' stroke-dasharray="${_n(AppSizes.diagramArrowHead * 0.8)} '
+                '${_n(AppSizes.diagramArrowHead * 0.5)}"'
+          : '';
+      out.writeln(
+        '<polyline points="$coords" '
+        'fill="none" stroke="$stroke" '
+        'stroke-width="${_n(AppSizes.diagramStroke)}" '
+        'stroke-linejoin="round"$dash/>',
+      );
+      final bg = _c(palette.background);
+      if (e.arrowEnd) {
+        _head(
+          out,
+          points[points.length - 2],
+          points.last,
+          e.headEnd,
+          stroke,
+          bg,
+        );
+      }
+      if (e.arrowStart) {
+        _head(out, points[1], points.first, e.headStart, stroke, bg);
+      }
+      final textColor = palette.text.color ?? palette.edge;
+      if (e.startLabel.isNotEmpty) {
+        _text(
+          out,
+          [e.startLabel],
+          DiagramPainter.endLabelAt(points[1], points.first),
+          fontSize,
+          textColor,
+        );
+      }
+      if (e.endLabel.isNotEmpty) {
+        _text(
+          out,
+          [e.endLabel],
+          DiagramPainter.endLabelAt(points[points.length - 2], points.last),
+          fontSize,
+          textColor,
+        );
+      }
+      if (e.label.isNotEmpty) {
+        final at = DiagramGeometry.midpoint(points);
+        final size = fontSize * 0.85;
+        final lines = _wrap(e.label, DiagramLimits.nodeWidth, size, 2);
+        final width =
+            lines.map((l) => l.length).reduce(math.max) * size * letterWidth +
+            AppSizes.diagramPadding;
+        final height = lines.length * size * 1.3 + AppSizes.diagramPadding / 2;
+        out.writeln(
+          '<rect x="${_n(at.dx - width / 2)}" y="${_n(at.dy - height / 2)}" '
+          'width="${_n(width)}" height="${_n(height)}" '
+          'rx="${_n(AppSizes.diagramPadding)}" '
+          'fill="${_c(palette.background)}"/>',
+        );
+        _text(out, lines, at, size, palette.text.color ?? palette.edge);
+      }
+    }
+
+    for (final n in doc.nodes) {
+      if (n.shape != DiagramShape.frame) writeNode(n);
+    }
     out.writeln('</svg>');
     return out.toString();
+  }
+
+  static void _actor(
+    StringBuffer out,
+    DiagramNode n,
+    Rect r,
+    double fontSize,
+    DiagramPalette palette,
+  ) {
+    final label = n.text.isEmpty ? 0.0 : fontSize * 1.4;
+    final f = Rect.fromLTRB(r.left, r.top, r.right, r.bottom - label);
+    final cx = f.center.dx;
+    final headR = math.min(f.width / 4, f.height / 6);
+    final neck = f.top + headR * 2;
+    final hip = f.top + f.height * 0.65;
+    final arms = f.top + f.height * 0.4;
+    final reach = f.width / 2 - AppSizes.diagramStroke;
+    final stroke =
+        'stroke="${_c(palette.outline)}" '
+        'stroke-width="${_n(AppSizes.diagramStroke)}" stroke-linecap="round"';
+    String line(Offset a, Offset b) =>
+        '<line x1="${_n(a.dx)}" y1="${_n(a.dy)}" x2="${_n(b.dx)}" '
+        'y2="${_n(b.dy)}" $stroke/>';
+    out
+      ..writeln(
+        '<circle cx="${_n(cx)}" cy="${_n(f.top + headR)}" r="${_n(headR)}" '
+        'fill="none" $stroke/>',
+      )
+      ..writeln(line(Offset(cx, neck), Offset(cx, hip)))
+      ..writeln(line(Offset(cx - reach, arms), Offset(cx + reach, arms)))
+      ..writeln(line(Offset(cx, hip), Offset(cx - reach, f.bottom)))
+      ..writeln(line(Offset(cx, hip), Offset(cx + reach, f.bottom)));
+    if (n.text.isEmpty) return;
+    _text(
+      out,
+      _wrap(n.text, math.max(r.width, DiagramLimits.nodeWidth), fontSize, 1),
+      Offset(cx, r.bottom - label / 2),
+      fontSize,
+      palette.text.color ?? palette.outline,
+    );
+  }
+
+  static void _classBox(
+    StringBuffer out,
+    DiagramNode n,
+    Rect r,
+    double fontSize,
+    DiagramPalette palette,
+  ) {
+    final sections = DiagramText.sections(n.text);
+    const pad = AppSizes.diagramPadding;
+    final lineH = fontSize * 1.4;
+    final nameH = math.min(r.height, lineH + pad);
+    final rest = sections.skip(1).toList();
+    final lines = rest.fold<int>(0, (s, x) => s + math.max(1, x.length));
+    final per = lines == 0 ? 0.0 : (r.height - nameH) / lines;
+    final color = _c(palette.text.color ?? palette.outline);
+    final name = _wrap(
+      sections.first.join(' '),
+      r.width - pad * 2,
+      fontSize,
+      1,
+    );
+    out.writeln(
+      '<text x="${_n(r.center.dx)}" '
+      'y="${_n(r.top + nameH / 2 + fontSize * 0.35)}" '
+      'text-anchor="middle" font-weight="600" fill="$color">'
+      '${_esc(name.first)}</text>',
+    );
+    var y = r.top + nameH;
+    final stroke =
+        'stroke="${_c(palette.outline)}" '
+        'stroke-width="${_n(AppSizes.diagramStroke)}"';
+    for (final section in rest) {
+      out.writeln(
+        '<line x1="${_n(r.left)}" y1="${_n(y)}" x2="${_n(r.right)}" '
+        'y2="${_n(y)}" $stroke/>',
+      );
+      for (final (i, line) in section.indexed) {
+        final text = _wrap(line, r.width - pad * 2, fontSize, 1).first;
+        out.writeln(
+          '<text x="${_n(r.left + pad)}" '
+          'y="${_n(y + i * per + per / 2 + fontSize * 0.35)}" '
+          'fill="$color">${_esc(text)}</text>',
+        );
+      }
+      y += math.max(1, section.length) * per;
+    }
   }
 
   static void _text(
@@ -194,19 +352,24 @@ abstract final class DiagramSvg {
     out.writeln('</text>');
   }
 
-  static void _arrowHead(StringBuffer out, Offset from, Offset tip, String c) {
-    final d = tip - from;
-    if (d.distance == 0) return;
-    final u = d / d.distance;
-    const len = AppSizes.diagramArrowHead;
-    final base = tip - u * len;
-    final side = Offset(-u.dy, u.dx) * (len / 2);
-    final a = base + side;
-    final b = base - side;
-    out.writeln(
-      '<polygon points="${_n(tip.dx)},${_n(tip.dy)} ${_n(a.dx)},${_n(a.dy)} '
-      '${_n(b.dx)},${_n(b.dy)}" fill="$c"/>',
-    );
+  static void _head(
+    StringBuffer out,
+    Offset from,
+    Offset tip,
+    DiagramHead head,
+    String color,
+    String background,
+  ) {
+    final points = DiagramPainter.headPoints(from, tip, head);
+    if (points.isEmpty) return;
+    final hollow =
+        head == DiagramHead.triangle || head == DiagramHead.openDiamond;
+    final style = hollow
+        ? 'fill="$background" stroke="$color" '
+              'stroke-width="${_n(AppSizes.diagramStroke)}"'
+        : 'fill="$color"';
+    final coords = points.map((p) => '${_n(p.dx)},${_n(p.dy)}').join(' ');
+    out.writeln('<polygon points="$coords" $style/>');
   }
 
   /// Words wrapped to [width] (estimated), at most [maxLines] lines, the

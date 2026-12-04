@@ -280,7 +280,9 @@ extension DiagramEdits on DiagramDoc {
     final shape = switch (parent.shape) {
       DiagramShape.diamond ||
       DiagramShape.text ||
-      DiagramShape.image => DiagramShape.rounded,
+      DiagramShape.image ||
+      DiagramShape.actor ||
+      DiagramShape.frame => DiagramShape.rounded,
       final s => s,
     };
     final child = DiagramNode(
@@ -288,11 +290,17 @@ extension DiagramEdits on DiagramDoc {
       shape: shape,
       x: parent.right + DiagramLimits.grid * 5,
       y: y,
-      width: parent.shape == DiagramShape.image
-          ? DiagramLimits.nodeWidth
-          : parent.width,
+      width: switch (parent.shape) {
+        DiagramShape.image ||
+        DiagramShape.actor ||
+        DiagramShape.frame => DiagramLimits.nodeWidth,
+        _ => parent.width,
+      },
       height: switch (parent.shape) {
-        DiagramShape.diamond || DiagramShape.image => DiagramLimits.nodeHeight,
+        DiagramShape.diamond ||
+        DiagramShape.image ||
+        DiagramShape.actor ||
+        DiagramShape.frame => DiagramLimits.nodeHeight,
         _ => parent.height,
       },
     );

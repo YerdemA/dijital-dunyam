@@ -8,6 +8,7 @@ import 'package:dijital_dunyam/features/diagrams/domain/diagram.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_edits.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_layout.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagram_editor_page.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/diagram_presentation_page.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_page.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/new_diagram_flow.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/widgets/diagram_painter.dart';
@@ -150,6 +151,8 @@ void main() {
     final (_, repo) = await openDiagrams(tester);
     for (final kind in DiagramKind.values) {
       await tapKey(tester, DiagramsPage.newKey);
+      await tester.ensureVisible(find.byKey(diagramTemplateKey(kind)));
+      await tester.pumpAndSettle();
       await tapKey(tester, diagramTemplateKey(kind));
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -301,13 +304,33 @@ void main() {
       DiagramEditorPage.lineOptionKey(DiagramLineStyle.elbow),
     );
     await tapKey(tester, DiagramEditorPage.arrowStartKey);
+    await tapKey(
+      tester,
+      DiagramEditorPage.headOptionKey(DiagramHead.openDiamond, end: false),
+    );
     await tapKey(tester, DiagramEditorPage.arrowEndKey);
+    await tapKey(tester, DiagramEditorPage.headOptionKey(null, end: true));
+    await tapKey(tester, DiagramEditorPage.dashedKey);
+    await tapKey(tester, DiagramEditorPage.endLabelsKey);
+    await tester.enterText(
+      find.byKey(DiagramEditorPage.startLabelFieldKey),
+      '1',
+    );
+    await tester.enterText(
+      find.byKey(DiagramEditorPage.endLabelFieldKey),
+      '0..*',
+    );
+    await tester.tap(find.text(l10n.save));
+    await tester.pumpAndSettle();
     await saved(tester);
     final e = (await tester.runAsync(() => repo.getDiagram(d.id)))!.doc
         .edge('e')!;
     expect(e.label, 'sonra');
     expect(e.lineStyle, DiagramLineStyle.elbow);
     expect((e.arrowStart, e.arrowEnd), (true, false));
+    expect(e.headStart, DiagramHead.openDiamond);
+    expect(e.dashed, isTrue);
+    expect((e.startLabel, e.endLabel), ('1', '0..*'));
 
     await tapKey(tester, DiagramEditorPage.removeKey);
     await saved(tester);
@@ -595,5 +618,126 @@ void main() {
       () => deps.printer.printed.isNotEmpty,
     );
     expect(deps.printer.printed.single.name, 'Plan');
+  });
+
+  testWidgets('templates come in Everyday and Software groups', (tester) async {
+    final (_, repo) = await openDiagrams(tester);
+    await tapKey(tester, DiagramsPage.newKey);
+    expect(find.text(l10n.diagramTemplatesEveryday), findsOneWidget);
+    final software = find.text(l10n.diagramTemplatesSoftware);
+    await tester.ensureVisible(software);
+    expect(
+      tester
+          .getTopLeft(find.byKey(diagramTemplateKey(DiagramKind.umlClass)))
+          .dy,
+      greaterThan(tester.getTopLeft(software).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(diagramTemplateKey(DiagramKind.flow))).dy,
+      lessThan(tester.getTopLeft(software).dy),
+    );
+    await tester.ensureVisible(
+      find.byKey(diagramTemplateKey(DiagramKind.umlClass)),
+    );
+    await tester.pumpAndSettle();
+    await tapKey(tester, diagramTemplateKey(DiagramKind.umlClass));
+    final d = await only(tester, repo);
+    expect(
+      d.doc.nodes.map((n) => n.shape),
+      everyElement(DiagramShape.classBox),
+    );
+    expect(
+      d.doc.edges.map((e) => e.headEnd),
+      everyElement(DiagramHead.triangle),
+    );
+  });
+
+  testWidgets('presentation: frames shown one by one; PDF has a page each', (
+    tester,
+  ) async {
+    final (deps, repo) = await openDiagrams(tester);
+    await tapKey(tester, DiagramsPage.newKey);
+    await tester.ensureVisible(
+      find.byKey(diagramTemplateKey(DiagramKind.presentation)),
+    );
+    await tester.pumpAndSettle();
+    await tapKey(tester, diagramTemplateKey(DiagramKind.presentation));
+    final d = await only(tester, repo);
+    expect(
+      d.doc.nodes.where((n) => n.shape == DiagramShape.frame),
+      hasLength(3),
+    );
+
+    await tapKey(tester, DiagramEditorPage.presentKey);
+    expect(find.byType(DiagramPresentationPage), findsOneWidget);
+    expect(find.text(l10n.diagramPresentPage(1, 3)), findsOneWidget);
+    await tapKey(tester, DiagramPresentationPage.nextKey);
+    expect(find.text(l10n.diagramPresentPage(2, 3)), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.diagramPresentPage(3, 3)), findsOneWidget);
+    await tapKey(tester, DiagramPresentationPage.previousKey);
+    expect(find.text(l10n.diagramPresentPage(2, 3)), findsOneWidget);
+    await tapKey(tester, DiagramPresentationPage.closeKey);
+    expect(find.byType(DiagramPresentationPage), findsNothing);
+
+    await tapKey(tester, DiagramEditorPage.menuKey);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(DiagramEditorPage.pdfKey));
+      for (var i = 0; i < 200 && deps.exporter.exports.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await tester.pumpAndSettle();
+    final pdf = latin1.decode(deps.exporter.exports.single.bytes);
+    expect(RegExp(r'/Type\s*/Page\b').allMatches(pdf), hasLength(3));
+  });
+
+  testWidgets('a frame carries its boxes; "no color" clears the color', (
+    tester,
+  ) async {
+    const doc = DiagramDoc(
+      nodes: [
+        DiagramNode(
+          id: 'f',
+          shape: DiagramShape.frame,
+          x: 0,
+          y: 0,
+          width: 640,
+          height: 360,
+          text: 'Sayfa',
+        ),
+        DiagramNode(
+          id: 'in',
+          shape: DiagramShape.rounded,
+          x: 64,
+          y: 96,
+          width: 160,
+          height: 80,
+          color: DiagramColor.pink,
+        ),
+      ],
+    );
+    final (_, repo, d) = await openEditor(tester, doc: doc);
+    // The inside of a frame is free canvas: a tap there selects nothing.
+    await tapCanvas(tester, const Offset(500, 300));
+    expect(find.byKey(DiagramEditorPage.removeKey), findsNothing);
+
+    final scale = painter(tester).scale;
+    await tester.dragFrom(
+      at(tester, const Offset(300, 12)),
+      Offset(0, 64 * scale),
+    );
+    await tester.pumpAndSettle();
+    var stored0 = await stored(tester, repo, d.id);
+    expect(stored0.node('f')!.y, 64);
+    expect(stored0.node('in')!.y, 160);
+
+    await tapCanvas(tester, const Offset(144, 200));
+    await tapKey(tester, DiagramEditorPage.colorKey);
+    await tapKey(tester, DiagramEditorPage.colorOptionKey(null));
+    stored0 = await stored(tester, repo, d.id);
+    expect(stored0.node('in')!.color, isNull);
   });
 }

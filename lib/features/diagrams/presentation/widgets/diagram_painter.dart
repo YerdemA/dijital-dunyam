@@ -53,8 +53,12 @@ class DiagramPalette {
   Color? fill(DiagramNode n) {
     final color =
         n.color ?? (n.shape == DiagramShape.note ? DiagramColor.yellow : null);
+    if (n.shape == DiagramShape.actor) return null;
     if (color == null) {
-      return n.shape == DiagramShape.text ? null : boxFill;
+      return switch (n.shape) {
+        DiagramShape.text || DiagramShape.frame => null,
+        _ => boxFill,
+      };
     }
     if (n.shape == DiagramShape.image) return boxFill;
     return Color.lerp(
@@ -136,11 +140,15 @@ class DiagramPainter extends CustomPainter {
       ..translate(pan.dx, pan.dy)
       ..scale(scale);
     if (showGrid) _paintGrid(canvas, size);
+    // Frames are pages: behind arrows and boxes.
+    for (final n in doc.nodes) {
+      if (n.shape == DiagramShape.frame) _paintNode(canvas, n);
+    }
     for (final e in doc.edges) {
       _paintEdge(canvas, e);
     }
     for (final n in doc.nodes) {
-      _paintNode(canvas, n);
+      if (n.shape != DiagramShape.frame) _paintNode(canvas, n);
     }
     _paintSelection(canvas);
     canvas.restore();
@@ -168,7 +176,11 @@ class DiagramPainter extends CustomPainter {
   Path _outline(DiagramNode n) {
     final r = DiagramGeometry.rectOf(n);
     return switch (n.shape) {
-      DiagramShape.rectangle || DiagramShape.text => Path()..addRect(r),
+      DiagramShape.rectangle ||
+      DiagramShape.text ||
+      DiagramShape.classBox ||
+      DiagramShape.actor ||
+      DiagramShape.frame => Path()..addRect(r),
       DiagramShape.rounded || DiagramShape.image =>
         Path()..addRRect(
           RRect.fromRectAndRadius(
@@ -205,6 +217,19 @@ class DiagramPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..color = fill);
     }
     if (n.shape == DiagramShape.image) _paintImage(canvas, n, path);
+    switch (n.shape) {
+      case DiagramShape.actor:
+        _paintActor(canvas, n);
+        return;
+      case DiagramShape.frame:
+        _paintFrame(canvas, n, path);
+        return;
+      case DiagramShape.classBox:
+        _paintClass(canvas, n, path);
+        return;
+      case _:
+        break;
+    }
     if (n.shape != DiagramShape.text) {
       canvas.drawPath(
         path,
@@ -215,6 +240,132 @@ class DiagramPainter extends CustomPainter {
       );
     }
     if (n.text.isNotEmpty) _paintText(canvas, n);
+  }
+
+  Paint get _outlinePaint => Paint()
+    ..style = PaintingStyle.stroke
+    ..color = palette.outline
+    ..strokeWidth = AppSizes.diagramStroke;
+
+  /// Height of one line of box text.
+  double get _lineHeight => textScaler.scale(palette.text.fontSize ?? 14) * 1.4;
+
+  TextPainter _layout(
+    String text, {
+    double? maxWidth,
+    TextAlign align = TextAlign.center,
+    int maxLines = 1,
+    FontWeight? weight,
+  }) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: weight == null
+          ? palette.text
+          : palette.text.copyWith(fontWeight: weight),
+    ),
+    textAlign: align,
+    textDirection: TextDirection.ltr,
+    textScaler: textScaler,
+    maxLines: maxLines,
+    ellipsis: '…',
+  )..layout(maxWidth: maxWidth ?? double.infinity);
+
+  /// Stick figure; the name is written below it.
+  void _paintActor(Canvas canvas, DiagramNode n) {
+    final r = DiagramGeometry.rectOf(n);
+    final label = n.text.isEmpty ? 0.0 : _lineHeight;
+    final figure = Rect.fromLTRB(r.left, r.top, r.right, r.bottom - label);
+    final paint = _outlinePaint..strokeCap = StrokeCap.round;
+    final cx = figure.center.dx;
+    final headR = math.min(figure.width / 4, figure.height / 6);
+    final neck = figure.top + headR * 2;
+    final hip = figure.top + figure.height * 0.65;
+    final arms = figure.top + figure.height * 0.4;
+    final reach = figure.width / 2 - AppSizes.diagramStroke;
+    canvas
+      ..drawCircle(Offset(cx, figure.top + headR), headR, paint)
+      ..drawLine(Offset(cx, neck), Offset(cx, hip), paint)
+      ..drawLine(Offset(cx - reach, arms), Offset(cx + reach, arms), paint)
+      ..drawLine(Offset(cx, hip), Offset(cx - reach, figure.bottom), paint)
+      ..drawLine(Offset(cx, hip), Offset(cx + reach, figure.bottom), paint);
+    if (n.text.isEmpty) return;
+    final width = math.max(r.width, DiagramLimits.nodeWidth);
+    final text = _layout(n.text, maxWidth: width);
+    text
+      ..paint(
+        canvas,
+        Offset(
+          cx - text.width / 2,
+          r.bottom - label + (label - text.height) / 2,
+        ),
+      )
+      ..dispose();
+  }
+
+  /// Frame: an outline and its title in the top-left corner.
+  void _paintFrame(Canvas canvas, DiagramNode n, Path path) {
+    canvas.drawPath(path, _outlinePaint);
+    if (n.text.isEmpty) return;
+    final r = DiagramGeometry.rectOf(n);
+    _layout(
+        n.text,
+        maxWidth: math.max<double>(0, r.width - AppSizes.diagramPadding * 2),
+        align: TextAlign.start,
+        weight: FontWeight.w600,
+      )
+      ..paint(
+        canvas,
+        r.topLeft +
+            const Offset(AppSizes.diagramPadding, AppSizes.diagramPadding / 2),
+      )
+      ..dispose();
+  }
+
+  /// Class / table box: bold centered name, then sections (attributes,
+  /// methods) with lines between them.
+  void _paintClass(Canvas canvas, DiagramNode n, Path path) {
+    final r = DiagramGeometry.rectOf(n);
+    final sections = DiagramText.sections(n.text);
+    final lineH = _lineHeight;
+    const pad = AppSizes.diagramPadding;
+    final nameH = math.min(r.height, lineH + pad);
+    final rest = sections.skip(1).toList();
+    final lines = rest.fold<int>(0, (s, x) => s + math.max(1, x.length));
+    final per = lines == 0 ? 0.0 : (r.height - nameH) / lines;
+    final width = math.max<double>(0, r.width - pad * 2);
+    final name = _layout(
+      sections.first.join(' '),
+      maxWidth: width,
+      weight: FontWeight.w600,
+    );
+    canvas
+      ..save()
+      ..clipPath(path);
+    name
+      ..paint(
+        canvas,
+        Offset(r.center.dx - name.width / 2, r.top + (nameH - name.height) / 2),
+      )
+      ..dispose();
+    var y = r.top + nameH;
+    final divider = _outlinePaint;
+    for (final section in rest) {
+      canvas.drawLine(Offset(r.left, y), Offset(r.right, y), divider);
+      final rows = math.max(1, section.length);
+      for (final (i, line) in section.indexed) {
+        final text = _layout(line, maxWidth: width, align: TextAlign.start);
+        text
+          ..paint(
+            canvas,
+            Offset(r.left + pad, y + i * per + (per - text.height) / 2),
+          )
+          ..dispose();
+      }
+      y += rows * per;
+    }
+    canvas
+      ..restore()
+      ..drawPath(path, _outlinePaint);
   }
 
   /// Height of a picture's caption strip.
@@ -326,34 +477,123 @@ class DiagramPainter extends CustomPainter {
       ..strokeWidth =
           AppSizes.diagramStroke * (selected ? AppSizes.selectedBorder : 1)
       ..strokeJoin = StrokeJoin.round;
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    var path = Path()..moveTo(points.first.dx, points.first.dy);
     for (final p in points.skip(1)) {
       path.lineTo(p.dx, p.dy);
     }
+    if (e.dashed) path = _dash(path);
     canvas.drawPath(path, stroke);
     final fill = Paint()..color = color;
     if (e.arrowEnd) {
-      _arrowHead(canvas, points[points.length - 2], points.last, fill);
+      _arrowHead(
+        canvas,
+        points[points.length - 2],
+        points.last,
+        fill,
+        e.headEnd,
+        color,
+      );
     }
-    if (e.arrowStart) _arrowHead(canvas, points[1], points.first, fill);
+    if (e.arrowStart) {
+      _arrowHead(canvas, points[1], points.first, fill, e.headStart, color);
+    }
     if (e.label.isNotEmpty) _paintLabel(canvas, e.label, points);
+    if (e.startLabel.isNotEmpty) {
+      _paintEndLabel(canvas, e.startLabel, points[1], points.first);
+    }
+    if (e.endLabel.isNotEmpty) {
+      _paintEndLabel(
+        canvas,
+        e.endLabel,
+        points[points.length - 2],
+        points.last,
+      );
+    }
   }
 
-  void _arrowHead(Canvas canvas, Offset from, Offset tip, Paint paint) {
+  /// [path] cut into dashes.
+  static Path _dash(Path path) {
+    const on = AppSizes.diagramArrowHead * 0.8;
+    const off = AppSizes.diagramArrowHead * 0.5;
+    final dashed = Path();
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += on + off) {
+        dashed.addPath(metric.extractPath(d, d + on), Offset.zero);
+      }
+    }
+    return dashed;
+  }
+
+  /// Head points of [head] at [tip], pointing away from [from].
+  static List<Offset> headPoints(Offset from, Offset tip, DiagramHead head) {
     final d = tip - from;
-    if (d.distance == 0) return;
+    if (d.distance == 0) return const [];
     final u = d / d.distance;
     const len = AppSizes.diagramArrowHead;
-    final base = tip - u * len;
-    final side = Offset(-u.dy, u.dx) * (len / 2);
-    canvas.drawPath(
-      Path()
-        ..moveTo(tip.dx, tip.dy)
-        ..lineTo(base.dx + side.dx, base.dy + side.dy)
-        ..lineTo(base.dx - side.dx, base.dy - side.dy)
-        ..close(),
-      paint,
-    );
+    final side = Offset(-u.dy, u.dx);
+    switch (head) {
+      case DiagramHead.arrow:
+      case DiagramHead.triangle:
+        final size = head == DiagramHead.triangle ? len * 1.3 : len;
+        final base = tip - u * size;
+        return [tip, base + side * (size / 2), base - side * (size / 2)];
+      case DiagramHead.diamond:
+      case DiagramHead.openDiamond:
+        const size = len * 1.6;
+        final mid = tip - u * (size / 2);
+        return [
+          tip,
+          mid + side * (size / 3.2),
+          tip - u * size,
+          mid - side * (size / 3.2),
+        ];
+    }
+  }
+
+  void _arrowHead(
+    Canvas canvas,
+    Offset from,
+    Offset tip,
+    Paint paint, [
+    DiagramHead head = DiagramHead.arrow,
+    Color? color,
+  ]) {
+    final points = headPoints(from, tip, head);
+    if (points.isEmpty) return;
+    final path = Path()..addPolygon(points, true);
+    final hollow =
+        head == DiagramHead.triangle || head == DiagramHead.openDiamond;
+    if (!hollow) {
+      canvas.drawPath(path, paint);
+      return;
+    }
+    canvas
+      ..drawPath(path, Paint()..color = palette.background)
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = color ?? paint.color
+          ..strokeWidth = AppSizes.diagramStroke
+          ..strokeJoin = StrokeJoin.round,
+      );
+  }
+
+  /// Where an end text sits: beside the line, near [end].
+  static Offset endLabelAt(Offset from, Offset end) {
+    final d = end - from;
+    if (d.distance == 0) return end;
+    final u = d / d.distance;
+    const away = AppSizes.diagramArrowHead * 1.8;
+    return end - u * away + Offset(-u.dy, u.dx) * away;
+  }
+
+  void _paintEndLabel(Canvas canvas, String text, Offset from, Offset end) {
+    final painter = _layout(text, maxWidth: DiagramLimits.nodeWidth / 2);
+    final at = endLabelAt(from, end);
+    painter
+      ..paint(canvas, at - Offset(painter.width / 2, painter.height / 2))
+      ..dispose();
   }
 
   void _paintLabel(Canvas canvas, String label, List<Offset> points) {
@@ -475,10 +715,13 @@ abstract final class DiagramImage {
     DiagramDoc doc,
     DiagramPalette palette, {
     Map<String, ui.Image> images = const {},
+
+    /// Only this part of the canvas (a presentation frame).
+    Rect? region,
   }) async {
     final bounds = DiagramGeometry.bounds(doc);
     if (bounds == null) return null;
-    final area = bounds.inflate(AppSizes.diagramExportMargin);
+    final area = region ?? bounds.inflate(AppSizes.diagramExportMargin);
     final ratio = math.min(
       pixelRatio,
       maxSide / math.max(area.width, area.height),
@@ -488,6 +731,7 @@ abstract final class DiagramImage {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)
       ..scale(ratio)
+      ..clipRect(Offset.zero & area.size)
       ..drawRect(Offset.zero & area.size, Paint()..color = palette.background);
     DiagramPainter(
       doc: doc,

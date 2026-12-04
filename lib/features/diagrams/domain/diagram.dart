@@ -26,7 +26,25 @@ enum DiagramKind {
   decision,
 
   /// Organization chart: who works with whom.
-  orgChart;
+  orgChart,
+
+  /// Presentation board: frames shown one by one like slides.
+  presentation,
+
+  /// UML class diagram (software group).
+  umlClass,
+
+  /// Use case diagram (software group).
+  useCase,
+
+  /// Entity-relationship diagram (software group).
+  erDiagram;
+
+  /// Templates of the separate "Yazılım" group.
+  bool get isSoftware => switch (this) {
+    umlClass || useCase || erDiagram => true,
+    _ => false,
+  };
 
   /// Whether new branches are placed automatically (`DiagramLayout`).
   bool get isTree => switch (this) {
@@ -52,6 +70,51 @@ enum DiagramShape {
 
   /// A picture (`DiagramNode.image`) with an optional caption.
   image,
+
+  /// UML class / database table: a name, then sections separated by a
+  /// line of [DiagramText.separator] (attributes, methods).
+  classBox,
+
+  /// Stick figure with its name below (use case actor).
+  actor,
+
+  /// Frame: a page of a presentation or a system boundary. Drawn behind
+  /// everything, selected by its edge or title; its text is the title.
+  frame,
+}
+
+/// End of a connection.
+enum DiagramHead {
+  /// Open arrow.
+  arrow,
+
+  /// Hollow triangle: inheritance.
+  triangle,
+
+  /// Filled diamond: composition.
+  diamond,
+
+  /// Hollow diamond: aggregation.
+  openDiamond,
+}
+
+/// Text conventions of boxes.
+abstract final class DiagramText {
+  /// A line holding only this splits a class box into sections.
+  static const String separator = '--';
+
+  /// Sections of a class box's [text]: name, then the rest.
+  static List<List<String>> sections(String text) {
+    final sections = <List<String>>[[]];
+    for (final line in text.split('\n')) {
+      if (line.trim() == separator) {
+        sections.add([]);
+      } else {
+        sections.last.add(line);
+      }
+    }
+    return sections;
+  }
 }
 
 /// Fill of a box; the same hues as notes and table cells.
@@ -106,6 +169,15 @@ abstract class DiagramEdge with _$DiagramEdge {
     @Default(DiagramLineStyle.straight) DiagramLineStyle lineStyle,
     @Default(true) bool arrowEnd,
     @Default(false) bool arrowStart,
+
+    /// Kind of the heads shown by [arrowEnd] / [arrowStart].
+    @Default(DiagramHead.arrow) DiagramHead headEnd,
+    @Default(DiagramHead.arrow) DiagramHead headStart,
+    @Default(false) bool dashed,
+
+    /// Small texts at the ends (multiplicities like "1" and "0..*").
+    @Default('') String startLabel,
+    @Default('') String endLabel,
   }) = _DiagramEdge;
 }
 

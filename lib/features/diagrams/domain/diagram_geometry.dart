@@ -13,12 +13,54 @@ abstract final class DiagramGeometry {
   static bool contains(DiagramNode n, Offset p) {
     final r = rectOf(n);
     if (!r.contains(p)) return false;
+    if (n.shape == DiagramShape.frame) {
+      // Only the title band and the edges: the inside stays free for
+      // panning and for the boxes on the frame.
+      const band = DiagramLimits.grid * 2;
+      const edge = DiagramLimits.grid / 2;
+      return p.dy - r.top <= band ||
+          p.dx - r.left <= edge ||
+          r.right - p.dx <= edge ||
+          r.bottom - p.dy <= edge;
+    }
     final dx = (p.dx - r.center.dx) / (r.width / 2);
     final dy = (p.dy - r.center.dy) / (r.height / 2);
     return switch (n.shape) {
       DiagramShape.ellipse => dx * dx + dy * dy <= 1,
       DiagramShape.diamond => dx.abs() + dy.abs() <= 1,
       _ => true,
+    };
+  }
+
+  /// Frames ordered like slides: rows from top to bottom (frames whose
+  /// tops are within half a frame of each other share a row), each row
+  /// from left to right.
+  static List<DiagramNode> frames(DiagramDoc doc) {
+    final frames = [
+      for (final n in doc.nodes)
+        if (n.shape == DiagramShape.frame) n,
+    ]..sort((a, b) => a.y.compareTo(b.y));
+    final rows = <List<DiagramNode>>[];
+    for (final f in frames) {
+      if (rows.isNotEmpty &&
+          f.y - rows.last.first.y < rows.last.first.height / 2) {
+        rows.last.add(f);
+      } else {
+        rows.add([f]);
+      }
+    }
+    return [for (final row in rows) ...row..sort((a, b) => a.x.compareTo(b.x))];
+  }
+
+  /// Boxes lying wholly inside [frame] (they move with it).
+  static Set<String> inside(DiagramDoc doc, DiagramNode frame) {
+    final r = rectOf(frame);
+    return {
+      for (final n in doc.nodes)
+        if (n.id != frame.id &&
+            r.contains(rectOf(n).topLeft) &&
+            r.contains(rectOf(n).bottomRight))
+          n.id,
     };
   }
 
@@ -49,7 +91,10 @@ abstract final class DiagramGeometry {
           DiagramShape.rounded ||
           DiagramShape.note ||
           DiagramShape.text ||
-          DiagramShape.image:
+          DiagramShape.image ||
+          DiagramShape.classBox ||
+          DiagramShape.actor ||
+          DiagramShape.frame:
         final tx = d.dx == 0 ? double.infinity : a / d.dx.abs();
         final ty = d.dy == 0 ? double.infinity : b / d.dy.abs();
         t = math.min(tx, ty);

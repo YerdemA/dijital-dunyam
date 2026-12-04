@@ -20,6 +20,7 @@ import 'package:dijital_dunyam/features/diagrams/domain/diagram_geometry.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_layout.dart';
 import 'package:dijital_dunyam/features/diagrams/domain/diagram_repository.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagram_labels.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/diagram_presentation_page.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_providers.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/widgets/diagram_painter.dart';
 import 'package:dijital_dunyam/features/diagrams/presentation/widgets/diagram_svg.dart';
@@ -116,6 +117,20 @@ class DiagramEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> arrowEndKey = ValueKey('diagram.arrowEnd');
   static const ValueKey<String> arrowStartKey = ValueKey('diagram.arrowStart');
   static const ValueKey<String> childKey = ValueKey('diagram.child');
+  static ValueKey<String> headOptionKey(
+    DiagramHead? head, {
+    required bool end,
+  }) =>
+      ValueKey('diagram.head.${end ? 'end' : 'start'}.${head?.name ?? 'none'}');
+  static const ValueKey<String> dashedKey = ValueKey('diagram.dashed');
+  static const ValueKey<String> endLabelsKey = ValueKey('diagram.endLabels');
+  static const ValueKey<String> startLabelFieldKey = ValueKey(
+    'diagram.startLabelField',
+  );
+  static const ValueKey<String> endLabelFieldKey = ValueKey(
+    'diagram.endLabelField',
+  );
+  static const ValueKey<String> presentKey = ValueKey('diagram.present');
   static const ValueKey<String> siblingKey = ValueKey('diagram.sibling');
   static const ValueKey<String> arrangeKey = ValueKey('diagram.arrange');
   static ValueKey<String> arrangeOptionKey(DiagramLayoutStyle style) =>
@@ -393,7 +408,13 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       if (!_selected.contains(node.id)) {
         _addsToSelection ? _toggle(node.id) : _selectOnly(node.id);
       }
-      _drag = _MoveDrag(doc, c, doc.withGroups({..._selected, node.id}));
+      final ids = doc.withGroups({..._selected, node.id});
+      _drag = _MoveDrag(doc, c, {
+        ...ids,
+        for (final id in ids)
+          if (doc.node(id) case final f? when f.shape == DiagramShape.frame)
+            ...DiagramGeometry.inside(doc, f),
+      });
       return;
     }
     _drag = _PanDrag(_pan, start);
@@ -498,15 +519,7 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
         );
       return;
     }
-    final (w, h) = switch (shape) {
-      DiagramShape.note => (DiagramLimits.nodeWidth, DiagramLimits.nodeWidth),
-      DiagramShape.text => (DiagramLimits.nodeWidth, DiagramLimits.grid * 3),
-      DiagramShape.diamond => (
-        DiagramLimits.nodeWidth,
-        DiagramLimits.nodeHeight * 1.5,
-      ),
-      _ => (DiagramLimits.nodeWidth, DiagramLimits.nodeHeight),
-    };
+    final (w, h) = shape.defaultSize;
     final at = center ?? _viewCenter;
     final node = DiagramNode(
       id: newId(),
@@ -664,6 +677,32 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
     _commit(_doc.ungroup(_selected));
   }
 
+  Future<void> _editEndLabels(String id) async {
+    final edge = _doc.edge(id);
+    if (edge == null) return;
+    final texts = await showDialog<(String, String)>(
+      context: context,
+      builder: (_) =>
+          _EndLabelsDialog(start: edge.startLabel, end: edge.endLabel),
+    );
+    if (texts == null || !mounted) return;
+    _commit(
+      _doc.updateEdge(
+        id,
+        (e) => e.copyWith(startLabel: texts.$1, endLabel: texts.$2),
+      ),
+    );
+  }
+
+  Future<void> _present() async {
+    final doc = _history!.current;
+    if (DiagramGeometry.frames(doc).isEmpty) {
+      _snack(context.l10n.diagramPresentNoFrames);
+      return;
+    }
+    await DiagramPresentationPage.show(context, doc, images: Map.of(_images));
+  }
+
   Future<void> _editText(String id) async {
     final l10n = context.l10n;
     final node = _doc.node(id);
@@ -676,6 +715,9 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       allowEmpty: true,
       maxLength: DiagramLimits.maxText,
       multiline: true,
+      helper: node.shape == DiagramShape.classBox
+          ? l10n.diagramClassTextHint
+          : null,
     );
     if (text == null || !mounted) return;
     _commit(_doc.setText(id, text));
@@ -795,6 +837,25 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       }
       final svg = DiagramSvg.encode(doc, palette, images: bytes);
       return svg == null ? null : utf8.encode(svg);
+    }
+    final frames = DiagramGeometry.frames(doc);
+    if (type == ExportFileType.pdf && frames.isNotEmpty) {
+      // A presentation: one page per frame.
+      final pages = <Uint8List>[];
+      for (final f in frames) {
+        final png = await DiagramImage.png(
+          doc,
+          palette,
+          images: _images,
+          region: DiagramGeometry.rectOf(f),
+        );
+        if (png != null) pages.add(png);
+      }
+      return await ImagePdf.pages(
+        pages,
+        title: _name,
+        pixelRatio: DiagramImage.pixelRatio,
+      );
     }
     final png = await DiagramImage.png(doc, palette, images: _images);
     if (png == null || type == ExportFileType.png) return png;
@@ -1053,6 +1114,13 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
                     ),
                 ],
               ),
+              if (doc.nodes.any((n) => n.shape == DiagramShape.frame))
+                IconButton(
+                  key: DiagramEditorPage.presentKey,
+                  tooltip: l10n.diagramPresent,
+                  icon: const Icon(Icons.slideshow_outlined),
+                  onPressed: () => unawaited(_present()),
+                ),
               PopupMenuButton<DiagramLayoutStyle>(
                 key: DiagramEditorPage.arrangeKey,
                 tooltip: l10n.diagramArrange,
@@ -1212,6 +1280,41 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
     );
   }
 
+  /// Head of the [end] (or start) of [edge]: none, arrow, triangle,
+  /// diamonds.
+  Widget _headMenu(DiagramEdge edge, {required bool end}) {
+    final l10n = context.l10n;
+    final on = end ? edge.arrowEnd : edge.arrowStart;
+    final current = on ? (end ? edge.headEnd : edge.headStart) : null;
+    return PopupMenuButton<({DiagramHead? head})>(
+      key: end
+          ? DiagramEditorPage.arrowEndKey
+          : DiagramEditorPage.arrowStartKey,
+      tooltip: end ? l10n.diagramHeadEnd : l10n.diagramHeadStart,
+      icon: Icon(end ? Icons.arrow_forward : Icons.arrow_back),
+      onSelected: (choice) => _commit(
+        _doc.updateEdge(edge.id, (e) {
+          final head = choice.head;
+          return end
+              ? e.copyWith(arrowEnd: head != null, headEnd: head ?? e.headEnd)
+              : e.copyWith(
+                  arrowStart: head != null,
+                  headStart: head ?? e.headStart,
+                );
+        }),
+      ),
+      itemBuilder: (context) => [
+        for (final head in <DiagramHead?>[null, ...DiagramHead.values])
+          CheckedPopupMenuItem<({DiagramHead? head})>(
+            key: DiagramEditorPage.headOptionKey(head, end: end),
+            value: (head: head),
+            checked: current == head,
+            child: Text(head.label(l10n)),
+          ),
+      ],
+    );
+  }
+
   Widget _selectionBar(BuildContext context) {
     final l10n = context.l10n;
     final doc = _doc;
@@ -1249,26 +1352,22 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
               ),
           ],
         ),
+        _headMenu(edge, end: true),
+        _headMenu(edge, end: false),
         _ToggleButton(
-          key: DiagramEditorPage.arrowEndKey,
-          icon: Icons.arrow_forward,
-          tooltip: l10n.diagramArrowEnd,
-          selected: edge.arrowEnd,
+          key: DiagramEditorPage.dashedKey,
+          icon: Icons.more_horiz,
+          tooltip: l10n.diagramDashed,
+          selected: edge.dashed,
           onPressed: () => _commit(
-            doc.updateEdge(edge.id, (e) => e.copyWith(arrowEnd: !e.arrowEnd)),
+            doc.updateEdge(edge.id, (e) => e.copyWith(dashed: !e.dashed)),
           ),
         ),
-        _ToggleButton(
-          key: DiagramEditorPage.arrowStartKey,
-          icon: Icons.arrow_back,
-          tooltip: l10n.diagramArrowStart,
-          selected: edge.arrowStart,
-          onPressed: () => _commit(
-            doc.updateEdge(
-              edge.id,
-              (e) => e.copyWith(arrowStart: !e.arrowStart),
-            ),
-          ),
+        button(
+          DiagramEditorPage.endLabelsKey,
+          Icons.onetwothree,
+          l10n.diagramEndLabels,
+          () => unawaited(_editEndLabels(edge.id)),
         ),
         button(
           DiagramEditorPage.removeKey,
@@ -1333,17 +1432,18 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
             },
           ),
         ],
-        PopupMenuButton<DiagramColor?>(
+        PopupMenuButton<({DiagramColor? color})>(
           key: DiagramEditorPage.colorKey,
           tooltip: l10n.diagramColor,
           icon: const Icon(Icons.palette_outlined),
-          // `null` (no color) is a choice here, so wrap it.
-          onSelected: (c) => _commit(doc.setColor(_selected, c)),
+          // A null menu value counts as "cancelled", so "no color" is
+          // wrapped in a record.
+          onSelected: (c) => _commit(doc.setColor(_selected, c.color)),
           itemBuilder: (context) => [
             for (final c in <DiagramColor?>[null, ...DiagramColor.values])
-              PopupMenuItem<DiagramColor?>(
+              PopupMenuItem<({DiagramColor? color})>(
                 key: DiagramEditorPage.colorOptionKey(c),
-                value: c,
+                value: (color: c),
                 child: ListTile(
                   leading: Icon(
                     c == null ? Icons.format_color_reset : Icons.circle,
@@ -1553,6 +1653,66 @@ class _ViewControls extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks for the texts at both ends of a connection.
+class _EndLabelsDialog extends StatefulWidget {
+  const new({required this.start, required this.end});
+
+  final String start;
+  final String end;
+
+  @override
+  State<_EndLabelsDialog> createState() => _EndLabelsDialogState();
+}
+
+class _EndLabelsDialogState extends State<_EndLabelsDialog> {
+  late final _start = TextEditingController(text: widget.start);
+  late final _end = TextEditingController(text: widget.end);
+
+  @override
+  void dispose() {
+    _start.dispose();
+    _end.dispose();
+    super.dispose();
+  }
+
+  void _save() =>
+      Navigator.of(context).pop((_start.text.trim(), _end.text.trim()));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.diagramEndLabels),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: DiagramEditorPage.startLabelFieldKey,
+            controller: _start,
+            autofocus: true,
+            maxLength: DiagramLimits.maxName,
+            decoration: InputDecoration(labelText: l10n.diagramStartLabel),
+          ),
+          TextField(
+            key: DiagramEditorPage.endLabelFieldKey,
+            controller: _end,
+            maxLength: DiagramLimits.maxName,
+            decoration: InputDecoration(labelText: l10n.diagramEndLabel),
+            onSubmitted: (_) => _save(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
+      ],
     );
   }
 }

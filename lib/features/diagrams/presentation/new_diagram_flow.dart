@@ -45,6 +45,23 @@ Future<void> startNewDiagram(BuildContext context) async {
 class _TemplateSheet extends StatelessWidget {
   const new();
 
+  /// Everyday templates first; software ones in their own group.
+  static const List<DiagramKind> _everyday = [
+    DiagramKind.blank,
+    DiagramKind.steps,
+    DiagramKind.flow,
+    DiagramKind.mindMap,
+    DiagramKind.decision,
+    DiagramKind.board,
+    DiagramKind.familyTree,
+    DiagramKind.orgChart,
+    DiagramKind.presentation,
+  ];
+  static final List<DiagramKind> _software = [
+    for (final k in DiagramKind.values)
+      if (k.isSoftware) k,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -67,21 +84,40 @@ class _TemplateSheet extends StatelessWidget {
               style: context.textTheme.titleLarge,
             ),
           ),
-          for (final kind in DiagramKind.values)
-            ListTile(
-              key: diagramTemplateKey(kind),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
+          for (final (title, kinds) in [
+            (l10n.diagramTemplatesEveryday, _everyday),
+            (l10n.diagramTemplatesSoftware, _software),
+          ]) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xs,
               ),
-              leading: CircleAvatar(
-                backgroundColor: accent.withValues(alpha: AppOpacity.tint),
-                foregroundColor: accent,
-                child: Icon(kind.icon),
+              child: Text(
+                title,
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
               ),
-              title: Text(kind.label(l10n)),
-              subtitle: Text(kind.hint(l10n)),
-              onTap: () => Navigator.of(context).pop(kind),
             ),
+            for (final kind in kinds)
+              ListTile(
+                key: diagramTemplateKey(kind),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                ),
+                leading: CircleAvatar(
+                  backgroundColor: accent.withValues(alpha: AppOpacity.tint),
+                  foregroundColor: accent,
+                  child: Icon(kind.icon),
+                ),
+                title: Text(kind.label(l10n)),
+                subtitle: Text(kind.hint(l10n)),
+                onTap: () => Navigator.of(context).pop(kind),
+              ),
+          ],
         ],
       ),
     );

@@ -76,4 +76,58 @@ void main() {
     expect('<tspan'.allMatches(svg).length, greaterThan(3));
     expect(svg.trim(), endsWith('</svg>'));
   });
+
+  test('frames first; class boxes, actors, heads, dashes, end texts', () {
+    const doc = DiagramDoc(
+      nodes: [
+        DiagramNode(
+          id: 'c',
+          shape: DiagramShape.classBox,
+          x: 0,
+          y: 0,
+          width: 200,
+          height: 150,
+          text: 'Kedi\n--\nad\n--\nmiyavla()',
+        ),
+        DiagramNode(
+          id: 'a',
+          shape: DiagramShape.actor,
+          x: 400,
+          y: 0,
+          width: 64,
+          height: 112,
+          text: 'Kullanıcı',
+        ),
+        DiagramNode(
+          id: 'f',
+          shape: DiagramShape.frame,
+          x: -50,
+          y: -50,
+          width: 600,
+          height: 300,
+          text: 'Sistem',
+        ),
+      ],
+      edges: [
+        DiagramEdge(
+          id: 'e',
+          from: 'c',
+          to: 'a',
+          headEnd: DiagramHead.triangle,
+          dashed: true,
+          startLabel: '1',
+          endLabel: '0..*',
+        ),
+      ],
+    );
+    final svg = DiagramSvg.encode(doc, palette)!;
+    expect(svg.indexOf('Sistem'), lessThan(svg.indexOf('Kedi')));
+    expect(svg, contains('font-weight="600"'));
+    expect(svg, contains('miyavla()'));
+    expect(svg, contains('<circle'));
+    expect(svg, contains('Kullanıcı'));
+    expect(svg, contains('stroke-dasharray'));
+    expect(svg, contains('0..*'));
+    expect(svg, contains('fill="#ffffff" stroke='), reason: 'hollow head');
+  });
 }

@@ -38,17 +38,24 @@ abstract final class ImagePdf {
     Uint8List png, {
     required String title,
     double pixelRatio = 1,
+  }) => pages([png], title: title, pixelRatio: pixelRatio);
+
+  /// One A4 page per image of [pngs] (a presentation), each like [of].
+  static Future<Uint8List> pages(
+    List<Uint8List> pngs, {
+    required String title,
+    double pixelRatio = 1,
   }) async {
-    final image = pw.MemoryImage(png);
-    final width = (image.width ?? 1) / pixelRatio;
-    final height = (image.height ?? 1) / pixelRatio;
-    final format = width > height
-        ? PdfPageFormat.a4.landscape
-        : PdfPageFormat.a4;
-    final doc = pw.Document(title: title)
-      ..addPage(
+    final doc = pw.Document(title: title);
+    for (final png in pngs) {
+      final image = pw.MemoryImage(png);
+      final width = (image.width ?? 1) / pixelRatio;
+      final height = (image.height ?? 1) / pixelRatio;
+      doc.addPage(
         pw.Page(
-          pageFormat: format,
+          pageFormat: width > height
+              ? PdfPageFormat.a4.landscape
+              : PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(margin),
           build: (_) => pw.Center(
             child: pw.Image(
@@ -60,6 +67,7 @@ abstract final class ImagePdf {
           ),
         ),
       );
+    }
     return await doc.save();
   }
 }

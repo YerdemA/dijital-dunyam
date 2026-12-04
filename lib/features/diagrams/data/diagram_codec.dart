@@ -37,6 +37,11 @@ abstract final class DiagramCodec {
             'line': e.lineStyle.name,
           if (!e.arrowEnd) 'arrowEnd': false,
           if (e.arrowStart) 'arrowStart': true,
+          if (e.headEnd != DiagramHead.arrow) 'headEnd': e.headEnd.name,
+          if (e.headStart != DiagramHead.arrow) 'headStart': e.headStart.name,
+          if (e.dashed) 'dashed': true,
+          if (e.startLabel.isNotEmpty) 'startLabel': e.startLabel,
+          if (e.endLabel.isNotEmpty) 'endLabel': e.endLabel,
         },
     ],
   });
@@ -80,6 +85,7 @@ abstract final class DiagramCodec {
     }
     final edges = <DiagramEdge>[];
     final edgeIds = <String>{};
+    final heads = DiagramHead.values.asNameMap();
     for (final raw in _list(root['edges'])) {
       final id = raw['id'];
       final from = raw['from'];
@@ -98,6 +104,13 @@ abstract final class DiagramCodec {
               DiagramLineStyle.straight,
           arrowEnd: raw['arrowEnd'] != false,
           arrowStart: raw['arrowStart'] == true,
+          headEnd: heads[raw['headEnd']] ?? DiagramHead.arrow,
+          headStart: heads[raw['headStart']] ?? DiagramHead.arrow,
+          dashed: raw['dashed'] == true,
+          startLabel: raw['startLabel'] is String
+              ? raw['startLabel'] as String
+              : '',
+          endLabel: raw['endLabel'] is String ? raw['endLabel'] as String : '',
         ),
       );
     }

@@ -2347,6 +2347,46 @@
   "@diagramKindOrgChartHint": {
     "description": "Template description."
   },
+  "diagramKindPresentation": "Sunum panosu",
+  "@diagramKindPresentation": {
+    "description": "Template / default name."
+  },
+  "diagramKindPresentationHint": "Kareler slayt gibi sırayla gösterilir",
+  "@diagramKindPresentationHint": {
+    "description": "Template description."
+  },
+  "diagramKindUmlClass": "UML sınıf diyagramı",
+  "@diagramKindUmlClass": {
+    "description": "Template / default name."
+  },
+  "diagramKindUmlClassHint": "Sınıflar, öznitelikler, metotlar ve kalıtım",
+  "@diagramKindUmlClassHint": {
+    "description": "Template description."
+  },
+  "diagramKindUseCase": "Kullanım durumu",
+  "@diagramKindUseCase": {
+    "description": "Template / default name."
+  },
+  "diagramKindUseCaseHint": "Aktörler ve sistemin yaptıkları",
+  "@diagramKindUseCaseHint": {
+    "description": "Template description."
+  },
+  "diagramKindErDiagram": "ER diyagramı",
+  "@diagramKindErDiagram": {
+    "description": "Template / default name."
+  },
+  "diagramKindErDiagramHint": "Tablolar, alanlar ve ilişkiler",
+  "@diagramKindErDiagramHint": {
+    "description": "Template description."
+  },
+  "diagramTemplatesEveryday": "Günlük",
+  "@diagramTemplatesEveryday": {
+    "description": "Template sheet section."
+  },
+  "diagramTemplatesSoftware": "Yazılım",
+  "@diagramTemplatesSoftware": {
+    "description": "Template sheet section."
+  },
   "diagramStepsTexts": "Başla|Hazırlık|Yap|Bitir",
   "@diagramStepsTexts": {
     "description": "Steps template boxes, separated by |."
@@ -2378,6 +2418,22 @@
   "diagramOrgTexts": "Yönetici|Birinci ekip|İkinci ekip|Ekip üyesi",
   "@diagramOrgTexts": {
     "description": "Org chart template: head, two teams, member; separated by |."
+  },
+  "diagramPresentationTexts": "1. Giriş|2. Ana fikir|3. Sonuç|Buraya yazın",
+  "@diagramPresentationTexts": {
+    "description": "Presentation template: three frame titles, then the text in each; separated by |."
+  },
+  "diagramUmlTexts": "Hayvan|ad: Metin|yaş: Sayı|sesÇıkar()|Kedi|miyavla()|Köpek|havla()",
+  "@diagramUmlTexts": {
+    "description": "UML template: base class, two attributes, a method; two subclasses each with a method; separated by |. Code-like names stay as they are."
+  },
+  "diagramUseCaseTexts": "Sistem|Kullanıcı|Giriş yap|Sipariş ver|Siparişi takip et",
+  "@diagramUseCaseTexts": {
+    "description": "Use case template: system boundary, actor, three use cases; separated by |."
+  },
+  "diagramErTexts": "Müşteri|id|ad|e_posta|Sipariş|id|müşteri_id|tarih",
+  "@diagramErTexts": {
+    "description": "ER template: two tables, each a name and three fields; separated by |."
   },
   "diagramBoxCount": "{count, plural, =0{Boş} other{{count} kutu}}",
   "@diagramBoxCount": {
@@ -2440,6 +2496,98 @@
   "diagramShapeImage": "Görsel",
   "@diagramShapeImage": {
     "description": "Shape: a picture."
+  },
+  "diagramShapeClass": "Sınıf / tablo",
+  "@diagramShapeClass": {
+    "description": "Shape: UML class or database table box."
+  },
+  "diagramShapeActor": "Aktör",
+  "@diagramShapeActor": {
+    "description": "Shape: stick figure."
+  },
+  "diagramShapeFrame": "Kare (sayfa)",
+  "@diagramShapeFrame": {
+    "description": "Shape: a frame / slide."
+  },
+  "diagramClassTextHint": "İlk satır ad. Bölümleri ayırmak için tek başına -- yazın.",
+  "@diagramClassTextHint": {
+    "description": "Helper under the text field of a class box."
+  },
+  "diagramHeadEnd": "Bitiş ucu",
+  "@diagramHeadEnd": {
+    "description": "Edge menu."
+  },
+  "diagramHeadStart": "Başlangıç ucu",
+  "@diagramHeadStart": {
+    "description": "Edge menu."
+  },
+  "diagramHeadNone": "Uç yok",
+  "@diagramHeadNone": {
+    "description": "Edge head option."
+  },
+  "diagramHeadArrow": "Ok",
+  "@diagramHeadArrow": {
+    "description": "Edge head option."
+  },
+  "diagramHeadTriangle": "Üçgen (kalıtım)",
+  "@diagramHeadTriangle": {
+    "description": "Edge head option."
+  },
+  "diagramHeadDiamond": "Dolu baklava (bileşim)",
+  "@diagramHeadDiamond": {
+    "description": "Edge head option."
+  },
+  "diagramHeadOpenDiamond": "Boş baklava (toplama)",
+  "@diagramHeadOpenDiamond": {
+    "description": "Edge head option."
+  },
+  "diagramDashed": "Kesikli çizgi",
+  "@diagramDashed": {
+    "description": "Edge toggle."
+  },
+  "diagramEndLabels": "Uç yazıları",
+  "@diagramEndLabels": {
+    "description": "Edge: texts at the two ends."
+  },
+  "diagramStartLabel": "Başlangıçtaki yazı",
+  "@diagramStartLabel": {
+    "description": "Field label, e.g. multiplicity."
+  },
+  "diagramEndLabel": "Bitişteki yazı",
+  "@diagramEndLabel": {
+    "description": "Field label, e.g. multiplicity."
+  },
+  "diagramPresent": "Sun",
+  "@diagramPresent": {
+    "description": "Starts the presentation."
+  },
+  "diagramPresentNoFrames": "Sunum için önce bir kare (sayfa) ekleyin",
+  "@diagramPresentNoFrames": {
+    "description": "Snackbar."
+  },
+  "diagramPresentPrevious": "Önceki",
+  "@diagramPresentPrevious": {
+    "description": "Presentation."
+  },
+  "diagramPresentNext": "Sonraki",
+  "@diagramPresentNext": {
+    "description": "Presentation."
+  },
+  "diagramPresentClose": "Sunumu kapat",
+  "@diagramPresentClose": {
+    "description": "Presentation."
+  },
+  "diagramPresentPage": "{page} / {total}",
+  "@diagramPresentPage": {
+    "description": "Presentation page counter.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "diagramAddChild": "Dal ekle",
   "@diagramAddChild": {
@@ -2633,14 +2781,6 @@
   "diagramLineElbow": "Kırık çizgi",
   "@diagramLineElbow": {
     "description": "Arrow line."
-  },
-  "diagramArrowEnd": "Sonda ok ucu",
-  "@diagramArrowEnd": {
-    "description": "Arrow menu switch."
-  },
-  "diagramArrowStart": "Başta ok ucu",
-  "@diagramArrowStart": {
-    "description": "Arrow menu switch."
   },
   "diagramSelectMany": "Çoklu seçim",
   "@diagramSelectMany": {
