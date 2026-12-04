@@ -2242,6 +2242,327 @@
   "@todayOpenTable": {
     "description": "Tooltip: open the table from its Today card."
   },
+  "libraryDiagramsTitle": "Şemalar",
+  "@libraryDiagramsTitle": {
+    "description": "Library hub card / page title."
+  },
+  "libraryDiagramsCount": "{count, plural, =0{Henüz şema yok} other{{count} şema}}",
+  "@libraryDiagramsCount": {
+    "description": "Hub card subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchDiagrams": "Şemalar",
+  "@searchDiagrams": {
+    "description": "Search result section."
+  },
+  "quickAddDiagram": "Şema",
+  "@quickAddDiagram": {
+    "description": "Quick add option."
+  },
+  "newDiagram": "Yeni şema",
+  "@newDiagram": {
+    "description": "Tooltip."
+  },
+  "emptyDiagramsMessage": "Planlarını ve fikirlerini kutular ve oklarla çiz.",
+  "@emptyDiagramsMessage": {
+    "description": "Empty state."
+  },
+  "diagramDelete": "Şemayı sil",
+  "@diagramDelete": {
+    "description": "Menu."
+  },
+  "diagramDeleted": "Şema silindi",
+  "@diagramDeleted": {
+    "description": "Snackbar with undo."
+  },
+  "diagramTemplatePrompt": "Nasıl bir şema?",
+  "@diagramTemplatePrompt": {
+    "description": "Template sheet title."
+  },
+  "diagramKindBlank": "Boş tuval",
+  "@diagramKindBlank": {
+    "description": "Template / default name."
+  },
+  "diagramKindBlankHint": "Kutuları ve okları kendin çiz",
+  "@diagramKindBlankHint": {
+    "description": "Template description."
+  },
+  "diagramKindSteps": "Adım adım plan",
+  "@diagramKindSteps": {
+    "description": "Template / default name."
+  },
+  "diagramKindStepsHint": "Taşınma, düğün, proje: adımlar sırayla",
+  "@diagramKindStepsHint": {
+    "description": "Template description."
+  },
+  "diagramKindFlow": "Akış şeması",
+  "@diagramKindFlow": {
+    "description": "Template / default name."
+  },
+  "diagramKindFlowHint": "Başla, karar ver, iki yoldan biri",
+  "@diagramKindFlowHint": {
+    "description": "Template description."
+  },
+  "diagramKindBoard": "Plan panosu",
+  "@diagramKindBoard": {
+    "description": "Template / default name."
+  },
+  "diagramKindBoardHint": "Yapışkan notlarla haftalık plan",
+  "@diagramKindBoardHint": {
+    "description": "Template description."
+  },
+  "diagramStepsTexts": "Başla|Hazırlık|Yap|Bitir",
+  "@diagramStepsTexts": {
+    "description": "Steps template boxes, separated by |."
+  },
+  "diagramFlowTexts": "Başla|Karar ver?|Evet ise|Hayır ise",
+  "@diagramFlowTexts": {
+    "description": "Flow template: start, question, yes, no; separated by |."
+  },
+  "diagramFlowLabels": "evet|hayır",
+  "@diagramFlowLabels": {
+    "description": "Flow template arrow labels, separated by |."
+  },
+  "diagramBoardTexts": "Bu hafta|Alışveriş|Aranacaklar|Fikirler",
+  "@diagramBoardTexts": {
+    "description": "Board template notes, separated by |."
+  },
+  "diagramBoxCount": "{count, plural, =0{Boş} other{{count} kutu}}",
+  "@diagramBoxCount": {
+    "description": "List subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagramCopyName": "{name} (kopya)",
+  "@diagramCopyName": {
+    "description": "Name of a copied diagram.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diagramDuplicate": "Şemayı çoğalt",
+  "@diagramDuplicate": {
+    "description": "Editor menu."
+  },
+  "diagramRename": "Yeniden adlandır",
+  "@diagramRename": {
+    "description": "Editor menu."
+  },
+  "diagramName": "Şema adı",
+  "@diagramName": {
+    "description": "Rename dialog field."
+  },
+  "diagramAddBox": "Kutu ekle",
+  "@diagramAddBox": {
+    "description": "Toolbar button / menu."
+  },
+  "diagramShapeRectangle": "Dikdörtgen",
+  "@diagramShapeRectangle": {
+    "description": "Shape."
+  },
+  "diagramShapeRounded": "Yuvarlak köşeli",
+  "@diagramShapeRounded": {
+    "description": "Shape."
+  },
+  "diagramShapeEllipse": "Elips",
+  "@diagramShapeEllipse": {
+    "description": "Shape."
+  },
+  "diagramShapeDiamond": "Karar (eşkenar dörtgen)",
+  "@diagramShapeDiamond": {
+    "description": "Shape."
+  },
+  "diagramShapeNote": "Yapışkan not",
+  "@diagramShapeNote": {
+    "description": "Shape."
+  },
+  "diagramShapeText": "Yalnızca metin",
+  "@diagramShapeText": {
+    "description": "Shape."
+  },
+  "diagramConnect": "Bağla",
+  "@diagramConnect": {
+    "description": "Toolbar: connect the selected box to another."
+  },
+  "diagramConnectHint": "Bağlanacak kutuya dokun",
+  "@diagramConnectHint": {
+    "description": "Snackbar while connecting."
+  },
+  "diagramEditText": "Metni düzenle",
+  "@diagramEditText": {
+    "description": "Toolbar / dialog title."
+  },
+  "diagramText": "Metin",
+  "@diagramText": {
+    "description": "Text field."
+  },
+  "diagramEditLabel": "Etiketi düzenle",
+  "@diagramEditLabel": {
+    "description": "Arrow toolbar / dialog title."
+  },
+  "diagramLabel": "Etiket",
+  "@diagramLabel": {
+    "description": "Arrow label field."
+  },
+  "diagramColor": "Renk",
+  "@diagramColor": {
+    "description": "Toolbar."
+  },
+  "diagramShape": "Şekil",
+  "@diagramShape": {
+    "description": "Toolbar."
+  },
+  "diagramFront": "Öne getir",
+  "@diagramFront": {
+    "description": "Toolbar menu."
+  },
+  "diagramBack": "Arkaya gönder",
+  "@diagramBack": {
+    "description": "Toolbar menu."
+  },
+  "diagramAlign": "Hizala",
+  "@diagramAlign": {
+    "description": "Toolbar menu."
+  },
+  "diagramAlignLeft": "Sola hizala",
+  "@diagramAlignLeft": {
+    "description": "Align."
+  },
+  "diagramAlignCenterX": "Ortala (yatay)",
+  "@diagramAlignCenterX": {
+    "description": "Align."
+  },
+  "diagramAlignRight": "Sağa hizala",
+  "@diagramAlignRight": {
+    "description": "Align."
+  },
+  "diagramAlignTop": "Üste hizala",
+  "@diagramAlignTop": {
+    "description": "Align."
+  },
+  "diagramAlignCenterY": "Ortala (dikey)",
+  "@diagramAlignCenterY": {
+    "description": "Align."
+  },
+  "diagramAlignBottom": "Alta hizala",
+  "@diagramAlignBottom": {
+    "description": "Align."
+  },
+  "diagramDistributeH": "Yatay eşit dağıt",
+  "@diagramDistributeH": {
+    "description": "Align."
+  },
+  "diagramDistributeV": "Dikey eşit dağıt",
+  "@diagramDistributeV": {
+    "description": "Align."
+  },
+  "diagramCopyBoxes": "Çoğalt",
+  "@diagramCopyBoxes": {
+    "description": "Toolbar: duplicate selection."
+  },
+  "diagramRemove": "Sil",
+  "@diagramRemove": {
+    "description": "Toolbar: delete selection."
+  },
+  "diagramRemoved": "Silindi",
+  "@diagramRemoved": {
+    "description": "Snackbar with undo."
+  },
+  "diagramRedo": "Yinele",
+  "@diagramRedo": {
+    "description": "Toolbar."
+  },
+  "diagramFit": "Tümünü göster",
+  "@diagramFit": {
+    "description": "Toolbar: zoom to fit."
+  },
+  "diagramMore": "Daha fazla",
+  "@diagramMore": {
+    "description": "Toolbar overflow tooltip."
+  },
+  "diagramLine": "Çizgi",
+  "@diagramLine": {
+    "description": "Arrow menu."
+  },
+  "diagramLineStraight": "Düz çizgi",
+  "@diagramLineStraight": {
+    "description": "Arrow line."
+  },
+  "diagramLineElbow": "Kırık çizgi",
+  "@diagramLineElbow": {
+    "description": "Arrow line."
+  },
+  "diagramArrowEnd": "Sonda ok ucu",
+  "@diagramArrowEnd": {
+    "description": "Arrow menu switch."
+  },
+  "diagramArrowStart": "Başta ok ucu",
+  "@diagramArrowStart": {
+    "description": "Arrow menu switch."
+  },
+  "diagramSelectMany": "Çoklu seçim",
+  "@diagramSelectMany": {
+    "description": "Toolbar toggle (touch): taps add to the selection."
+  },
+  "diagramEmptyHint": "Kutu eklemek için + düğmesine dokun",
+  "@diagramEmptyHint": {
+    "description": "Empty canvas hint."
+  },
+  "diagramMaxBoxes": "Bir şemada en fazla {count} kutu olabilir",
+  "@diagramMaxBoxes": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagramCanvasLabel": "Şema: {boxes} kutu, {arrows} bağlantı",
+  "@diagramCanvasLabel": {
+    "description": "Screen reader label of the canvas.",
+    "placeholders": {
+      "boxes": {
+        "type": "int"
+      },
+      "arrows": {
+        "type": "int"
+      }
+    }
+  },
+  "diagramBoxLabel": "{text}, {shape}",
+  "@diagramBoxLabel": {
+    "description": "Screen reader label of a box.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "shape": {
+        "type": "String"
+      }
+    }
+  },
+  "diagramSelected": "{count, plural, =1{1 öğe seçili} other{{count} öğe seçili}}",
+  "@diagramSelected": {
+    "description": "Toolbar title while items are selected.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diagramExportPng": "PNG olarak paylaş",
+  "@diagramExportPng": {
+    "description": "Editor menu (phone)."
+  },
   "gridLessonRow": "{n}. ders",
   "@gridLessonRow": {
     "description": "Row label in a timetable.",

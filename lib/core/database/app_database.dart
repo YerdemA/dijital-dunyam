@@ -7,6 +7,7 @@ import 'package:dijital_dunyam/core/utils/image_refs.dart';
 import 'package:dijital_dunyam/features/birthdays/data/people_table.dart';
 import 'package:dijital_dunyam/features/calendar/data/events_table.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
+import 'package:dijital_dunyam/features/diagrams/data/diagrams_table.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_tables.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_tables.dart';
@@ -44,6 +45,7 @@ part 'app_database.g.dart';
     Grids,
     GridCells,
     Tasks,
+    Diagrams,
   ],
   // `is_dirty` triggers for sync (schema v7).
   include: {'sync_triggers.drift'},
@@ -67,6 +69,7 @@ class AppDatabase extends _$AppDatabase {
       routines,
       grids,
       tasks,
+      diagrams,
     ];
     final query = tables
         .map(
@@ -97,6 +100,7 @@ class AppDatabase extends _$AppDatabase {
     grids,
     gridCells,
     tasks,
+    diagrams,
   ];
 
   /// Gives rows without an owner to [userId] and marks them for upload:
@@ -220,7 +224,7 @@ class AppDatabase extends _$AppDatabase {
   });
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -301,6 +305,11 @@ class AppDatabase extends _$AppDatabase {
       },
       from10To11: (m, schema) async {
         await m.addColumn(schema.grids, schema.grids.isTemplate);
+      },
+      // v12: diagrams (Faz 11).
+      from11To12: (m, schema) async {
+        await m.createTable(schema.diagrams);
+        await m.createTrigger(schema.diagramsMarkDirty);
       },
     ),
     beforeOpen: (details) async {

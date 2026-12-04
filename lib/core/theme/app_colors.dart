@@ -14,6 +14,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.routines,
     required this.tables,
     required this.tasks,
+    required this.diagrams,
   });
 
   factory from(StylePalette palette, Brightness brightness) {
@@ -28,6 +29,7 @@ class AppColors extends ThemeExtension<AppColors> {
       routines: accents.routines,
       tables: accents.tables,
       tasks: accents.tasks,
+      diagrams: accents.diagrams,
     );
   }
 
@@ -42,6 +44,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color routines;
   final Color tables;
   final Color tasks;
+  final Color diagrams;
 
   @override
   AppColors copyWith({
@@ -53,6 +56,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? routines,
     Color? tables,
     Color? tasks,
+    Color? diagrams,
   }) {
     return AppColors(
       background: background ?? this.background,
@@ -63,6 +67,7 @@ class AppColors extends ThemeExtension<AppColors> {
       routines: routines ?? this.routines,
       tables: tables ?? this.tables,
       tasks: tasks ?? this.tasks,
+      diagrams: diagrams ?? this.diagrams,
     );
   }
 
@@ -78,6 +83,7 @@ class AppColors extends ThemeExtension<AppColors> {
       routines: Color.lerp(routines, other.routines, t)!,
       tables: Color.lerp(tables, other.tables, t)!,
       tasks: Color.lerp(tasks, other.tasks, t)!,
+      diagrams: Color.lerp(diagrams, other.diagrams, t)!,
     );
   }
 
@@ -91,7 +97,8 @@ class AppColors extends ThemeExtension<AppColors> {
       other.birthdays == birthdays &&
       other.routines == routines &&
       other.tables == tables &&
-      other.tasks == tasks;
+      other.tasks == tasks &&
+      other.diagrams == diagrams;
 
   @override
   int get hashCode => Object.hash(
@@ -103,5 +110,6 @@ class AppColors extends ThemeExtension<AppColors> {
     routines,
     tables,
     tasks,
+    diagrams,
   );
 }

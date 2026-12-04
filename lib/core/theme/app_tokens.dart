@@ -101,6 +101,21 @@ abstract final class AppSizes {
   static const double gridHeaderWidth = 80;
   static const double gridHeaderHeight = 48;
 
+  /// Diagram editor (screen pixels, whatever the zoom): selection handles,
+  /// how close a tap must be to an arrow, outline and arrow head sizes.
+  static const double diagramHandle = 14;
+  static const double diagramHitSlop = 8;
+  static const double diagramStroke = 1.5;
+  static const double diagramArrowHead = 10;
+
+  /// Inner padding of a box's text and corner radius of rounded boxes
+  /// (canvas units).
+  static const double diagramPadding = 8;
+  static const double diagramCorner = 16;
+
+  /// Space around an exported diagram image.
+  static const double diagramExportMargin = 32;
+
   /// Draggable outer edge of a table header (resizes its line).
   static const double gridResizeHandle = 12;
 

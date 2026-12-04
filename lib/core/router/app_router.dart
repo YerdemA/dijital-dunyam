@@ -7,6 +7,8 @@ import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/diagram_editor_page.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_page.dart';
 import 'package:dijital_dunyam/features/legal/presentation/privacy_policy_page.dart';
 import 'package:dijital_dunyam/features/library/presentation/library_page.dart';
 import 'package:dijital_dunyam/features/lists/presentation/collection_page.dart';
@@ -148,6 +150,20 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: 'tasks',
                 builder: (context, state) => const TasksPage(),
+              ),
+              GoRoute(
+                path: 'diagrams',
+                builder: (context, state) => const DiagramsPage(),
+                routes: [
+                  // Full screen above the navigation bar.
+                  GoRoute(
+                    path: ':diagramId',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => DiagramEditorPage(
+                      diagramId: state.pathParameters['diagramId']!,
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'tables',

@@ -65,6 +65,12 @@ abstract final class AppRoutes {
   /// Editor of a table (full screen).
   static String table(String id) => '$tables/$id';
 
+  /// Diagrams (inside the Library tab).
+  static const String diagrams = '$library/diagrams';
+
+  /// Editor of a diagram (full screen).
+  static String diagram(String id) => '$diagrams/$id';
+
   /// Tasks (inside the Library tab).
   static const String tasks = '$library/tasks';
 

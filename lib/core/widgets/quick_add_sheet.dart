@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/new_diagram_flow.dart';
 import 'package:dijital_dunyam/features/lists/presentation/new_list_item_flow.dart';
 import 'package:dijital_dunyam/features/tables/presentation/new_grid_flow.dart';
 import 'package:go_router/go_router.dart';
@@ -84,6 +85,12 @@ class QuickAddSheet extends StatelessWidget {
         l10n.quickAddTable,
         colors.tables,
         run: startNewGrid,
+      ),
+      QuickAddOption(
+        Icons.account_tree_outlined,
+        l10n.quickAddDiagram,
+        colors.diagrams,
+        run: startNewDiagram,
       ),
     ];
 

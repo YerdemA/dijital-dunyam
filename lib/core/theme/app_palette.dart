@@ -42,6 +42,7 @@ class ModuleAccents {
     required this.routines,
     required this.tables,
     required this.tasks,
+    required this.diagrams,
   });
 
   final Color notes;
@@ -51,6 +52,9 @@ class ModuleAccents {
   final Color routines;
   final Color tables;
   final Color tasks;
+
+  /// Şemalar (Faz 11).
+  final Color diagrams;
 }
 
 /// The three selectable palettes.
@@ -69,6 +73,7 @@ abstract final class AppPalette {
       routines: Color(0xFF3E8A5C),
       tables: Color(0xFF2F8790),
       tasks: Color(0xFFC06A32),
+      diagrams: Color(0xFF5560B0),
     ),
     dark: ModuleAccents(
       notes: Color(0xFFE2BE68),
@@ -78,6 +83,7 @@ abstract final class AppPalette {
       routines: Color(0xFF86CC9F),
       tables: Color(0xFF7FCBD3),
       tasks: Color(0xFFF0A878),
+      diagrams: Color(0xFFA3AAEA),
     ),
   );
 
@@ -95,6 +101,7 @@ abstract final class AppPalette {
       routines: Color(0xFF5E9152),
       tables: Color(0xFF3F8C86),
       tasks: Color(0xFFC46E3A),
+      diagrams: Color(0xFF62659F),
     ),
     dark: ModuleAccents(
       notes: Color(0xFFEBC47A),
@@ -104,6 +111,7 @@ abstract final class AppPalette {
       routines: Color(0xFFAAD49C),
       tables: Color(0xFF94D2CB),
       tasks: Color(0xFFF5B98F),
+      diagrams: Color(0xFFB9BBE8),
     ),
   );
 
@@ -122,6 +130,7 @@ abstract final class AppPalette {
       routines: Color(0xFF2D7552),
       tables: Color(0xFF1F717C),
       tasks: Color(0xFFA4552A),
+      diagrams: Color(0xFF3F4796),
     ),
     dark: ModuleAccents(
       notes: Color(0xFFDDBB6E),
@@ -131,6 +140,7 @@ abstract final class AppPalette {
       routines: Color(0xFF82CDA2),
       tables: Color(0xFF72C6CE),
       tasks: Color(0xFFE9A273),
+      diagrams: Color(0xFF9AA1EC),
     ),
   );
 

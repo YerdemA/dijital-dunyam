@@ -3,6 +3,8 @@ import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart'
 import 'package:dijital_dunyam/features/birthdays/domain/person.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
+import 'package:dijital_dunyam/features/diagrams/data/diagrams_providers.dart';
+import 'package:dijital_dunyam/features/diagrams/domain/diagram.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_providers.dart';
@@ -27,6 +29,7 @@ typedef SearchResults = ({
   List<Person> people,
   List<CollectionItem> items,
   List<Grid> grids,
+  List<Diagram> diagrams,
 
   /// List id → name (subtitles of [items]).
   Map<String, String> listNames,
@@ -40,7 +43,8 @@ extension SearchResultsCount on SearchResults {
       routines.length +
       people.length +
       items.length +
-      grids.length;
+      grids.length +
+      diagrams.length;
 }
 
 @riverpod
@@ -73,6 +77,10 @@ Stream<List<CollectionItem>> searchItems(Ref ref, String query) =>
 Stream<List<Grid>> searchGrids(Ref ref, String query) =>
     ref.watch(gridRepositoryProvider).searchGrids(query);
 
+@riverpod
+Stream<List<Diagram>> searchDiagrams(Ref ref, String query) =>
+    ref.watch(diagramRepositoryProvider).searchDiagrams(query);
+
 /// List id → name, for item subtitles.
 @riverpod
 Stream<Map<String, String>> searchListNames(Ref ref) => ref
@@ -94,6 +102,7 @@ SearchResults? searchResults(WidgetRef ref, String query) {
     ref.watch(searchGridsProvider(query)),
     ref.watch(searchListNamesProvider),
     ref.watch(searchTasksProvider(query)),
+    ref.watch(searchDiagramsProvider(query)),
   );
   return switch (parts) {
     (
@@ -105,6 +114,7 @@ SearchResults? searchResults(WidgetRef ref, String query) {
       AsyncData(value: final grids),
       AsyncData(value: final listNames),
       AsyncData(value: final tasks),
+      AsyncData(value: final diagrams),
     ) =>
       (
         notes: notes,
@@ -114,6 +124,7 @@ SearchResults? searchResults(WidgetRef ref, String query) {
         people: people,
         items: items,
         grids: grids,
+        diagrams: diagrams,
         listNames: listNames,
       ),
     _ => null,

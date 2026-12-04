@@ -11,6 +11,7 @@ import 'package:dijital_dunyam/features/birthdays/presentation/person_labels.dar
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/diagram_labels.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
 import 'package:dijital_dunyam/features/notes/presentation/note_preview.dart';
@@ -253,6 +254,22 @@ class _Results extends ConsumerWidget {
               title: _title(g.name),
               subtitle: Text(l10n.gridSize(g.rows.length, g.columns.length)),
               onTap: () => onOpen(AppRoutes.table(g.id)),
+            ),
+        ],
+      ),
+      _Group(
+        name: 'diagrams',
+        title: l10n.searchDiagrams,
+        icon: Icons.account_tree_outlined,
+        accent: colors.diagrams,
+        tiles: [
+          for (final d in results.diagrams)
+            ListTile(
+              key: SearchPage.resultKey(d.id),
+              leading: Icon(d.kind.icon, color: colors.diagrams),
+              title: _title(d.name),
+              subtitle: Text(l10n.diagramBoxCount(d.doc.nodes.length)),
+              onTap: () => onOpen(AppRoutes.diagram(d.id)),
             ),
         ],
       ),

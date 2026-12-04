@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/core/widgets/search_button.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.dart';
+import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_providers.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
@@ -27,6 +28,7 @@ class LibraryPage extends ConsumerWidget {
     final peopleCount = ref.watch(peopleProvider).value?.length;
     final tableCount = ref.watch(gridsProvider).value?.length;
     final taskCount = ref.watch(openTasksProvider).value?.length;
+    final diagramCount = ref.watch(diagramsProvider).value?.length;
 
     final cards = [
       _HubCard(
@@ -60,6 +62,16 @@ class LibraryPage extends ConsumerWidget {
         subtitle: tableCount == null ? '' : l10n.libraryTablesCount(tableCount),
         accent: colors.tables,
         onTap: () => context.go(AppRoutes.tables),
+      ),
+      _HubCard(
+        key: cardKey('diagrams'),
+        icon: Icons.account_tree_outlined,
+        title: l10n.libraryDiagramsTitle,
+        subtitle: diagramCount == null
+            ? ''
+            : l10n.libraryDiagramsCount(diagramCount),
+        accent: colors.diagrams,
+        onTap: () => context.go(AppRoutes.diagrams),
       ),
       _HubCard(
         key: cardKey('people'),

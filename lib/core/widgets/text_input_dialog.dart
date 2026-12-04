@@ -13,6 +13,9 @@ Future<String?> showTextInputDialog(
   String initial = '',
   bool allowEmpty = false,
   int? maxLength,
+
+  /// Several lines (Enter starts a new line; "Kaydet" saves).
+  bool multiline = false,
 }) => showDialog<String>(
   context: context,
   builder: (_) => _TextInputDialog(
@@ -21,6 +24,7 @@ Future<String?> showTextInputDialog(
     initial: initial,
     allowEmpty: allowEmpty,
     maxLength: maxLength,
+    multiline: multiline,
   ),
 );
 
@@ -31,6 +35,7 @@ class _TextInputDialog extends StatefulWidget {
     required this.initial,
     required this.allowEmpty,
     required this.maxLength,
+    required this.multiline,
   });
 
   final String title;
@@ -38,6 +43,7 @@ class _TextInputDialog extends StatefulWidget {
   final String initial;
   final bool allowEmpty;
   final int? maxLength;
+  final bool multiline;
 
   @override
   State<_TextInputDialog> createState() => _TextInputDialogState();
@@ -72,10 +78,13 @@ class _TextInputDialogState extends State<_TextInputDialog> {
         controller: _controller,
         autofocus: true,
         maxLength: widget.maxLength,
+        minLines: 1,
+        maxLines: widget.multiline ? 5 : 1,
+        keyboardType: widget.multiline ? TextInputType.multiline : null,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(labelText: widget.label),
         onChanged: (_) => setState(() {}),
-        onSubmitted: (_) => _submit(),
+        onSubmitted: widget.multiline ? null : (_) => _submit(),
       ),
       actions: [
         TextButton(

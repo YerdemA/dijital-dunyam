@@ -13,6 +13,7 @@ import '../../features/birthdays/data/people_table.dart';
 import '../../features/routines/data/routines_tables.dart';
 import '../../features/tables/data/grids_tables.dart';
 import '../../features/tasks/data/tasks_table.dart';
+import '../../features/diagrams/data/diagrams_table.dart';
 
 CREATE TRIGGER reminders_mark_dirty AFTER UPDATE OF updated_at ON reminders
   WHEN NEW.updated_at IS NOT OLD.updated_at
@@ -90,4 +91,10 @@ CREATE TRIGGER tasks_mark_dirty AFTER UPDATE OF updated_at ON tasks
   WHEN NEW.updated_at IS NOT OLD.updated_at
 BEGIN
   UPDATE tasks SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER diagrams_mark_dirty AFTER UPDATE OF updated_at ON diagrams
+  WHEN NEW.updated_at IS NOT OLD.updated_at
+BEGIN
+  UPDATE diagrams SET is_dirty = 1 WHERE id = NEW.id;
 END;
