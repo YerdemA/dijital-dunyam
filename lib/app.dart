@@ -6,6 +6,8 @@ import 'package:dijital_dunyam/core/router/app_router.dart';
 import 'package:dijital_dunyam/core/theme/app_theme.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/app_lock/presentation/lock_screen.dart';
+import 'package:dijital_dunyam/features/home_widgets/presentation/home_widget_links.dart';
+import 'package:dijital_dunyam/features/home_widgets/presentation/home_widget_sync.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -22,7 +24,10 @@ class DijitalDunyamApp extends ConsumerWidget {
     final appearance = ref.watch(appearanceControllerProvider);
     // Starts notification syncing (app start, data changes, resume) without
     // rebuilding the app when its state changes.
-    ref.listen(notificationSyncControllerProvider, (_, _) {});
+    ref
+      ..listen(notificationSyncControllerProvider, (_, _) {})
+      // Home screen widgets follow the data (Android).
+      ..listen(homeWidgetSyncProvider, (_, _) {});
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
@@ -47,7 +52,8 @@ class DijitalDunyamApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       // The app lock covers every page (and dialogs) while locked.
-      builder: (context, child) => AppLockGate(child: child!),
+      builder: (context, child) =>
+          AppLockGate(child: HomeWidgetLinkListener(child: child!)),
     );
   }
 }

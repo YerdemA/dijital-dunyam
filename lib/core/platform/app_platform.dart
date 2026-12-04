@@ -49,6 +49,10 @@ abstract final class AppPlatform {
 
   static bool get supportsHaptics => isMobile;
 
+  /// Home screen widgets (home_widget; Today summary and routines).
+  // TODO(ios): the plugin supports WidgetKit; needs a widget extension.
+  static bool get supportsHomeWidgets => isAndroid;
+
   /// Google sign-in with the system account picker.
   // TODO(ios): google_sign_in supports iOS; needs an iOS client id and Sign
   // in with Apple next to it (App Store rule).

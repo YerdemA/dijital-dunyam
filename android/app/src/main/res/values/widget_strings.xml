@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names in the launcher's widget list (the system reads them before the
+     app runs, so they cannot come from the app's ARB strings). -->
+<resources>
+    <string name="widget_today_label">Şebbo · Bugün</string>
+    <string name="widget_today_description">Bugünün etkinlikleri, doğum günleri ve görevleri; yeni not düğmesi</string>
+    <string name="widget_routines_label">Şebbo · Rutinler</string>
+    <string name="widget_routines_description">Bugünün rutinlerini buradan işaretleyin</string>
+</resources>

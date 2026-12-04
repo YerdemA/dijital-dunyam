@@ -16,6 +16,7 @@ import 'package:dijital_dunyam/features/birthdays/data/plugin_phone_contacts_sou
 import 'package:dijital_dunyam/features/calendar/data/plugin_device_calendar_source.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
+import 'package:dijital_dunyam/features/home_widgets/data/home_widget_bridge.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
@@ -79,6 +80,9 @@ class TestDeps {
   /// Fingerprint / Windows Hello: unavailable unless set.
   final FakeBiometricAuth biometrics = FakeBiometricAuth();
 
+  /// Home screen widgets: records what the app publishes.
+  final FakeHomeWidgets homeWidgets = FakeHomeWidgets();
+
   /// Accounts; `null` = a build without cloud (account UI hidden).
   final FakeAuthRepository? auth;
 
@@ -140,6 +144,7 @@ extension PumpApp on WidgetTester {
         fileExporterProvider.overrideWithValue(d.exporter),
         documentPrinterProvider.overrideWithValue(d.printer),
         biometricAuthProvider.overrideWithValue(d.biometrics),
+        homeWidgetBridgeProvider.overrideWithValue(d.homeWidgets),
         fileImporterProvider.overrideWithValue(d.importer),
         authRepositoryProvider.overrideWithValue(d.auth),
         syncRemoteProvider.overrideWithValue(d.remote),

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget colors, dark. -->
+<resources>
+    <color name="widget_background">#FF181B20</color>
+    <color name="widget_text">#FFE8E6E1</color>
+    <color name="widget_text_muted">#FFA3A6AD</color>
+    <color name="widget_accent">#FFA9B6C6</color>
+</resources>

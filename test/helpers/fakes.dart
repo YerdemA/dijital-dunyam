@@ -15,6 +15,8 @@ import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:dijital_dunyam/features/birthdays/domain/phone_contacts.dart';
 import 'package:dijital_dunyam/features/calendar/data/religious_days_source.dart';
 import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
+import 'package:dijital_dunyam/features/home_widgets/data/home_widget_bridge.dart';
+import 'package:dijital_dunyam/features/home_widgets/domain/home_widget_snapshot.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
@@ -240,6 +242,23 @@ class InMemorySettingsRepository implements SettingsRepository {
   @override
   Future<void> saveAppLock(AppLockSettings settings) async =>
       appLock = settings;
+}
+
+/// Records widget snapshots; [linkController] sends widget taps.
+class FakeHomeWidgets implements HomeWidgetBridge {
+  final List<HomeWidgetSnapshot> published = [];
+  final StreamController<Uri?> linkController = StreamController.broadcast();
+  Uri? initial;
+
+  @override
+  Future<void> publish(HomeWidgetSnapshot snapshot) async =>
+      published.add(snapshot);
+
+  @override
+  Future<Uri?> initialLink() async => initial;
+
+  @override
+  Stream<Uri?> get links => linkController.stream;
 }
 
 /// [BiometricAuth] whose answers the test sets.

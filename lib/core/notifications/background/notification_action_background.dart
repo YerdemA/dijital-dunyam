@@ -3,6 +3,7 @@ import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/reminders/data/drift_reminder_repository.dart';
 import 'package:dijital_dunyam/features/birthdays/data/drift_person_repository.dart';
 import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
+import 'package:dijital_dunyam/features/home_widgets/data/home_widget_background.dart';
 import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
 import 'package:dijital_dunyam/features/tasks/data/drift_task_repository.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,8 @@ Future<void> onBackgroundNotificationResponse(
   try {
     final routines = DriftRoutineRepository(db);
     if (!await applyNotificationAction(action, routines: routines)) return;
+    // A routine marked from the notification: the widget shows it too.
+    await refreshRoutineWidget(routines);
     final l10n = appStringsForNotifications();
     final result = await buildNotificationSyncService(
       reminders: DriftReminderRepository(db),

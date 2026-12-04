@@ -1,4 +1,42 @@
 {
+  "homeWidgetTodayEmpty": "Bugün için plan yok",
+  "@homeWidgetTodayEmpty": {
+    "description": "Home screen widget: nothing today."
+  },
+  "homeWidgetRoutinesTitle": "Bugünün rutinleri",
+  "@homeWidgetRoutinesTitle": {
+    "description": "Home screen routines widget title."
+  },
+  "homeWidgetRoutinesEmpty": "Bugün rutin yok",
+  "@homeWidgetRoutinesEmpty": {
+    "description": "Home screen routines widget: none due."
+  },
+  "homeWidgetStale": "Güncellemek için Şebbo'yu açın",
+  "@homeWidgetStale": {
+    "description": "Home screen widget after the day changed."
+  },
+  "homeWidgetNewNote": "Yeni not",
+  "@homeWidgetNewNote": {
+    "description": "Home screen widget button (screen reader)."
+  },
+  "homeWidgetBirthday": "{name} doğum günü",
+  "@homeWidgetBirthday": {
+    "description": "Home screen widget row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetMore": "+{count} daha",
+  "@homeWidgetMore": {
+    "description": "Home screen widget last row.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appLockSectionTitle": "Uygulama kilidi",
   "@appLockSectionTitle": {
     "description": "Settings section."

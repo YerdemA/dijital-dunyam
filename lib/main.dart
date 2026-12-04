@@ -8,6 +8,7 @@ import 'package:dijital_dunyam/core/theme/font_licenses.dart';
 import 'package:dijital_dunyam/core/utils/time_zones.dart';
 import 'package:dijital_dunyam/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
+import 'package:dijital_dunyam/features/home_widgets/data/home_widget_background.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
@@ -46,6 +47,9 @@ Future<void> main() async {
     ),
   );
 
+  // Android: routine rows on the home screen widget are marked in the
+  // background.
+  unawaited(registerHomeWidgetTaps());
   // Android: daily refresh of the notification window. Not awaited so the
   // first frame is not delayed.
   unawaited(
