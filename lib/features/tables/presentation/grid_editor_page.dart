@@ -17,9 +17,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _GridMenu { share, rename, addRow, addColumn, delete }
+enum _GridMenu { share, rename, tags, addRow, addColumn, delete }
 
-enum _LineAction { rename, insertBefore, insertAfter, delete }
+enum _LineAction { rename, type, insertBefore, insertAfter, delete }
 
 /// Full-screen editor of a table: tap a cell to write in it, tap a header
 /// for its row / column actions; zoom with the buttons, Ctrl +/− or a pinch.
@@ -32,6 +32,7 @@ class GridEditorPage extends ConsumerStatefulWidget {
   static const ValueKey<String> menuKey = ValueKey('gridEditor.menu');
   static const ValueKey<String> shareKey = ValueKey('gridEditor.share');
   static const ValueKey<String> renameKey = ValueKey('gridEditor.rename');
+  static const ValueKey<String> tagsKey = ValueKey('gridEditor.tags');
   static const ValueKey<String> deleteKey = ValueKey('gridEditor.delete');
   static const ValueKey<String> menuAddRowKey = ValueKey('gridEditor.addRow');
   static const ValueKey<String> menuAddColumnKey = ValueKey(
@@ -42,6 +43,7 @@ class GridEditorPage extends ConsumerStatefulWidget {
   static ValueKey<String> lineActionKey(String action) =>
       ValueKey('gridEditor.line.$action');
   static final ValueKey<String> renameLineKey = lineActionKey('rename');
+  static final ValueKey<String> columnTypeKey = lineActionKey('type');
   static final ValueKey<String> insertBeforeKey = lineActionKey('before');
   static final ValueKey<String> insertAfterKey = lineActionKey('after');
   static final ValueKey<String> deleteLineKey = lineActionKey('delete');
@@ -146,32 +148,125 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
         );
   }
 
+  /// A tap: what it does depends on the column's type.
+  Future<void> _tapCell(
+    Grid grid,
+    GridLine row,
+    GridLine column,
+    GridCell? cell,
+  ) async {
+    final repo = ref.read(gridRepositoryProvider);
+    switch (column.type) {
+      case GridCellType.checkbox:
+        await repo.toggleCheck(grid.id, row.id, column.id);
+      case GridCellType.date:
+        final date = await pickGridDate(context, cell?.date);
+        if (date == null || date == cell?.date) return;
+        await repo.saveCell(
+          grid.id,
+          (cell ?? GridCell(rowId: row.id, columnId: column.id)).copyWith(
+            date: date,
+          ),
+        );
+      case GridCellType.tag:
+        final base = cell ?? GridCell(rowId: row.id, columnId: column.id);
+        final pick = await showGridTagPicker(
+          context,
+          tags: grid.tags,
+          current: cell?.tagId,
+        );
+        final String? tagId;
+        switch (pick) {
+          case null:
+            return;
+          case GridTagPicked(:final id):
+            tagId = id;
+          case GridTagPickNew():
+            final tag = await _newTag(grid);
+            if (tag == null) return;
+            tagId = tag.id;
+        }
+        if (tagId == cell?.tagId) return;
+        await repo.saveCell(grid.id, base.copyWith(tagId: tagId));
+      case GridCellType.text:
+        await _editCell(grid, row, column, cell);
+    }
+  }
+
   Future<void> _editCell(
     Grid grid,
     GridLine row,
     GridLine column,
     GridCell? cell,
   ) async {
+    final current = cell ?? GridCell(rowId: row.id, columnId: column.id);
     final result = await showGridCellDialog(
       context,
       title: context.l10n.gridCellTitle(row.label, column.label),
-      text: cell?.text ?? '',
-      color: cell?.color,
+      cell: current,
+      tags: grid.tags,
+      onNewTag: () => _newTag(grid),
     );
-    if (result == null) return;
-    if (result.text == (cell?.text ?? '') && result.color == cell?.color) {
-      return;
-    }
-    await ref
-        .read(gridRepositoryProvider)
-        .setCell(
-          grid.id,
-          row.id,
-          column.id,
-          text: result.text,
-          color: result.color,
-        );
+    if (result == null || result == current) return;
+    await ref.read(gridRepositoryProvider).saveCell(grid.id, result);
   }
+
+  /// Makes a tag from the tag dialog; `null` when cancelled or full.
+  Future<GridTag?> _newTag(Grid grid) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final latest = await ref.read(gridRepositoryProvider).getGrid(grid.id);
+    if ((latest ?? grid).tags.length >= GridLimits.maxTags) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.gridMaxTags(GridLimits.maxTags))),
+        );
+      return null;
+    }
+    if (!mounted) return null;
+    final edit = await showGridTagDialog(context);
+    if (edit is! GridTagSaved) return null;
+    return await ref
+        .read(gridRepositoryProvider)
+        .saveTag(grid.id, label: edit.label, color: edit.color);
+  }
+
+  Future<void> _editTag(Grid grid, GridTag tag, BuildContext dialog) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(gridRepositoryProvider);
+    final edit = await showGridTagDialog(dialog, tag: tag);
+    switch (edit) {
+      case GridTagSaved(:final label, :final color):
+        await repo.saveTag(grid.id, id: tag.id, label: label, color: color);
+      case GridTagDeleted():
+        await repo.removeTag(grid.id, tag.id);
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.gridTagDeleted)));
+      case null:
+    }
+  }
+
+  Future<void> _manageTags(Grid grid) => showDialog<void>(
+    context: context,
+    builder: (dialog) => Consumer(
+      builder: (dialog, ref, _) {
+        final live = ref.watch(gridProvider(grid.id)).value ?? grid;
+        return GridTagsDialog(
+          tags: live.tags,
+          onEdit: (tag) async {
+            if (tag == null) {
+              await _newTag(live);
+            } else {
+              await _editTag(live, tag, dialog);
+            }
+          },
+        );
+      },
+    ),
+  );
 
   Future<void> _lineMenu(
     Grid grid,
@@ -216,6 +311,13 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
           Icons.edit_outlined,
           isRow ? l10n.gridRenameRow : l10n.gridRenameColumn,
         ),
+        if (!isRow)
+          item(
+            _LineAction.type,
+            GridEditorPage.columnTypeKey,
+            Icons.tune,
+            l10n.gridColumnType,
+          ),
         item(
           _LineAction.insertBefore,
           GridEditorPage.insertBeforeKey,
@@ -250,6 +352,10 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
         );
         if (label == null || label == line.label) return;
         await repo.renameLine(grid.id, axis, line.id, label);
+      case _LineAction.type:
+        final type = await showGridTypeDialog(context, line.type);
+        if (type == null || type == line.type) return;
+        await repo.setColumnType(grid.id, line.id, type);
       case _LineAction.insertBefore:
         await _addLine(grid, axis, index);
       case _LineAction.insertAfter:
@@ -303,6 +409,8 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
         zoom: _zoom,
         scrollable: _pinchDistance == null,
         onCellTap: (row, column) =>
+            _tapCell(grid, row, column, cells[(row.id, column.id)]),
+        onCellLongPress: (row, column) =>
             _editCell(grid, row, column, cells[(row.id, column.id)]),
         onHeaderTap: (axis, line, position) =>
             _lineMenu(grid, axis, line, position),
@@ -372,6 +480,7 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                 onSelected: (choice) => switch (choice) {
                   _GridMenu.share => showGridSharePage(context, grid.id),
                   _GridMenu.rename => _rename(grid),
+                  _GridMenu.tags => _manageTags(grid),
                   _GridMenu.addRow => _addLine(grid, GridAxis.row),
                   _GridMenu.addColumn => _addLine(grid, GridAxis.column),
                   _GridMenu.delete => _delete(grid),
@@ -391,6 +500,14 @@ class _GridEditorPageState extends ConsumerState<GridEditorPage> {
                     child: ListTile(
                       leading: const Icon(Icons.edit_outlined),
                       title: Text(l10n.tableRename),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    key: GridEditorPage.tagsKey,
+                    value: _GridMenu.tags,
+                    child: ListTile(
+                      leading: const Icon(Icons.label_outline),
+                      title: Text(l10n.gridTags),
                     ),
                   ),
                   PopupMenuItem(

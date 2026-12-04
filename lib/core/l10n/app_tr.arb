@@ -2208,6 +2208,139 @@
       }
     }
   },
+  "gridCellDone": "Yapıldı",
+  "@gridCellDone": {
+    "description": "Table cell tick box: ticked (editor checkbox and screen reader)."
+  },
+  "gridCellNotDone": "Yapılmadı",
+  "@gridCellNotDone": {
+    "description": "Screen reader: unticked box."
+  },
+  "gridCellHasNote": "not var",
+  "@gridCellHasNote": {
+    "description": "Screen reader: the cell has a note."
+  },
+  "gridCellCheckbox": "Onay kutusu",
+  "@gridCellCheckbox": {
+    "description": "Cell editor: switch that adds a tick box."
+  },
+  "gridCellEmoji": "Simge",
+  "@gridCellEmoji": {
+    "description": "Cell editor: emoji row title."
+  },
+  "gridCellNoEmoji": "Simge yok",
+  "@gridCellNoEmoji": {
+    "description": "Cell editor: remove the emoji (tooltip)."
+  },
+  "gridCellTag": "Etiket",
+  "@gridCellTag": {
+    "description": "Cell editor: tag row title."
+  },
+  "gridCellNoTag": "Yok",
+  "@gridCellNoTag": {
+    "description": "Cell editor: no tag chip."
+  },
+  "gridCellDate": "Tarih",
+  "@gridCellDate": {
+    "description": "Cell editor: date row."
+  },
+  "gridCellAddDate": "Tarih ekle",
+  "@gridCellAddDate": {
+    "description": "Cell editor: no date yet."
+  },
+  "gridCellRemoveDate": "Tarihi kaldır",
+  "@gridCellRemoveDate": {
+    "description": "Cell editor tooltip."
+  },
+  "gridCellNote": "Not",
+  "@gridCellNote": {
+    "description": "Cell editor: note field label."
+  },
+  "gridCellNoteHint": "Hücreye dokununca görünen ek açıklama",
+  "@gridCellNoteHint": {
+    "description": "Cell editor: note field hint."
+  },
+  "gridColumnType": "İçerik türü",
+  "@gridColumnType": {
+    "description": "Column header menu and its dialog title."
+  },
+  "gridTypeText": "Metin",
+  "@gridTypeText": {
+    "description": "Column type."
+  },
+  "gridTypeCheckbox": "Onay kutusu",
+  "@gridTypeCheckbox": {
+    "description": "Column type: tap ticks."
+  },
+  "gridTypeTag": "Etiket",
+  "@gridTypeTag": {
+    "description": "Column type: tap picks a tag."
+  },
+  "gridTypeDate": "Tarih",
+  "@gridTypeDate": {
+    "description": "Column type: tap picks a date."
+  },
+  "gridTypeTextHint": "Dokununca hücre düzenlenir",
+  "@gridTypeTextHint": {
+    "description": "Column type explanation."
+  },
+  "gridTypeCheckboxHint": "Dokununca işaretlenir; ev işleri, alışkanlıklar",
+  "@gridTypeCheckboxHint": {
+    "description": "Column type explanation."
+  },
+  "gridTypeTagHint": "Dokununca etiket seçilir; ders, antrenman günü",
+  "@gridTypeTagHint": {
+    "description": "Column type explanation."
+  },
+  "gridTypeDateHint": "Dokununca tarih seçilir",
+  "@gridTypeDateHint": {
+    "description": "Column type explanation."
+  },
+  "gridMoreHint": "Basılı tutunca ya da sağ tıklayınca tüm seçenekler açılır",
+  "@gridMoreHint": {
+    "description": "Column type dialog footer."
+  },
+  "gridTags": "Etiketler",
+  "@gridTags": {
+    "description": "Table menu item and tags dialog title."
+  },
+  "gridTagsEmpty": "Henüz etiket yok. \"Matematik\" ya da \"Bacak günü\" gibi etiketler ekleyip hücrelerde tekrar kullanabilirsin.",
+  "@gridTagsEmpty": {
+    "description": "Tags dialog empty."
+  },
+  "gridTagNew": "Yeni etiket",
+  "@gridTagNew": {
+    "description": "Button and dialog title."
+  },
+  "gridTagEdit": "Etiketi düzenle",
+  "@gridTagEdit": {
+    "description": "Dialog title."
+  },
+  "gridTagLabel": "Etiket adı",
+  "@gridTagLabel": {
+    "description": "Field label."
+  },
+  "gridTagColor": "Renk",
+  "@gridTagColor": {
+    "description": "Tag dialog color row."
+  },
+  "gridTagDelete": "Etiketi sil",
+  "@gridTagDelete": {
+    "description": "Tag dialog button."
+  },
+  "gridTagDeleted": "Etiket silindi",
+  "@gridTagDeleted": {
+    "description": "Snackbar."
+  },
+  "gridMaxTags": "Bir tabloda en çok {count} etiket olabilir",
+  "@gridMaxTags": {
+    "description": "Snackbar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gridCellTitle": "{row} · {column}",
   "@gridCellTitle": {
     "description": "Cell dialog title: row and column headers.",

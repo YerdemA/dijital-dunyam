@@ -261,4 +261,167 @@ void main() {
     await gridSeen;
     await cellSeen;
   });
+
+  group('rich cells (10.1)', () {
+    test('saveCell keeps every field; setCell keeps the others', () async {
+      final g = await timetable();
+      final r = g.rows.first.id;
+      final c = g.columns.first.id;
+      await repo.saveCell(
+        g.id,
+        GridCell(
+          rowId: r,
+          columnId: c,
+          text: ' Matematik ',
+          emoji: ' 📐 ',
+          date: DateTime.utc(2026, 12, 10),
+          note: ' Ödev: s. 42 ',
+          checked: false,
+        ),
+      );
+      await repo.setCell(
+        g.id,
+        r,
+        c,
+        text: 'Geometri',
+        color: GridCellColor.blue,
+      );
+      final cell = (await repo.getCells(g.id)).single;
+      expect(cell.text, 'Geometri');
+      expect(cell.color, GridCellColor.blue);
+      expect(cell.emoji, '📐');
+      expect(cell.date, DateTime.utc(2026, 12, 10));
+      expect(cell.note, 'Ödev: s. 42');
+      expect(cell.checked, isFalse);
+    });
+
+    test('a cell with only a tick box, date or note is not empty', () async {
+      final g = await timetable();
+      final [c1, c2, c3] = g.columns;
+      final r = g.rows.first.id;
+      await repo.saveCell(
+        g.id,
+        GridCell(rowId: r, columnId: c1.id, checked: false),
+      );
+      await repo.saveCell(
+        g.id,
+        GridCell(rowId: r, columnId: c2.id, date: DateTime.utc(2026, 12, 10)),
+      );
+      await repo.saveCell(g.id, GridCell(rowId: r, columnId: c3.id, note: 'x'));
+      expect(await repo.getCells(g.id), hasLength(3));
+      // Blank texts count as nothing.
+      await repo.saveCell(
+        g.id,
+        GridCell(rowId: r, columnId: c3.id, note: '  ', emoji: ' '),
+      );
+      expect(await repo.getCells(g.id), hasLength(2));
+    });
+
+    test('checks', () async {
+      final g = await timetable();
+      final r = g.rows.first.id;
+      final c = g.columns.first.id;
+      await expectLater(
+        () => repo.saveCell(
+          g.id,
+          GridCell(rowId: r, columnId: c, date: DateTime.utc(2026, 12, 10, 9)),
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        () => repo.saveCell(
+          g.id,
+          GridCell(rowId: r, columnId: c, note: 'x' * (GridLimits.maxNote + 1)),
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        () => repo.saveCell(g.id, GridCell(rowId: 'nope', columnId: c)),
+        throwsArgumentError,
+      );
+    });
+
+    test('toggleCheck ticks, unticks and keeps the text', () async {
+      final g = await timetable();
+      final r = g.rows.first.id;
+      final c = g.columns.first.id;
+      await repo.setCell(g.id, r, c, text: 'Bulaşık');
+      expect(await repo.toggleCheck(g.id, r, c), isTrue);
+      expect((await repo.getCells(g.id)).single.checked, isTrue);
+      expect(await repo.toggleCheck(g.id, r, c), isFalse);
+      final cell = (await repo.getCells(g.id)).single;
+      expect(cell.checked, isFalse);
+      expect(cell.text, 'Bulaşık');
+      // An empty cell can be ticked too.
+      expect(await repo.toggleCheck(g.id, g.rows.last.id, c), isTrue);
+    });
+
+    test('column types are stored with the lines; rows stay text', () async {
+      final g = await timetable();
+      final c = g.columns[1].id;
+      await repo.setColumnType(g.id, c, GridCellType.checkbox);
+      await repo.renameLine(g.id, GridAxis.column, c, 'Salı');
+      final after = (await repo.getGrid(g.id))!;
+      expect(after.typeOf(c), GridCellType.checkbox);
+      expect(after.columns[1].label, 'Salı');
+      expect(after.typeOf(g.columns.first.id), GridCellType.text);
+      final raw = await db.select(db.grids).getSingle();
+      expect(raw.rowLines, isNot(contains('type')));
+    });
+
+    test('tags: add, rename, remove (taken off the cells), search', () async {
+      final g = await timetable();
+      final r = g.rows.first.id;
+      final c = g.columns.first.id;
+      final math = await repo.saveTag(
+        g.id,
+        label: ' Matematik ',
+        color: GridCellColor.blue,
+      );
+      expect(math.label, 'Matematik');
+      await repo.saveCell(
+        g.id,
+        GridCell(rowId: r, columnId: c, tagId: math.id),
+      );
+      // Unknown tags are not stored.
+      await repo.saveCell(
+        g.id,
+        GridCell(rowId: g.rows.last.id, columnId: c, tagId: 'gone'),
+      );
+      expect(await repo.getCells(g.id), hasLength(1));
+
+      await repo.saveTag(
+        g.id,
+        id: math.id,
+        label: 'Geometri',
+        color: GridCellColor.green,
+      );
+      var grid = (await repo.getGrid(g.id))!;
+      expect(grid.tags.single.label, 'Geometri');
+      expect(grid.tag(math.id)?.color, GridCellColor.green);
+      expect(await repo.searchGrids('geometri').first, hasLength(1));
+
+      await repo.removeTag(g.id, math.id);
+      grid = (await repo.getGrid(g.id))!;
+      expect(grid.tags, isEmpty);
+      expect(await repo.getCells(g.id), isEmpty);
+      await expectLater(
+        () => repo.saveTag(g.id, label: ' ', color: GridCellColor.red),
+        throwsArgumentError,
+      );
+    });
+
+    test('notes are searchable', () async {
+      final g = await timetable();
+      await repo.saveCell(
+        g.id,
+        GridCell(
+          rowId: g.rows.first.id,
+          columnId: g.columns.first.id,
+          note: 'Pergel getir',
+        ),
+      );
+      expect(await repo.searchGrids('pergel').first, hasLength(1));
+    });
+  });
 }

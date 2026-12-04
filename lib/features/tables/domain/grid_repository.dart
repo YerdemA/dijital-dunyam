@@ -64,7 +64,8 @@ abstract interface class GridRepository {
 
   Future<List<GridCell>> getCells(String gridId);
 
-  /// Writes a cell (text is trimmed; empty text and no color clears it).
+  /// Writes a cell's text and color, keeping its other content (text is
+  /// trimmed).
   Future<void> setCell(
     String gridId,
     String rowId,
@@ -72,4 +73,29 @@ abstract interface class GridRepository {
     required String text,
     GridCellColor? color,
   });
+
+  /// Writes all of a cell's content ([GridCell.isEmpty] clears it). Text,
+  /// emoji and note are trimmed (blank → none), a date must be floating.
+  /// Throws [ArgumentError] for too long texts or an unknown row / column.
+  Future<void> saveCell(String gridId, GridCell cell);
+
+  /// Ticks an unticked (or box-less) cell, unticks a ticked one; returns
+  /// the new state.
+  Future<bool> toggleCheck(String gridId, String rowId, String columnId);
+
+  /// Sets what the cells of column [columnId] mainly hold.
+  Future<void> setColumnType(String gridId, String columnId, GridCellType type);
+
+  /// Adds a tag (no [id]) or changes the tag [id]. Throws [ArgumentError]
+  /// for a blank or too long label, [StateError] past
+  /// [GridLimits.maxTags].
+  Future<GridTag> saveTag(
+    String gridId, {
+    required String label,
+    required GridCellColor color,
+    String? id,
+  });
+
+  /// Removes a tag and takes it off its cells.
+  Future<void> removeTag(String gridId, String tagId);
 }

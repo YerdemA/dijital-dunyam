@@ -3,6 +3,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
@@ -52,6 +53,7 @@ class GridTable extends StatelessWidget {
     required this.onHeaderTap,
     required this.onAddRow,
     required this.onAddColumn,
+    this.onCellLongPress,
     this.scrollable = true,
     super.key,
   });
@@ -61,6 +63,9 @@ class GridTable extends StatelessWidget {
   final double zoom;
   final bool scrollable;
   final void Function(GridLine row, GridLine column) onCellTap;
+
+  /// Opens the full cell editor (long press, right click).
+  final void Function(GridLine row, GridLine column)? onCellLongPress;
   final void Function(GridAxis axis, GridLine line, Offset position)
   onHeaderTap;
   final VoidCallback onAddRow;
@@ -120,12 +125,17 @@ class GridTable extends StatelessWidget {
       } else {
         final row = rows[r];
         final column = columns[c];
+        final content = cells[(row.id, column.id)];
+        final longPress = onCellLongPress;
         child = GridCellBox(
           key: cellKey(row.id, column.id),
-          cell: cells[(row.id, column.id)],
+          cell: content,
+          type: column.type,
+          tag: grid.tag(content?.tagId),
           semanticLabel: (text) =>
               l10n.gridCellLabel(row.label, column.label, text),
           onTap: () => onCellTap(row, column),
+          onLongPress: longPress == null ? null : () => longPress(row, column),
         );
       }
       return TableViewCell(child: child);
@@ -219,49 +229,232 @@ class GridHeaderBox extends StatelessWidget {
   }
 }
 
-/// A cell: its text centered on its color.
+/// A cell on its color: tick box, emoji + text, tag and date stacked in
+/// the middle; a corner mark when it has a note.
 class GridCellBox extends StatelessWidget {
-  const new({required this.cell, this.onTap, this.semanticLabel, super.key});
+  const new({
+    required this.cell,
+    this.type = GridCellType.text,
+    this.tag,
+    this.onTap,
+    this.onLongPress,
+    this.semanticLabel,
+    super.key,
+  });
 
   final GridCell? cell;
+
+  /// Its column's type: a tick-box column shows an empty box.
+  final GridCellType type;
+
+  /// The cell's tag, resolved from the table.
+  final GridTag? tag;
   final VoidCallback? onTap;
+
+  /// Opens the full editor (long press, right click).
+  final VoidCallback? onLongPress;
   final String Function(String text)? semanticLabel;
+
+  static const ValueKey<String> noteMarkKey = ValueKey('grid.cell.note');
+
+  /// What a screen reader says about the content (text, tag, date, box).
+  static String describe(
+    AppLocalizations l10n,
+    GridCell? cell,
+    GridTag? tag,
+    GridCellType type,
+  ) {
+    final checked = _checked(cell, type);
+    final date = cell?.date;
+    return [
+      if (checked == true) l10n.gridCellDone,
+      if (checked == false) l10n.gridCellNotDone,
+      ?cell?.emoji,
+      if (cell?.text case final t? when t.isNotEmpty) t,
+      ?tag?.label,
+      if (date != null)
+        DateFormat.MMMMd(l10n.localeName)
+            .format(DateTime(date.year, date.month, date.day)),
+      if (cell?.note != null) l10n.gridCellHasNote,
+    ].join(', ');
+  }
+
+  /// The tick box shown: the cell's own, or an empty one in a tick-box
+  /// column; `null` = none.
+  static bool? _checked(GridCell? cell, GridCellType type) {
+    if (cell?.checked case final checked?) return checked;
+    if (type == GridCellType.checkbox) return false;
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final text = cell?.text ?? '';
+    final l10n = context.l10n;
+    final c = cell;
     final label = semanticLabel;
+    final checked = _checked(c, type);
+    final onSurface = context.colorScheme.onSurface;
+    final small = context.textTheme.bodySmall?.copyWith(color: onSurface);
+    final title = [
+      ?c?.emoji,
+      if (c?.text case final t? when t.isNotEmpty) t,
+    ].join(' ');
+    final date = c?.date;
+    final t = tag;
+
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (checked != null)
+          Icon(
+            checked ? Icons.check_box : Icons.check_box_outline_blank,
+            size: AppSizes.iconSm,
+            color: checked
+                ? context.colors.tables
+                : context.colorScheme.outline,
+          ),
+        if (title.isNotEmpty)
+          Flexible(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: checked ?? false
+                  ? small?.copyWith(
+                      decoration: TextDecoration.lineThrough,
+                      color: context.colorScheme.onSurfaceVariant,
+                    )
+                  : small,
+            ),
+          ),
+        if (t != null) _TagChip(tag: t),
+        if (date != null)
+          Text(
+            DateFormat.MMMd(l10n.localeName)
+                .format(DateTime(date.year, date.month, date.day)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.labelSmall?.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+
     return Material(
       color:
-          cell?.color.background(context, context.colorScheme.surface) ??
+          c?.color.background(context, context.colorScheme.surface) ??
           context.colorScheme.surface,
       child: Semantics(
         button: onTap != null,
-        label: label?.call(text),
+        label: label?.call(describe(l10n, c, t, type)),
         excludeSemantics: label != null,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
+          onSecondaryTap: onLongPress,
           child: DecoratedBox(
             decoration: BoxDecoration(border: _gridLines(context)),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              child: Center(
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colorScheme.onSurface,
-                  ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: Center(child: content),
                 ),
-              ),
+                if (c?.note != null)
+                  PositionedDirectional(
+                    key: noteMarkKey,
+                    top: 0,
+                    end: 0,
+                    child: _NoteMark(color: context.colors.tables),
+                  ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// A table tag: its label on a tint of its color.
+class _TagChip extends StatelessWidget {
+  const new({required this.tag});
+
+  final GridTag tag;
+
+  @override
+  Widget build(BuildContext context) => GridTagChip(tag: tag, dense: true);
+}
+
+/// A tag as a small rounded label (cells, editor, tag list).
+class GridTagChip extends StatelessWidget {
+  const new({required this.tag, this.dense = false, super.key});
+
+  final GridTag tag;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = (tag.color as GridCellColor?).swatch(context);
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.xs / 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: dense ? AppSpacing.xs : AppSpacing.sm,
+        vertical: dense ? 0 : AppSpacing.xs / 2,
+      ),
+      decoration: BoxDecoration(
+        color: (tag.color as GridCellColor?).background(
+          context,
+          context.colorScheme.surfaceContainerHighest,
+        ),
+        border: Border.all(color: hue),
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
+      child: Text(
+        tag.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.textTheme.labelSmall?.copyWith(
+          color: context.colorScheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// The folded-corner mark of a cell with a note.
+class _NoteMark extends StatelessWidget {
+  const new({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(AppSizes.gridNoteMark),
+    painter: _CornerPainter(color),
+  );
+}
+
+class _CornerPainter extends CustomPainter {
+  const new(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CornerPainter old) => old.color != color;
 }
 
 /// The "+" at the end of the header row / column.

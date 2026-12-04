@@ -101,6 +101,9 @@ abstract final class AppSizes {
   static const double gridHeaderWidth = 80;
   static const double gridHeaderHeight = 48;
 
+  /// Corner mark of a table cell with a note.
+  static const double gridNoteMark = 10;
+
   /// Table editor zoom range and step.
   static const double gridZoomMin = 0.6;
   static const double gridZoomMax = 2;

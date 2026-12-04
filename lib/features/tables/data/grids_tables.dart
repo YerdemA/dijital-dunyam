@@ -14,6 +14,9 @@ class Grids extends Table with SyncColumns {
   /// JSON list of `{"id": ..., "label": ...}`, left to right.
   TextColumn get columnLines => text()();
 
+  /// JSON list of the table's tags (`[{id, label, color}]`), schema v9.
+  TextColumn get tags => text().withDefault(const Constant('[]'))();
+
   /// `SearchText.of(name)`; see core/utils (global search, Faz 5).
   TextColumn get searchText => text().withDefault(const Constant(''))();
 }
@@ -36,4 +39,13 @@ class GridCells extends Table with SyncColumns {
   TextColumn get columnId => text()();
   TextColumn get content => text().withDefault(const Constant(''))();
   TextColumn get color => textEnum<GridCellColor>().nullable()();
+
+  // Schema v9 (Faz 10.1): richer cells.
+  BoolColumn get checked => boolean().nullable()();
+  TextColumn get tagId => text().nullable()();
+  TextColumn get emoji => text().nullable()();
+
+  /// Floating date (UTC midnight).
+  DateTimeColumn get date => dateTime().nullable()();
+  TextColumn get note => text().nullable()();
 }

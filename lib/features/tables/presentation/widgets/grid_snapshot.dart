@@ -69,7 +69,15 @@ class GridSnapshot extends StatelessWidget {
                         children: [
                           box(hw, h, GridHeaderBox(label: r.label)),
                           for (final c in grid.columns)
-                            box(w, h, GridCellBox(cell: cells[(r.id, c.id)])),
+                            box(
+                              w,
+                              h,
+                              GridCellBox(
+                                cell: cells[(r.id, c.id)],
+                                type: c.type,
+                                tag: grid.tag(cells[(r.id, c.id)]?.tagId),
+                              ),
+                            ),
                         ],
                       ),
                   ],

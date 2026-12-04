@@ -516,4 +516,123 @@ void main() {
     final big = GridImage.ratioFor(const Size(5700, 2900));
     expect(5700 * big, closeTo(GridImage.maxSide, 0.001));
   });
+
+  group('rich cells (10.1)', () {
+    Future<void> setType(
+      WidgetTester tester,
+      GridLine column,
+      GridCellType type,
+    ) async {
+      await tapKey(tester, GridTable.headerKey(GridAxis.column, column.id));
+      await tapKey(tester, GridEditorPage.columnTypeKey);
+      await tapKey(tester, GridTypeDialogKeys.option(type));
+    }
+
+    testWidgets('a tick-box column ticks with one tap', (tester) async {
+      final repo = await openTables(tester, size: const Size(1200, 800));
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final a = g.columns.first;
+      final r = g.rows.first;
+      await setType(tester, a, GridCellType.checkbox);
+      expect((await only(tester, repo)).typeOf(a.id), GridCellType.checkbox);
+      // Every cell of the column shows an empty box.
+      expect(find.byIcon(Icons.check_box_outline_blank), findsNWidgets(3));
+
+      await tapKey(tester, GridTable.cellKey(r.id, a.id));
+      expect((await cells(tester, repo, g.id)).single.checked, isTrue);
+      expect(find.byIcon(Icons.check_box), findsOneWidget);
+      await tapKey(tester, GridTable.cellKey(r.id, a.id));
+      expect((await cells(tester, repo, g.id)).single.checked, isFalse);
+    });
+
+    testWidgets('a tag column: new tag, pick, rename and delete', (
+      tester,
+    ) async {
+      final repo = await openTables(tester, size: const Size(1200, 800));
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final b = g.columns[1];
+      final [r1, r2, _] = g.rows;
+      await setType(tester, b, GridCellType.tag);
+
+      // First tap: no tags yet → "Yeni etiket".
+      await tapKey(tester, GridTable.cellKey(r1.id, b.id));
+      await tapKey(tester, GridTagPickerKeys.add);
+      await tester.enterText(find.byKey(GridTagDialogKeys.label), 'Bacak günü');
+      await tapKey(tester, GridTagDialogKeys.color(GridCellColor.red));
+      await tapKey(tester, GridTagDialogKeys.save);
+      var grid = await only(tester, repo);
+      final tag = grid.tags.single;
+      expect((tag.label, tag.color), ('Bacak günü', GridCellColor.red));
+      expect((await cells(tester, repo, g.id)).single.tagId, tag.id);
+      expect(find.widgetWithText(GridTagChip, 'Bacak günü'), findsOneWidget);
+
+      // Reused in another cell.
+      await tapKey(tester, GridTable.cellKey(r2.id, b.id));
+      await tapKey(tester, GridTagPickerKeys.option(tag.id));
+      expect(find.widgetWithText(GridTagChip, 'Bacak günü'), findsNWidgets(2));
+
+      // Rename from the table menu.
+      await tapKey(tester, GridEditorPage.menuKey);
+      await tapKey(tester, GridEditorPage.tagsKey);
+      await tapKey(tester, GridTagDialogKeys.row(tag.id));
+      await tester.enterText(find.byKey(GridTagDialogKeys.label), 'Sırt günü');
+      await tapKey(tester, GridTagDialogKeys.save);
+      grid = await only(tester, repo);
+      expect(grid.tags.single.label, 'Sırt günü');
+      // Delete it: taken off both cells.
+      await tapKey(tester, GridTagDialogKeys.row(tag.id));
+      await tapKey(tester, GridTagDialogKeys.delete);
+      await tester.tap(find.text(l10n.done));
+      await tester.pumpAndSettle();
+      expect((await only(tester, repo)).tags, isEmpty);
+      expect(await cells(tester, repo, g.id), isEmpty);
+      expect(find.byType(GridTagChip), findsNothing);
+    });
+
+    testWidgets('a date column picks a date with one tap', (tester) async {
+      final repo = await openTables(tester, size: const Size(1200, 800));
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final c = g.columns.last;
+      final r = g.rows.first;
+      await setType(tester, c, GridCellType.date);
+      await tapKey(tester, GridTable.cellKey(r.id, c.id));
+      final ok = MaterialLocalizations.of(
+        tester.element(find.byType(DatePickerDialog)),
+      ).okButtonLabel;
+      await tester.tap(find.text(ok));
+      await tester.pumpAndSettle();
+      final date = (await cells(tester, repo, g.id)).single.date!;
+      final now = DateTime.now();
+      expect(date, DateTime.utc(now.year, now.month, now.day));
+    });
+
+    testWidgets('long press opens everything: box, emoji, note', (
+      tester,
+    ) async {
+      final repo = await openTables(tester, size: const Size(1200, 900));
+      final g = await createFromTemplate(tester, repo, GridKind.blank);
+      final c = g.columns.first;
+      final r = g.rows.first;
+      await tester.longPress(find.byKey(GridTable.cellKey(r.id, c.id)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(GridCellDialogKeys.field), 'Koşu');
+      await tapKey(tester, GridCellDialogKeys.checkbox);
+      await tapKey(tester, GridCellDialogKeys.done);
+      await tester.ensureVisible(find.byKey(GridCellDialogKeys.emoji('🏃')));
+      await tester.pumpAndSettle();
+      await tapKey(tester, GridCellDialogKeys.emoji('🏃'));
+      await tester.ensureVisible(find.byKey(GridCellDialogKeys.note));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(GridCellDialogKeys.note), ' 5 km ');
+      await tapKey(tester, GridCellDialogKeys.save);
+
+      final cell = (await cells(tester, repo, g.id)).single;
+      expect(cell.text, 'Koşu');
+      expect(cell.checked, isTrue);
+      expect(cell.emoji, '🏃');
+      expect(cell.note, '5 km');
+      expect(find.text('🏃 Koşu'), findsOneWidget);
+      expect(find.byKey(GridCellBox.noteMarkKey), findsOneWidget);
+    });
+  });
 }

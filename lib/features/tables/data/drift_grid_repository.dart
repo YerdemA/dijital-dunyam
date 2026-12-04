@@ -184,7 +184,13 @@ class DriftGridRepository implements GridRepository {
         (c) =>
             c.gridId.equals(id) &
             c.deletedAt.isNull() &
-            (c.content.equals('').not() | c.color.isNotNull()),
+            (c.content.equals('').not() |
+                c.color.isNotNull() |
+                c.checked.isNotNull() |
+                c.tagId.isNotNull() |
+                c.emoji.isNotNull() |
+                c.date.isNotNull() |
+                c.note.isNotNull()),
       );
 
   @override
@@ -202,41 +208,72 @@ class DriftGridRepository implements GridRepository {
     String columnId, {
     required String text,
     GridCellColor? color,
-  }) async {
-    final content = text.trim();
+  }) => _db.transaction(() async {
+    final existing = await _cellRow(gridId, rowId, columnId);
+    final base = existing == null || existing.deletedAt != null
+        ? GridCell(rowId: rowId, columnId: columnId)
+        : _toCell(existing);
+    await saveCell(gridId, base.copyWith(text: text, color: color));
+  });
+
+  @override
+  Future<void> saveCell(String gridId, GridCell cell) async {
+    String? optional(String? value, int max, String name) {
+      final trimmed = value?.trim();
+      if (trimmed == null || trimmed.isEmpty) return null;
+      if (trimmed.length > max) {
+        throw ArgumentError.value(value, name, 'too long');
+      }
+      return trimmed;
+    }
+
+    final content = cell.text.trim();
     if (content.length > GridLimits.maxCellText) {
-      throw ArgumentError.value(text, 'text', 'too long');
+      throw ArgumentError.value(cell.text, 'text', 'too long');
+    }
+    final emoji = optional(cell.emoji, GridLimits.maxEmoji, 'emoji');
+    final note = optional(cell.note, GridLimits.maxNote, 'note');
+    final date = cell.date;
+    if (date != null && !_isFloating(date)) {
+      throw ArgumentError.value(date, 'date', 'not a floating date');
     }
     await _db.transaction(() async {
       final grid = await _require(gridId);
-      if (!grid.rows.any((l) => l.id == rowId)) {
-        throw ArgumentError.value(rowId, 'rowId');
+      if (!grid.rows.any((l) => l.id == cell.rowId)) {
+        throw ArgumentError.value(cell.rowId, 'rowId');
       }
-      if (!grid.columns.any((l) => l.id == columnId)) {
-        throw ArgumentError.value(columnId, 'columnId');
+      if (!grid.columns.any((l) => l.id == cell.columnId)) {
+        throw ArgumentError.value(cell.columnId, 'columnId');
       }
+      final tagId = grid.tag(cell.tagId)?.id;
       final now = nowUtc();
-      final existing =
-          await (_db.select(_cells)..where(
-                (c) =>
-                    c.gridId.equals(gridId) &
-                    c.rowId.equals(rowId) &
-                    c.columnId.equals(columnId),
-              ))
-              .getSingleOrNull();
+      final existing = await _cellRow(gridId, cell.rowId, cell.columnId);
       final changes = GridCellsCompanion(
         content: Value(content),
-        color: Value(color),
+        color: Value(cell.color),
+        checked: Value(cell.checked),
+        tagId: Value(tagId),
+        emoji: Value(emoji),
+        date: Value(date),
+        note: Value(note),
       );
+      final empty =
+          content.isEmpty &&
+          cell.color == null &&
+          cell.checked == null &&
+          tagId == null &&
+          emoji == null &&
+          date == null &&
+          note == null;
       if (existing == null) {
-        if (content.isEmpty && color == null) return;
+        if (empty) return;
         await _db
             .into(_cells)
             .insert(
               changes.copyWith(
                 gridId: Value(gridId),
-                rowId: Value(rowId),
-                columnId: Value(columnId),
+                rowId: Value(cell.rowId),
+                columnId: Value(cell.columnId),
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -248,6 +285,91 @@ class DriftGridRepository implements GridRepository {
       await _touch(gridId, const GridsCompanion());
     });
   }
+
+  @override
+  Future<bool> toggleCheck(String gridId, String rowId, String columnId) =>
+      _db.transaction(() async {
+        final existing = await _cellRow(gridId, rowId, columnId);
+        final cell = existing == null || existing.deletedAt != null
+            ? GridCell(rowId: rowId, columnId: columnId)
+            : _toCell(existing);
+        final checked = !(cell.checked ?? false);
+        await saveCell(gridId, cell.copyWith(checked: checked));
+        return checked;
+      });
+
+  @override
+  Future<void> setColumnType(
+    String gridId,
+    String columnId,
+    GridCellType type,
+  ) => _db.transaction(() async {
+    final grid = await _require(gridId);
+    await _writeLines(gridId, GridAxis.column, [
+      for (final l in grid.columns)
+        if (l.id == columnId) l.copyWith(type: type) else l,
+    ]);
+  });
+
+  @override
+  Future<GridTag> saveTag(
+    String gridId, {
+    required String label,
+    required GridCellColor color,
+    String? id,
+  }) {
+    final trimmed = label.trim();
+    if (trimmed.isEmpty || trimmed.length > GridLimits.maxTagLabel) {
+      throw ArgumentError.value(label, 'label');
+    }
+    return _db.transaction(() async {
+      final grid = await _require(gridId);
+      final tags = [...grid.tags];
+      final GridTag tag;
+      if (id == null) {
+        if (tags.length >= GridLimits.maxTags) {
+          throw StateError('A table has at most ${GridLimits.maxTags} tags');
+        }
+        tag = GridTag(id: newId(), label: trimmed, color: color);
+        tags.add(tag);
+      } else {
+        final index = tags.indexWhere((t) => t.id == id);
+        if (index < 0) throw ArgumentError.value(id, 'id');
+        tag = tags[index] = GridTag(id: id, label: trimmed, color: color);
+      }
+      await _touch(gridId, GridsCompanion(tags: Value(_encodeTags(tags))));
+      return tag;
+    });
+  }
+
+  @override
+  Future<void> removeTag(String gridId, String tagId) =>
+      _db.transaction(() async {
+        final grid = await _require(gridId);
+        await (_db.update(_cells)
+              ..where((c) => c.gridId.equals(gridId) & c.tagId.equals(tagId)))
+            .write(_changed(const GridCellsCompanion(tagId: Value(null))));
+        await _touch(
+          gridId,
+          GridsCompanion(
+            tags: Value(
+              _encodeTags([
+                for (final t in grid.tags)
+                  if (t.id != tagId) t,
+              ]),
+            ),
+          ),
+        );
+      });
+
+  Future<GridCellRow?> _cellRow(String gridId, String rowId, String columnId) =>
+      (_db.select(_cells)..where(
+            (c) =>
+                c.gridId.equals(gridId) &
+                c.rowId.equals(rowId) &
+                c.columnId.equals(columnId),
+          ))
+          .getSingleOrNull();
 
   Future<Grid> _require(String id) async {
     final grid = await getGrid(id);
@@ -262,36 +384,49 @@ class DriftGridRepository implements GridRepository {
       });
 
   /// Applies [changes] and refreshes the search key (name + cell texts).
-  Future<void> _touch(String id, GridsCompanion changes) =>
-      _db.transaction(() async {
-        final update = _db.update(_grids)..where((g) => g.id.equals(id));
-        await update.write(
-          changes.copyWith(
-            updatedAt: Value(nowUtc()),
-            isDirty: const Value(true),
-          ),
-        );
-        final name =
-            await (_db.selectOnly(_grids)
-                  ..addColumns([_grids.name])
-                  ..where(_grids.id.equals(id)))
-                .map((r) => r.read(_grids.name))
-                .getSingleOrNull();
-        if (name == null) return;
-        final texts =
-            await (_db.selectOnly(_cells)
-                  ..addColumns([_cells.content])
-                  ..where(
-                    _cells.gridId.equals(id) &
-                        _cells.deletedAt.isNull() &
-                        _cells.content.equals('').not(),
-                  ))
-                .map((r) => r.read(_cells.content))
-                .get();
-        await update.write(
-          GridsCompanion(searchText: Value(SearchText.of([name, ...texts]))),
-        );
-      });
+  Future<void> _touch(
+    String id,
+    GridsCompanion changes,
+  ) => _db.transaction(() async {
+    final update = _db.update(_grids)..where((g) => g.id.equals(id));
+    await update.write(
+      changes.copyWith(updatedAt: Value(nowUtc()), isDirty: const Value(true)),
+    );
+    final name =
+        await (_db.selectOnly(_grids)
+              ..addColumns([_grids.name])
+              ..where(_grids.id.equals(id)))
+            .map((r) => r.read(_grids.name))
+            .getSingleOrNull();
+    if (name == null) return;
+    final tags =
+        await (_db.selectOnly(_grids)
+              ..addColumns([_grids.tags])
+              ..where(_grids.id.equals(id)))
+            .map((r) => r.read(_grids.tags))
+            .getSingle();
+    final texts =
+        await (_db.selectOnly(_cells)
+              ..addColumns([_cells.content, _cells.note])
+              ..where(
+                _cells.gridId.equals(id) &
+                    _cells.deletedAt.isNull() &
+                    (_cells.content.equals('').not() | _cells.note.isNotNull()),
+              ))
+            .map((r) => [r.read(_cells.content), r.read(_cells.note)])
+            .get();
+    await update.write(
+      GridsCompanion(
+        searchText: Value(
+          SearchText.of([
+            name,
+            for (final t in _decodeTags(tags ?? '[]')) t.label,
+            for (final pair in texts) ...pair,
+          ]),
+        ),
+      ),
+    );
+  });
 
   static GridCellsCompanion _changed(GridCellsCompanion changes) =>
       changes.copyWith(updatedAt: Value(nowUtc()), isDirty: const Value(true));
@@ -305,6 +440,9 @@ class DriftGridRepository implements GridRepository {
     GridAxis.column => c.columnId.equals(lineId),
   };
 
+  static bool _isFloating(DateTime d) =>
+      d.isUtc && d == DateTime.utc(d.year, d.month, d.day);
+
   static String _checkName(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) throw ArgumentError.value(name, 'name', 'blank');
@@ -312,13 +450,39 @@ class DriftGridRepository implements GridRepository {
   }
 
   static String _encode(List<GridLine> lines) => jsonEncode([
-    for (final l in lines) {'id': l.id, 'label': l.label},
+    for (final l in lines)
+      {
+        'id': l.id,
+        'label': l.label,
+        // Omitted for text: rows and older tables stay as they were.
+        if (l.type != GridCellType.text) 'type': l.type.name,
+      },
   ]);
 
   static List<GridLine> _decode(String json) => List.unmodifiable([
     for (final l
         in (jsonDecode(json) as List<dynamic>).cast<Map<String, dynamic>>())
-      GridLine(id: l['id'] as String, label: l['label'] as String),
+      GridLine(
+        id: l['id'] as String,
+        label: l['label'] as String,
+        // Unknown types (from a newer app version) fall back to text.
+        type: GridCellType.values.asNameMap()[l['type']] ?? GridCellType.text,
+      ),
+  ]);
+
+  static String _encodeTags(List<GridTag> tags) => jsonEncode([
+    for (final t in tags) {'id': t.id, 'label': t.label, 'color': t.color.name},
+  ]);
+
+  static List<GridTag> _decodeTags(String json) => List.unmodifiable([
+    for (final t
+        in (jsonDecode(json) as List<dynamic>).cast<Map<String, dynamic>>())
+      GridTag(
+        id: t['id'] as String,
+        label: t['label'] as String,
+        color:
+            GridCellColor.values.asNameMap()[t['color']] ?? GridCellColor.blue,
+      ),
   ]);
 
   static Grid _toGrid(GridRow row) => Grid(
@@ -327,6 +491,7 @@ class DriftGridRepository implements GridRepository {
     kind: row.kind,
     rows: _decode(row.rowLines),
     columns: _decode(row.columnLines),
+    tags: _decodeTags(row.tags),
     createdAt: row.createdAt.toUtc(),
     updatedAt: row.updatedAt.toUtc(),
   );
@@ -336,5 +501,10 @@ class DriftGridRepository implements GridRepository {
     columnId: row.columnId,
     text: row.content,
     color: row.color,
+    checked: row.checked,
+    tagId: row.tagId,
+    emoji: row.emoji,
+    date: row.date?.toUtc(),
+    note: row.note,
   );
 }

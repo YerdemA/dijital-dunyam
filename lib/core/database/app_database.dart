@@ -220,7 +220,7 @@ class AppDatabase extends _$AppDatabase {
   });
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -284,6 +284,16 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.tasks);
         await m.createIndex(schema.tasksDue);
         await m.createTrigger(schema.tasksMarkDirty);
+      },
+      // v9: richer table cells (tick box, tag, emoji, date, note) and the
+      // tags of a table.
+      from8To9: (m, schema) async {
+        await m.addColumn(schema.grids, schema.grids.tags);
+        await m.addColumn(schema.gridCells, schema.gridCells.checked);
+        await m.addColumn(schema.gridCells, schema.gridCells.tagId);
+        await m.addColumn(schema.gridCells, schema.gridCells.emoji);
+        await m.addColumn(schema.gridCells, schema.gridCells.date);
+        await m.addColumn(schema.gridCells, schema.gridCells.note);
       },
     ),
     beforeOpen: (details) async {
