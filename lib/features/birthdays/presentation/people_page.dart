@@ -23,6 +23,10 @@ class PeoplePage extends ConsumerWidget {
   const new({super.key});
 
   static const ValueKey<String> newPersonKey = ValueKey('people.new');
+  static const ValueKey<String> importKey = ValueKey('people.import');
+  static const ValueKey<String> emptyImportKey = ValueKey(
+    'people.import.empty',
+  );
   static ValueKey<String> tileKey(String id) => ValueKey('people.tile.$id');
 
   Future<void> _create(BuildContext context) async {
@@ -73,6 +77,9 @@ class PeoplePage extends ConsumerWidget {
     final l10n = context.l10n;
     final people = ref.watch(peopleProvider);
     final today = CalendarView.dayOf(clock.now(), tz.local);
+    final canImport = ref.watch(phoneContactsSourceProvider).isAvailable;
+    void import() =>
+        unawaited(GoRouter.of(context).push(AppRoutes.importContacts));
 
     return PageShortcuts(
       onNew: () => _create(context),
@@ -81,6 +88,13 @@ class PeoplePage extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.libraryPeopleTitle),
           actions: [
+            if (canImport)
+              IconButton(
+                key: importKey,
+                tooltip: l10n.contactsImport,
+                icon: const Icon(Icons.contacts_outlined),
+                onPressed: import,
+              ),
             IconButton(
               key: newPersonKey,
               tooltip: l10n.newPerson,
@@ -96,6 +110,9 @@ class PeoplePage extends ConsumerWidget {
             accentColor: context.colors.birthdays,
             actionLabel: l10n.emptyAddFirst,
             onAction: () => _create(context),
+            secondaryActionLabel: canImport ? l10n.contactsImport : null,
+            onSecondaryAction: canImport ? import : null,
+            secondaryActionKey: emptyImportKey,
           ),
           AsyncData(value: final list) => Scrollbar(
             child: ListView(

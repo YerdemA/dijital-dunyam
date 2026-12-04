@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/core/reminders/domain/reminder_repository.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
+import 'package:dijital_dunyam/features/birthdays/domain/phone_contacts.dart';
 import 'package:dijital_dunyam/features/calendar/data/religious_days_source.dart';
 import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
@@ -683,4 +684,37 @@ class FakeReligiousDaysSource implements ReligiousDaysSource {
     fetches++;
     return next;
   }
+}
+
+/// The phone's address book: [contacts] once [current] is granted.
+class FakePhoneContactsSource implements PhoneContactsSource {
+  new({this.current = ContactsAccess.notAsked});
+
+  ContactsAccess current;
+
+  /// What the system dialog answers.
+  ContactsAccess nextAccess = ContactsAccess.granted;
+
+  final List<ContactBirthday> contacts = [];
+  int requests = 0;
+  int settingsOpened = 0;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<ContactsAccess> request() async {
+    requests++;
+    if (current == ContactsAccess.notAsked) current = nextAccess;
+    return current;
+  }
+
+  @override
+  Future<List<ContactBirthday>> birthdays() async {
+    if (current != ContactsAccess.granted) throw StateError('no permission');
+    return [...contacts];
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }

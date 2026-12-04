@@ -1608,6 +1608,68 @@
       }
     }
   },
+  "contactsImport": "Rehberden içe aktar",
+  "@contactsImport": {
+    "description": "People page action and title of the address book import page."
+  },
+  "contactsLoading": "Rehber okunuyor…",
+  "@contactsLoading": {
+    "description": "Import page while reading contacts."
+  },
+  "contactsPermissionTitle": "Rehber izni gerekli",
+  "@contactsPermissionTitle": {
+    "description": "Import page when permission is missing."
+  },
+  "contactsPermissionBody": "Doğum günlerini bulmak için rehberini yalnızca okuruz. Hiçbir kişi buluta gönderilmez; yalnızca seçtiklerin Şebbo'ya eklenir.",
+  "@contactsPermissionBody": {
+    "description": "Explanation shown before / after asking for contacts permission."
+  },
+  "contactsAllow": "İzin ver",
+  "@contactsAllow": {
+    "description": "Button: ask for contacts permission."
+  },
+  "contactsOpenSettings": "Ayarları aç",
+  "@contactsOpenSettings": {
+    "description": "Button: open app settings (permission permanently denied)."
+  },
+  "contactsNone": "Rehberde doğum günü kayıtlı kişi yok",
+  "@contactsNone": {
+    "description": "Import page: no contact has a birthday."
+  },
+  "contactsAlreadyAdded": "Zaten ekli",
+  "@contactsAlreadyAdded": {
+    "description": "Import page: this contact is already in the birthdays list."
+  },
+  "contactsSelectAll": "Tümünü seç",
+  "@contactsSelectAll": {
+    "description": "Import page action."
+  },
+  "contactsSelectNone": "Seçimi kaldır",
+  "@contactsSelectNone": {
+    "description": "Import page action."
+  },
+  "contactsAddSelected": "{count, plural, =0{Kişi seç} other{{count} kişiyi ekle}}",
+  "@contactsAddSelected": {
+    "description": "Import page button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsAdded": "{count, plural, other{{count} doğum günü eklendi}}",
+  "@contactsAdded": {
+    "description": "Snackbar after importing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsFailed": "Rehber okunamadı",
+  "@contactsFailed": {
+    "description": "Import page error."
+  },
   "peopleEmptyMessage": "Sevdiklerinin doğum günlerini ekle; günü gelince hatırlatalım.",
   "@peopleEmptyMessage": {
     "description": "Empty people list."

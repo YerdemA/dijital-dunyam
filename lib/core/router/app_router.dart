@@ -1,6 +1,7 @@
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/router/routes.dart';
 import 'package:dijital_dunyam/features/auth/presentation/auth_page.dart';
+import 'package:dijital_dunyam/features/birthdays/presentation/contact_import_page.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/people_page.dart';
 import 'package:dijital_dunyam/features/birthdays/presentation/person_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
@@ -135,6 +136,14 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: 'people',
                 builder: (context, state) => const PeoplePage(),
+                routes: [
+                  // Full screen above the navigation bar.
+                  GoRoute(
+                    path: 'import',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const ContactImportPage(),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'tasks',

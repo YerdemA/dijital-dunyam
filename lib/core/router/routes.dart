@@ -86,6 +86,9 @@ abstract final class AppRoutes {
   /// People with birthdays (inside the Library tab).
   static const String people = '$library/people';
 
+  /// Picking birthdays from the phone's address book (Android).
+  static const String importContacts = '$people/import';
+
   /// Person form path segment for a person who does not exist yet.
   static const String newPersonId = 'new';
 

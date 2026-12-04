@@ -8,6 +8,8 @@ import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
 import 'package:dijital_dunyam/core/sharing/file_importer.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
+import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
+import 'package:dijital_dunyam/features/birthdays/data/plugin_phone_contacts_source.dart';
 import 'package:dijital_dunyam/features/calendar/data/plugin_device_calendar_source.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
@@ -39,6 +41,7 @@ class TestDeps {
     this.auth,
     this.remote,
     this.phoneCalendar,
+    this.phoneContacts,
     this.updates,
     AppVersion? version,
     String? religiousDays,
@@ -75,6 +78,9 @@ class TestDeps {
 
   /// The phone's calendar; `null` = none (like Windows).
   final FakeDeviceCalendarSource? phoneCalendar;
+
+  /// The phone's address book; `null` = none (like Windows).
+  final FakePhoneContactsSource? phoneContacts;
 
   /// New-version feed; `null` = no update check (like phones).
   final FakeUpdateSource? updates;
@@ -128,6 +134,9 @@ extension PumpApp on WidgetTester {
         syncRemoteProvider.overrideWithValue(d.remote),
         deviceCalendarSourceProvider.overrideWithValue(
           d.phoneCalendar ?? const NoDeviceCalendarSource(),
+        ),
+        phoneContactsSourceProvider.overrideWithValue(
+          d.phoneContacts ?? const NoPhoneContactsSource(),
         ),
         updateSourceProvider.overrideWithValue(d.updates),
         bundledReligiousDaysProvider.overrideWith(

@@ -19,6 +19,7 @@ dependencies:
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
+  flutter_contacts: 2.6.0
   flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter

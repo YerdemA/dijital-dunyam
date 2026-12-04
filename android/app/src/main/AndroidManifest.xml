@@ -9,6 +9,8 @@
     <!-- Optional: show the phone's calendar events (read only; the plugin's
          full access tier needs both declared, one system dialog). -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <!-- Birthdays import from the address book (read only, on request). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission

@@ -42,6 +42,11 @@ abstract final class AppPlatform {
   static bool get supportsDeviceCalendar => isAndroid;
 
   /// Haptic feedback is meaningful only on phones.
+  // TODO(ios): flutter_contacts supports iOS; enable with the
+  // NSContactsUsageDescription text in Info.plist.
+  /// Birthdays can be imported from the phone's address book.
+  static bool get supportsPhoneContacts => isAndroid;
+
   static bool get supportsHaptics => isMobile;
 
   /// Google sign-in with the system account picker.
