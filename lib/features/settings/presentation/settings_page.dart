@@ -20,6 +20,7 @@ import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart
 import 'package:dijital_dunyam/features/settings/presentation/appearance_section.dart';
 import 'package:dijital_dunyam/features/settings/presentation/desktop_background_section.dart';
 import 'package:dijital_dunyam/features/settings/presentation/feedback_tiles.dart';
+import 'package:dijital_dunyam/features/settings/presentation/language_tile.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,6 +51,7 @@ class SettingsPage extends ConsumerWidget {
             ],
             _SectionHeader(l10n.appearanceSectionTitle),
             const AppearanceSection(),
+            const LanguageTile(),
             _SectionHeader(l10n.appLockSectionTitle),
             const AppLockSection(),
             _SectionHeader(l10n.calendarSectionTitle),

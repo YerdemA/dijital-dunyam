@@ -54,6 +54,11 @@ abstract interface class SettingsRepository {
 
   Future<void> saveCalendarMode(String mode);
 
+  /// The chosen language (`AppLanguage` name), or `null`.
+  Future<String?> loadLanguage();
+
+  Future<void> saveLanguage(String language);
+
   /// The app lock; [AppLockSettings.off] when never set or unreadable.
   Future<AppLockSettings> loadAppLock();
 

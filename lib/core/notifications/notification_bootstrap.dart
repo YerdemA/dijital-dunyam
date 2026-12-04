@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dijital_dunyam/core/l10n/app_language.dart';
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/notifications/background/notification_action_background.dart';
 import 'package:dijital_dunyam/core/notifications/local_notification_scheduler.dart';
@@ -17,17 +18,18 @@ import 'package:dijital_dunyam/features/routines/data/routine_notifications.dart
 import 'package:dijital_dunyam/features/routines/domain/routine_repository.dart';
 import 'package:dijital_dunyam/features/tasks/data/task_reminder_source.dart';
 import 'package:dijital_dunyam/features/tasks/domain/task_repository.dart';
-import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 /// Strings for notifications built outside a widget tree (providers and the
 /// Android background isolate).
-// TODO(l10n): follow the device locale once more languages are added.
+// Follows the language choice (AppLocales); background isolates use the
+// device language.
 AppLocalizations appStringsForNotifications() {
   // Notification bodies format dates; outside the widget tree (background
   // isolate) nobody else loads the locale data. Loading is synchronous.
-  unawaited(initializeDateFormatting('tr'));
-  return lookupAppLocalizations(const Locale('tr'));
+  final locale = AppLocales.current;
+  unawaited(initializeDateFormatting(locale.languageCode));
+  return lookupAppLocalizations(locale);
 }
 
 NotificationStrings notificationStringsFrom(AppLocalizations l10n) =>

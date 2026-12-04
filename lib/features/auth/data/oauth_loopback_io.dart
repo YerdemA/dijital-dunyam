@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dijital_dunyam/core/l10n/app_language.dart';
+
 /// A one-shot local address (`http://127.0.0.1:<port>/auth/callback`) that
 /// receives the browser after Google sign-in. Listens on the loopback
 /// interface only, so other devices cannot reach it.
@@ -62,7 +64,7 @@ class OAuthLoopback {
         ..headers.set('Cache-Control', 'no-store')
         ..write('''
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="${AppLocales.current.languageCode}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">

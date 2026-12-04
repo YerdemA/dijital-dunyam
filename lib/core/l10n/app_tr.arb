@@ -1,4 +1,20 @@
 {
+  "languageLabel": "Dil · Language",
+  "@languageLabel": {
+    "description": "Settings tile (both languages so anyone finds it)."
+  },
+  "languageSystem": "Cihazın dili",
+  "@languageSystem": {
+    "description": "Language option: follow the device."
+  },
+  "languageTurkish": "Türkçe",
+  "@languageTurkish": {
+    "description": "Language option (always in Turkish)."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language option (always in English)."
+  },
   "desktopSectionTitle": "Arka planda çalışma",
   "@desktopSectionTitle": {
     "description": "Settings section (Windows)."

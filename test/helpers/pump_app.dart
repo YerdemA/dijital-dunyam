@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dijital_dunyam/app.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
+import 'package:dijital_dunyam/core/l10n/app_language.dart';
 import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/notifications/notification_providers.dart';
 import 'package:dijital_dunyam/core/platform/app_tray.dart';
@@ -22,6 +23,7 @@ import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
+import 'package:dijital_dunyam/features/settings/presentation/language_controller.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_providers.dart';
 import 'package:dijital_dunyam/features/update/domain/update.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_providers.dart';
@@ -81,6 +83,9 @@ class TestDeps {
   /// Fingerprint / Windows Hello: unavailable unless set.
   final FakeBiometricAuth biometrics = FakeBiometricAuth();
 
+  /// Language of the test device (the app follows it by default).
+  Locale deviceLocale = const Locale('tr');
+
   /// Windows notification area: off unless `supportedHere` is set.
   final FakeAppTray tray = FakeAppTray();
 
@@ -137,6 +142,12 @@ extension PumpApp on WidgetTester {
       ..devicePixelRatio = 1
       ..physicalSize = size;
     addTearDown(view.reset);
+    // A Turkish device unless a test says otherwise ("system" language).
+    platformDispatcher
+      ..localeTestValue = d.deviceLocale
+      ..localesTestValue = [d.deviceLocale];
+    addTearDown(platformDispatcher.clearAllTestValues);
+    addTearDown(() => AppLocales.current = AppLocales.fallback);
     addTearDown(d.db.close);
     final container = ProviderContainer(
       overrides: [
@@ -173,6 +184,7 @@ extension PumpApp on WidgetTester {
     );
     // Same startup order as main(): stored appearance first.
     await container.read(appearanceControllerProvider.notifier).load();
+    await container.read(languageControllerProvider.notifier).load();
     await container.read(appLockControllerProvider.notifier).load();
     // May query the database: real async work.
     await runAsync(

@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/cloud/cloud_config.dart';
 import 'package:dijital_dunyam/core/cloud/cloud_providers.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/database/database_providers.dart';
+import 'package:dijital_dunyam/core/l10n/app_language.dart';
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations.dart';
 import 'package:dijital_dunyam/core/links/app_links.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
@@ -12,7 +13,6 @@ import 'package:dijital_dunyam/features/auth/data/supabase_auth_repository.dart'
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Locale;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_providers.g.dart';
@@ -32,8 +32,8 @@ GoogleSignInFlow? _googleFlow(Ref ref) {
     return NativeGoogleSignInFlow(config.googleWebClientId);
   }
   if (AppPlatform.supportsBrowserSignIn) {
-    // Built outside a widget: the app's only language.
-    final l10n = lookupAppLocalizations(const Locale('tr'));
+    // Built outside a widget: the language chosen for such texts.
+    final l10n = lookupAppLocalizations(AppLocales.current);
     return BrowserGoogleSignInFlow(
       ref.watch(linkOpenerProvider),
       pageTitle: l10n.authBrowserDoneTitle,

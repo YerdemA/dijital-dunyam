@@ -235,6 +235,9 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).last,
       );
+      // Built is not yet on screen: bring it fully into view.
+      await tester.ensureVisible(find.byKey(DeviceCalendarKeys.choose));
+      await tester.pumpAndSettle();
       expect(find.text(l10n.deviceCalendarChooseSubtitle(3, 3)), findsOne);
       await tester.tap(find.byKey(DeviceCalendarKeys.choose));
       await tester.pumpAndSettle();
