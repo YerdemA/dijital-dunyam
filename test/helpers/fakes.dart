@@ -219,6 +219,14 @@ class InMemorySettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveReligiousDays(String json) async => religiousDays = json;
+
+  String? calendarMode;
+
+  @override
+  Future<String?> loadCalendarMode() async => calendarMode;
+
+  @override
+  Future<void> saveCalendarMode(String mode) async => calendarMode = mode;
 }
 
 /// Cover store without files: [pickAndStore] returns [nextPick] (or throws

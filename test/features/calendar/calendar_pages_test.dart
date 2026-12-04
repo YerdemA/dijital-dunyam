@@ -1,13 +1,16 @@
 import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
+import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
 import 'package:dijital_dunyam/features/calendar/domain/event.dart';
 import 'package:dijital_dunyam/features/calendar/domain/recurrence_spec.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/calendar_page.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/calendar_view.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/event_form_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/recurrence_sheet.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/time_grid.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -39,9 +42,11 @@ void main() {
   Future<(TestDeps, DriftEventRepository)> openCalendar(
     WidgetTester tester, {
     Size size = phone,
+    CalendarMode? mode,
     Future<void> Function(DriftEventRepository repo)? seed,
   }) async {
     final deps = TestDeps();
+    deps.settings.calendarMode = mode?.name;
     final repo = DriftEventRepository(deps.db);
     if (seed != null) await tester.runAsync(() => seed(repo));
     await tester.pumpAppAt(size, deps: deps);
@@ -287,7 +292,7 @@ void main() {
   });
 
   calendarTest('wide window: grid and agenda side by side', (tester) async {
-    await openCalendar(tester, size: desktop);
+    await openCalendar(tester, size: desktop, mode: CalendarMode.month);
     expect(find.byType(VerticalDivider), findsWidgets);
     final cell = tester.getRect(
       find.byKey(CalendarPage.dayKey(DateTime.utc(2026, 12, 16))),
@@ -308,6 +313,183 @@ void main() {
     expect(find.text(l10n.newEvent), findsOneWidget);
     expect(find.text('20 Ara 2026 Paz'), findsNWidgets(2));
     expect(find.text('09:00'), findsOneWidget);
+  });
+
+  group('week and day views', () {
+    EventOccurrence single(Event e) =>
+        EventOccurrence(event: e, start: e.start, end: e.end);
+
+    calendarTest('wide windows start in the week view; a day header opens '
+        'the day view, which is remembered', (tester) async {
+      late Event e;
+      final (deps, _) = await openCalendar(
+        tester,
+        size: desktop,
+        seed: (repo) async => e = await meeting(repo, start: now),
+      );
+      expect(find.byType(TimeGrid), findsOneWidget);
+      for (var d = 30; d <= 36; d++) {
+        expect(
+          find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 11, d))),
+          findsOneWidget,
+        );
+      }
+      expect(find.byKey(TimeGrid.blockKey(single(e))), findsOneWidget);
+      expect(find.text('10:00 – 11:00'), findsOneWidget);
+
+      await tapKey(tester, TimeGrid.headerKey(DateTime.utc(2026, 12, 3)));
+      expect(
+        find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 12, 3))),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 12, 2))),
+        findsNothing,
+      );
+      expect(deps.settings.calendarMode, 'day');
+
+      await tapKey(tester, CalendarPage.nextKey);
+      expect(
+        find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 12, 4))),
+        findsOneWidget,
+      );
+      await tapKey(tester, CalendarPage.modeKey(CalendarMode.month));
+      expect(find.byType(TimeGrid), findsNothing);
+      expect(find.text('4 Aralık Cuma'), findsOneWidget);
+      expect(deps.settings.calendarMode, 'month');
+    });
+
+    calendarTest('phones switch views from the menu', (tester) async {
+      await openCalendar(tester);
+      expect(find.byType(TimeGrid), findsNothing);
+      await tapKey(tester, CalendarPage.moreKey);
+      await tapKey(tester, CalendarPage.modeKey(CalendarMode.week));
+      expect(find.byType(TimeGrid), findsOneWidget);
+      expect(
+        find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 12, 6))),
+        findsOneWidget,
+      );
+      // Arrow keys move the selection into the next week.
+      for (var i = 0; i < 5; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      }
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 12, 13))),
+        findsOneWidget,
+      );
+    });
+
+    calendarTest('tapping an empty hour starts a new event then', (
+      tester,
+    ) async {
+      await openCalendar(tester, size: desktop);
+      await tapKey(tester, TimeGrid.slotKey(DateTime.utc(2026, 12, 3), 14));
+      expect(find.text(l10n.newEvent), findsOneWidget);
+      expect(find.text('3 Ara 2026 Per'), findsNWidgets(2));
+      expect(find.text('14:00'), findsOneWidget);
+      expect(find.text('15:00'), findsOneWidget);
+    });
+
+    calendarTest('dragging an event moves it, with undo', (tester) async {
+      late Event e;
+      final (_, repo) = await openCalendar(
+        tester,
+        size: desktop,
+        seed: (repo) async => e = await meeting(repo, start: now),
+      );
+      final block = find.byKey(TimeGrid.blockKey(single(e)));
+      final dayWidth = tester
+          .getRect(find.byKey(TimeGrid.headerKey(DateTime.utc(2026, 12, 3))))
+          .width;
+      // One day right, 1.5 hours down.
+      await tester.drag(
+        block,
+        Offset(dayWidth, AppSizes.timeGridHour * 1.5),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.calendarEventMoved), findsOneWidget);
+      var saved = (await events(tester, repo)).single;
+      expect(saved.start, DateTime.utc(2026, 12, 3, 11, 30));
+      expect(saved.end, DateTime.utc(2026, 12, 3, 12, 30));
+
+      await tester.tap(find.text(l10n.undo));
+      await tester.pumpAndSettle();
+      saved = (await events(tester, repo)).single;
+      expect(saved.start, now);
+    });
+
+    calendarTest('the bottom edge lengthens an event', (tester) async {
+      late Event e;
+      final (_, repo) = await openCalendar(
+        tester,
+        size: desktop,
+        seed: (repo) async => e = await meeting(repo, start: now),
+      );
+      await tester.drag(
+        find.byKey(TimeGrid.resizeKey(single(e))),
+        const Offset(0, AppSizes.timeGridHour / 2),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.calendarEventResized), findsOneWidget);
+      final saved = (await events(tester, repo)).single;
+      expect(saved.start, now);
+      expect(saved.end, DateTime.utc(2026, 12, 2, 11, 30));
+    });
+
+    calendarTest('touch: long-press and drag moves; repeating events stay', (
+      tester,
+    ) async {
+      late Event single1;
+      late Event weekly;
+      final (_, repo) = await openCalendar(
+        tester,
+        mode: CalendarMode.day,
+        seed: (repo) async {
+          single1 = await meeting(repo, start: now);
+          weekly = await meeting(
+            repo,
+            title: 'Haftalık',
+            start: DateTime.utc(2026, 12, 2, 12),
+            rrule: 'RRULE:FREQ=WEEKLY',
+          );
+        },
+      );
+      Future<void> longDrag(Finder f, Offset by) async {
+        final gesture = await tester.startGesture(tester.getCenter(f));
+        await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+        await gesture.moveBy(by);
+        await tester.pump();
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+
+      await longDrag(
+        find.byKey(TimeGrid.blockKey(single(single1))),
+        const Offset(0, AppSizes.timeGridHour),
+      );
+      final weeklyOccurrence = EventOccurrence(
+        event: weekly,
+        start: weekly.start,
+        end: weekly.end,
+      );
+      await tester.ensureVisible(
+        find.byKey(TimeGrid.blockKey(weeklyOccurrence)),
+      );
+      await tester.pumpAndSettle();
+      await longDrag(
+        find.byKey(TimeGrid.blockKey(weeklyOccurrence)),
+        const Offset(0, AppSizes.timeGridHour),
+      );
+      // A repeating event opens its menu instead of moving.
+      expect(find.text(l10n.eventDelete), findsOneWidget);
+
+      final saved = {for (final e in await events(tester, repo)) e.title: e};
+      expect(saved['Toplantı']!.start, DateTime.utc(2026, 12, 2, 11));
+      expect(saved['Haftalık']!.start, weekly.start);
+    });
   });
 
   group('holidays', () {
@@ -340,6 +522,8 @@ void main() {
       tester,
     ) async {
       await openCalendar(tester);
+      // Phones: in the menu with the views.
+      await tapKey(tester, CalendarPage.moreKey);
       await tester.tap(find.byKey(CalendarPage.holidaysKey));
       await tester.pumpAndSettle();
       expect(find.byType(HolidaysPage), findsOneWidget);

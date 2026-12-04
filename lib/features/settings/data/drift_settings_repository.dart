@@ -14,6 +14,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String modeKey = 'appearance.mode';
   static const String hiddenPhoneCalendarsKey = 'deviceCalendar.hidden';
   static const String religiousDaysKey = 'holidays.religious';
+  static const String calendarModeKey = 'calendar.mode';
 
   /// Storage name of a flag: `flag.onboardingDone`.
   static String flagKey(SettingsFlag flag) => 'flag.${flag.name}';
@@ -79,6 +80,18 @@ class DriftSettingsRepository implements SettingsRepository {
           name: hiddenPhoneCalendarsKey,
           value: jsonEncode([...ids]..sort()),
         ),
+      );
+
+  @override
+  Future<String?> loadCalendarMode() async => (await (_db.select(
+    _db.appSettings,
+  )..where((s) => s.name.equals(calendarModeKey))).getSingleOrNull())?.value;
+
+  @override
+  Future<void> saveCalendarMode(String mode) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(name: calendarModeKey, value: mode),
       );
 
   @override

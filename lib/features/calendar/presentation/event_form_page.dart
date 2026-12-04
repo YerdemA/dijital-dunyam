@@ -23,15 +23,18 @@ import 'package:timezone/timezone.dart' as tz;
 class EventFormPage extends ConsumerStatefulWidget {
   /// [eventId] `null` = new event on [initialDay] (default: today).
   /// [occurrenceStart] = the occurrence it was opened from.
+  /// [initialMinute] = start minute of a new event (time grid tap).
   const new({
     required this.eventId,
     this.initialDay,
+    this.initialMinute,
     this.occurrenceStart,
     super.key,
   });
 
   final String? eventId;
   final DateTime? initialDay;
+  final int? initialMinute;
   final DateTime? occurrenceStart;
 
   static const ValueKey<String> titleKey = ValueKey('eventForm.title');
@@ -114,7 +117,10 @@ class _EventFormPageState extends ConsumerState<EventFormPage> {
     final hour = day == _dateOf(now)
         ? (now.hour + 1).clamp(0, 23)
         : EventTimes.allDayReminderHour;
-    _start = day.add(Duration(hours: hour));
+    _start = switch (widget.initialMinute) {
+      final minute? => day.add(Duration(minutes: minute)),
+      null => day.add(Duration(hours: hour)),
+    };
     _end = _start.add(const Duration(hours: 1));
     if (widget.eventId == null) {
       _loaded = true;

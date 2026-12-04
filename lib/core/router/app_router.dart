@@ -81,6 +81,9 @@ GoRouter appRouter(Ref ref) {
                     initialDay: date == null
                         ? null
                         : DateTime.utc(date.year, date.month, date.day),
+                    initialMinute: int.tryParse(
+                      query[AppRoutes.eventMinuteParam] ?? '',
+                    ),
                     occurrenceStart: DateTime.tryParse(
                       query[AppRoutes.eventOccurrenceParam] ?? '',
                     ),

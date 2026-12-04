@@ -105,6 +105,31 @@ abstract final class AppSizes {
   static const double gridZoomMin = 0.6;
   static const double gridZoomMax = 2;
   static const double gridZoomStep = 0.2;
+
+  /// Week/day time grid: height of one hour.
+  static const double timeGridHour = 52;
+
+  /// Week/day time grid: hour label column on the left.
+  static const double timeGridGutter = 52;
+
+  /// Week/day time grid: drag handle at the bottom of an event (resize).
+  static const double timeGridResizeHandle = 10;
+
+  /// Week/day time grid: all-day strip grows up to this, then scrolls.
+  static const double timeGridAllDayMaxHeight = 96;
+
+  /// Week/day time grid: the "now" line and its dot.
+  static const double timeGridNowLine = 2;
+  static const double timeGridNowDot = 8;
+}
+
+/// Opacities of tinted backgrounds.
+abstract final class AppOpacity {
+  /// Accent-tinted background (chips, event blocks).
+  static const double tint = 0.15;
+
+  /// An item being dragged.
+  static const double dragging = 0.6;
 }
 
 /// Non-animation durations.

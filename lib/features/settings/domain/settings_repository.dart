@@ -43,4 +43,9 @@ abstract interface class SettingsRepository {
   Future<String?> loadReligiousDays();
 
   Future<void> saveReligiousDays(String json);
+
+  /// Last chosen calendar view (`month`, `week`, `day`), or `null`.
+  Future<String?> loadCalendarMode();
+
+  Future<void> saveCalendarMode(String mode);
 }

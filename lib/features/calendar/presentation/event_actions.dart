@@ -104,3 +104,25 @@ class _DeleteScopeSheet extends StatelessWidget {
     );
   }
 }
+
+/// Moves or resizes the single (non-repeating) event of [occurrence] to
+/// [start]–[end] with an undo snackbar.
+Future<void> rescheduleEventWithUndo(
+  BuildContext context, {
+  required EventRepository repository,
+  required EventOccurrence occurrence,
+  required DateTime start,
+  required DateTime end,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final original = occurrence.event;
+  final moved = !start.isAtSameMomentAs(occurrence.start);
+  await repository.updateEvent(original.copyWith(start: start, end: end));
+  showUndoSnackBar(
+    messenger,
+    message: moved ? l10n.calendarEventMoved : l10n.calendarEventResized,
+    undoLabel: l10n.undo,
+    onUndo: () => unawaited(repository.updateEvent(original)),
+  );
+}

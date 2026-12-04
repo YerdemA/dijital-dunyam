@@ -83,11 +83,14 @@ abstract final class AppRoutes {
   /// Query parameters of the event form.
   static const String eventDateParam = 'date';
   static const String eventOccurrenceParam = 'occurrence';
+  static const String eventMinuteParam = 'minute';
 
-  /// Form of a new event on [day] (a floating date).
-  static String newEvent(DateTime day) =>
+  /// Form of a new event on [day] (a floating date), starting at [minute]
+  /// of the day when given.
+  static String newEvent(DateTime day, {int? minute}) =>
       '$calendar/events/$newEventId?$eventDateParam='
-      '${day.toIso8601String().substring(0, 10)}';
+      '${day.toIso8601String().substring(0, 10)}'
+      '${minute == null ? '' : '&$eventMinuteParam=$minute'}';
 
   /// Form of an existing event, opened from the occurrence starting at
   /// [occurrence] (enables "delete only this").

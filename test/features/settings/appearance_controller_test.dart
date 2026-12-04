@@ -35,6 +35,12 @@ class _FailingSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveReligiousDays(String json) => throw StateError('db');
+
+  @override
+  Future<String?> loadCalendarMode() => throw StateError('db');
+
+  @override
+  Future<void> saveCalendarMode(String mode) => throw StateError('db');
 }
 
 void main() {

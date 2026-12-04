@@ -1202,6 +1202,55 @@
   "@calendarNextMonth": {
     "description": "Tooltip."
   },
+  "calendarPreviousWeek": "Önceki hafta",
+  "@calendarPreviousWeek": {
+    "description": "Tooltip."
+  },
+  "calendarNextWeek": "Sonraki hafta",
+  "@calendarNextWeek": {
+    "description": "Tooltip."
+  },
+  "calendarPreviousDay": "Önceki gün",
+  "@calendarPreviousDay": {
+    "description": "Tooltip."
+  },
+  "calendarNextDay": "Sonraki gün",
+  "@calendarNextDay": {
+    "description": "Tooltip."
+  },
+  "calendarViewMonth": "Ay",
+  "@calendarViewMonth": {
+    "description": "Calendar view switch: month grid."
+  },
+  "calendarViewWeek": "Hafta",
+  "@calendarViewWeek": {
+    "description": "Calendar view switch: week time grid."
+  },
+  "calendarViewDay": "Gün",
+  "@calendarViewDay": {
+    "description": "Calendar view switch: day time grid."
+  },
+  "calendarMore": "Diğer seçenekler",
+  "@calendarMore": {
+    "description": "Tooltip of the calendar menu on phones (views, holidays)."
+  },
+  "calendarEventMoved": "Etkinlik taşındı",
+  "@calendarEventMoved": {
+    "description": "Snackbar after dragging an event to a new time."
+  },
+  "calendarEventResized": "Etkinlik süresi değişti",
+  "@calendarEventResized": {
+    "description": "Snackbar after dragging the end of an event."
+  },
+  "calendarNewEventAt": "{time} için yeni etkinlik",
+  "@calendarNewEventAt": {
+    "description": "Semantics label of an empty hour in the time grid.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "calendarDayEmpty": "Bu gün için etkinlik yok.",
   "@calendarDayEmpty": {
     "description": "Agenda of a day without events."

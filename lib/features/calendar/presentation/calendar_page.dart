@@ -20,14 +20,18 @@ import 'package:dijital_dunyam/features/calendar/presentation/event_actions.dart
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/time_grid.dart';
+import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Month grid (Monday first, swipeable) + the selected day's agenda; side by
-/// side from [Breakpoints.expanded] on. ←/→ and ↑/↓ move the selection.
+/// Month grid (Monday first, swipeable) + the selected day's agenda, side by
+/// side from [Breakpoints.expanded] on; or a week / day [TimeGrid]. The view
+/// is remembered on the device; without a stored one wide windows start in
+/// the week view. ←/→ and ↑/↓ move the selection.
 class CalendarPage extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -38,6 +42,10 @@ class CalendarPage extends ConsumerStatefulWidget {
   static const ValueKey<String> holidaysKey = ValueKey('calendar.holidays');
   static const ValueKey<String> newEventKey = ValueKey('calendar.newEvent');
   static const ValueKey<String> agendaAddKey = ValueKey('calendar.agendaAdd');
+  static const ValueKey<String> moreKey = ValueKey('calendar.more');
+
+  static ValueKey<String> modeKey(CalendarMode mode) =>
+      ValueKey('calendar.mode.${mode.name}');
 
   static ValueKey<String> dayKey(DateTime day) =>
       ValueKey('calendar.day.${day.toIso8601String().substring(0, 10)}');
@@ -53,23 +61,52 @@ class CalendarPage extends ConsumerStatefulWidget {
 }
 
 class _CalendarPageState extends ConsumerState<CalendarPage> {
-  /// Page index of [_origin]; months before it are lower indices.
+  /// Page index of [_origin]; earlier pages are lower indices.
   static const int _basePage = 1200;
 
-  late final DateTime _origin;
-  late final PageController _pages;
-  late DateTime _month;
+  /// `null` until the first build picks the default for the window width.
+  CalendarMode? _mode;
+
+  /// Whether the user (or the stored setting) chose [_mode].
+  bool _modeChosen = false;
+
+  late DateTime _origin;
+  late PageController _pages;
+
+  /// First day (month view: first of the month) of the shown page.
+  late DateTime _anchor;
   late DateTime _selected;
 
   DateTime get _today => CalendarView.dayOf(clock.now(), tz.local);
+
+  CalendarMode get _currentMode => _mode ?? CalendarMode.month;
 
   @override
   void initState() {
     super.initState();
     _selected = _today;
-    _origin = CalendarView.monthOf(_selected);
-    _month = _origin;
+    _origin = CalendarView.pageStart(_currentMode, _selected);
+    _anchor = _origin;
     _pages = PageController(initialPage: _basePage);
+    unawaited(_loadMode());
+  }
+
+  Future<void> _loadMode() async {
+    final stored = CalendarMode.parse(
+      await ref.read(settingsRepositoryProvider).loadCalendarMode(),
+    );
+    if (stored == null || !mounted || _modeChosen) return;
+    _modeChosen = true;
+    _switchTo(stored);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mode == null) {
+      final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+      _switchTo(wide ? CalendarMode.week : CalendarMode.month);
+    }
   }
 
   @override
@@ -78,24 +115,64 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     super.dispose();
   }
 
-  DateTime _monthAt(int page) =>
-      CalendarView.addMonths(_origin, page - _basePage);
+  /// Shows [mode] at the selected day (without saving it).
+  void _switchTo(CalendarMode mode) {
+    if (mode == _mode) return;
+    final old = _pages;
+    void apply() {
+      _mode = mode;
+      _origin = CalendarView.pageStart(mode, _selected);
+      _anchor = _origin;
+      _pages = PageController(initialPage: _basePage);
+    }
 
-  int _pageOf(DateTime month) =>
-      _basePage + CalendarView.monthsBetween(_origin, month);
+    if (mounted && _mode != null) {
+      setState(apply);
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    } else {
+      apply();
+      old.dispose();
+    }
+  }
+
+  void _chooseMode(CalendarMode mode) {
+    _modeChosen = true;
+    _switchTo(mode);
+    unawaited(ref.read(settingsRepositoryProvider).saveCalendarMode(mode.name));
+  }
+
+  void _openDay(DateTime day) {
+    _selected = day;
+    _chooseMode(CalendarMode.day);
+  }
+
+  DateTime _pageAt(int page) =>
+      CalendarView.addPages(_currentMode, _origin, page - _basePage);
+
+  int _pageOf(DateTime start) =>
+      _basePage + CalendarView.pagesBetween(_currentMode, _origin, start);
 
   void _onPageChanged(int page) {
-    final month = _monthAt(page);
+    final start = _pageAt(page);
     setState(() {
-      _month = month;
-      if (CalendarView.monthOf(_selected) != month) {
-        final today = _today;
-        _selected = CalendarView.monthOf(today) == month ? today : month;
+      _anchor = start;
+      switch (_currentMode) {
+        case CalendarMode.month:
+          if (CalendarView.monthOf(_selected) != start) {
+            final today = _today;
+            _selected = CalendarView.monthOf(today) == start ? today : start;
+          }
+        case CalendarMode.week:
+          if (CalendarView.weekOf(_selected) != start) {
+            _selected = CalendarView.addDays(start, _selected.weekday - 1);
+          }
+        case CalendarMode.day:
+          _selected = start;
       }
     });
   }
 
-  void _showMonth(int page) {
+  void _showPage(int page) {
     _pages.animateToPage(
       page,
       duration: AppMotion.slow,
@@ -105,8 +182,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   void _select(DateTime day) {
     setState(() => _selected = day);
-    final month = CalendarView.monthOf(day);
-    if (month != _month) _showMonth(_pageOf(month));
+    final start = CalendarView.pageStart(_currentMode, day);
+    if (start != _anchor) _showPage(_pageOf(start));
   }
 
   void _moveSelection(int days) =>
@@ -115,6 +192,20 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   Future<void> _newEvent() async {
     await GoRouter.of(context).push(AppRoutes.newEvent(_selected));
   }
+
+  Future<void> _newEventAt(DateTime day, int minute) async {
+    setState(() => _selected = day);
+    await GoRouter.of(context).push(AppRoutes.newEvent(day, minute: minute));
+  }
+
+  Future<void> _reschedule(EventOccurrence o, DateTime start, DateTime end) =>
+      rescheduleEventWithUndo(
+        context,
+        repository: ref.read(eventRepositoryProvider),
+        occurrence: o,
+        start: start,
+        end: end,
+      );
 
   Future<void> _open(EventOccurrence o) async {
     await GoRouter.of(context)
@@ -152,14 +243,42 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+  String _modeLabel(CalendarMode mode) => switch (mode) {
+    CalendarMode.month => context.l10n.calendarViewMonth,
+    CalendarMode.week => context.l10n.calendarViewWeek,
+    CalendarMode.day => context.l10n.calendarViewDay,
+  };
+
+  static IconData _modeIcon(CalendarMode mode) => switch (mode) {
+    CalendarMode.month => Icons.calendar_view_month_outlined,
+    CalendarMode.week => Icons.calendar_view_week_outlined,
+    CalendarMode.day => Icons.calendar_view_day_outlined,
+  };
+
+  Widget _body(BuildContext context, {required bool wide}) {
+    final mode = _currentMode;
+    if (mode != CalendarMode.month) {
+      return PageView.builder(
+        key: ValueKey('calendar.pages.${mode.name}'),
+        controller: _pages,
+        onPageChanged: _onPageChanged,
+        itemBuilder: (context, page) => TimeGrid(
+          days: CalendarView.pageDays(mode, _pageAt(page)),
+          today: _today,
+          selected: _selected,
+          onOpenDay: _openDay,
+          onOpen: _open,
+          onMenu: _openMenu,
+          onNewAt: _newEventAt,
+          onReschedule: _reschedule,
+        ),
+      );
+    }
 
     final grid = _GridSection(
+      key: const ValueKey('calendar.pages.month'),
       pages: _pages,
-      monthAt: _monthAt,
+      monthAt: _pageAt,
       selected: _selected,
       today: _today,
       onPageChanged: _onPageChanged,
@@ -171,6 +290,54 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       onMenu: _openMenu,
       onAdd: _newEvent,
     );
+    return wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: grid),
+              const VerticalDivider(
+                width: AppSizes.hairline,
+                thickness: AppSizes.hairline,
+              ),
+              SizedBox(width: AppSizes.listPaneWidth, child: agenda),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height:
+                    _GridSection.headerHeight +
+                    CalendarView.weeks * AppSizes.calendarCellMinHeight,
+                child: grid,
+              ),
+              const Divider(
+                height: AppSizes.hairline,
+                thickness: AppSizes.hairline,
+              ),
+              Expanded(child: agenda),
+            ],
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= Breakpoints.expanded;
+    final roomy = width >= Breakpoints.medium;
+    final mode = _currentMode;
+    final (previousLabel, nextLabel) = switch (mode) {
+      CalendarMode.month => (
+        l10n.calendarPreviousMonth,
+        l10n.calendarNextMonth,
+      ),
+      CalendarMode.week => (l10n.calendarPreviousWeek, l10n.calendarNextWeek),
+      CalendarMode.day => (l10n.calendarPreviousDay, l10n.calendarNextDay),
+    };
+    final title = mode == CalendarMode.month
+        ? _anchor
+        : CalendarView.monthOf(_selected);
 
     return CallbackShortcuts(
       bindings: {
@@ -188,28 +355,47 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(
-              EventLabels.month(l10n, _month),
+              EventLabels.month(l10n, title),
               key: CalendarPage.monthTitleKey,
             ),
             actions: [
+              if (roomy) ...[
+                SegmentedButton<CalendarMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final m in CalendarMode.values)
+                      ButtonSegment(
+                        value: m,
+                        label: Text(
+                          _modeLabel(m),
+                          key: CalendarPage.modeKey(m),
+                        ),
+                      ),
+                  ],
+                  selected: {mode},
+                  onSelectionChanged: (s) => _chooseMode(s.single),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
               IconButton(
                 key: CalendarPage.previousKey,
-                tooltip: l10n.calendarPreviousMonth,
+                tooltip: previousLabel,
                 icon: const Icon(Icons.chevron_left),
-                onPressed: () => _showMonth(_pageOf(_month) - 1),
+                onPressed: () => _showPage(_pageOf(_anchor) - 1),
               ),
               IconButton(
                 key: CalendarPage.nextKey,
-                tooltip: l10n.calendarNextMonth,
+                tooltip: nextLabel,
                 icon: const Icon(Icons.chevron_right),
-                onPressed: () => _showMonth(_pageOf(_month) + 1),
+                onPressed: () => _showPage(_pageOf(_anchor) + 1),
               ),
-              IconButton(
-                key: CalendarPage.holidaysKey,
-                tooltip: l10n.holidaysOpen,
-                icon: const Icon(Icons.celebration_outlined),
-                onPressed: () => context.push(AppRoutes.holidays),
-              ),
+              if (roomy)
+                IconButton(
+                  key: CalendarPage.holidaysKey,
+                  tooltip: l10n.holidaysOpen,
+                  icon: const Icon(Icons.celebration_outlined),
+                  onPressed: () => context.push(AppRoutes.holidays),
+                ),
               TextButton(
                 key: CalendarPage.todayKey,
                 onPressed: () => _select(_today),
@@ -221,37 +407,37 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 icon: const Icon(Icons.add),
                 onPressed: _newEvent,
               ),
+              if (!roomy)
+                PopupMenuButton<Object>(
+                  key: CalendarPage.moreKey,
+                  tooltip: l10n.calendarMore,
+                  icon: Icon(_modeIcon(mode)),
+                  onSelected: (choice) => choice is CalendarMode
+                      ? _chooseMode(choice)
+                      : context.push(AppRoutes.holidays),
+                  itemBuilder: (context) => [
+                    for (final m in CalendarMode.values)
+                      CheckedPopupMenuItem(
+                        key: CalendarPage.modeKey(m),
+                        value: m,
+                        checked: m == mode,
+                        child: Text(_modeLabel(m)),
+                      ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(
+                      key: CalendarPage.holidaysKey,
+                      value: AppRoutes.holidays,
+                      child: ListTile(
+                        leading: const Icon(Icons.celebration_outlined),
+                        title: Text(l10n.holidaysOpen),
+                      ),
+                    ),
+                  ],
+                ),
               const SizedBox(width: AppSpacing.sm),
             ],
           ),
-          body: wide
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: grid),
-                    const VerticalDivider(
-                      width: AppSizes.hairline,
-                      thickness: AppSizes.hairline,
-                    ),
-                    SizedBox(width: AppSizes.listPaneWidth, child: agenda),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height:
-                          _GridSection.headerHeight +
-                          CalendarView.weeks * AppSizes.calendarCellMinHeight,
-                      child: grid,
-                    ),
-                    const Divider(
-                      height: AppSizes.hairline,
-                      thickness: AppSizes.hairline,
-                    ),
-                    Expanded(child: agenda),
-                  ],
-                ),
+          body: _body(context, wide: wide),
         ),
       ),
     );
@@ -260,6 +446,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
 class _GridSection extends StatelessWidget {
   const new({
+    super.key,
     required this.pages,
     required this.monthAt,
     required this.selected,
