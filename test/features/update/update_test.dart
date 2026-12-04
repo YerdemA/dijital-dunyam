@@ -117,6 +117,8 @@ void main() {
 
       await openSettings(tester);
       expect(find.text(l10n.updateAvailableTile('0.1.0', '0.2.0')), findsOne);
+      await tester.ensureVisible(find.byKey(UpdateKeys.download));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(UpdateKeys.download));
       expect(deps.openedLinks, [page, page]);
       expect(updates.calls, 1);

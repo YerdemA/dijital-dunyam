@@ -11,6 +11,7 @@ import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/auth/presentation/account_section.dart';
 import 'package:dijital_dunyam/features/backup/presentation/backup_section.dart';
+import 'package:dijital_dunyam/features/calendar/presentation/calendar_transfer_tiles.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_widgets.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holidays_page.dart';
@@ -52,6 +53,7 @@ class SettingsPage extends ConsumerWidget {
               const DeviceCalendarSwitch(),
               const PhoneCalendarsTile(),
             ],
+            const CalendarTransferTiles(),
             _SectionHeader(l10n.notificationsSectionTitle),
             const _NotificationSettings(),
             _SectionHeader(l10n.backupSectionTitle),

@@ -1921,6 +1921,72 @@
   "@searchTasks": {
     "description": "Search results section."
   },
+  "icsExport": "Etkinlikleri dışa aktar",
+  "@icsExport": {
+    "description": "Settings > Takvim: export events as .ics."
+  },
+  "icsExportSubtitle": "Google Takvim, Outlook ve diğerleri için .ics dosyası",
+  "@icsExportSubtitle": {
+    "description": "Subtitle."
+  },
+  "icsImport": "Takvim dosyası içe aktar",
+  "@icsImport": {
+    "description": "Settings > Takvim: import an .ics file."
+  },
+  "icsImportSubtitle": "Başka bir takvimden alınan .ics dosyası",
+  "@icsImportSubtitle": {
+    "description": "Subtitle."
+  },
+  "icsFileName": "Şebbo takvimi",
+  "@icsFileName": {
+    "description": "Exported file name (without extension) and share title."
+  },
+  "icsExportEmpty": "Dışa aktarılacak etkinlik yok",
+  "@icsExportEmpty": {
+    "description": "Snackbar: nothing to export."
+  },
+  "icsSaved": "{count, plural, other{{count} etkinlik kaydedildi}}",
+  "@icsSaved": {
+    "description": "Snackbar after saving the .ics file (desktop).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "icsExportFailed": "Takvim dışa aktarılamadı",
+  "@icsExportFailed": {
+    "description": "Snackbar."
+  },
+  "icsImported": "{added, plural, =0{Yeni etkinlik yok} other{{added} etkinlik eklendi}}",
+  "@icsImported": {
+    "description": "Snackbar after an import.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      }
+    }
+  },
+  "icsImportedSkipped": "{added, plural, =0{Yeni etkinlik yok} other{{added} etkinlik eklendi}} · {skipped} atlandı",
+  "@icsImportedSkipped": {
+    "description": "Snackbar after an import with skipped (already present or unusable) events.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "icsInvalid": "Bu dosya bir takvim dosyası değil",
+  "@icsInvalid": {
+    "description": "Snackbar: the picked file is not iCalendar."
+  },
+  "icsImportFailed": "Takvim dosyası okunamadı",
+  "@icsImportFailed": {
+    "description": "Snackbar."
+  },
   "emptyTablesMessage": "Ders ya da spor programını tablo olarak tut.",
   "@emptyTablesMessage": {
     "description": "Empty tables list."

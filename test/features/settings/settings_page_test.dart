@@ -13,7 +13,8 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   final l10n = AppLocalizationsTr();
-  const size = Size(400, 900);
+  // Tall enough to build the notification section without scrolling.
+  const size = Size(400, 1400);
 
   Future<TestDeps> openSettings(WidgetTester tester, {TestDeps? deps}) async {
     final d = await tester.pumpAppAt(size, deps: deps);
@@ -21,6 +22,13 @@ void main() {
     await tester.pumpAndSettle();
     return d;
   }
+
+  /// The settings list is built lazily: scroll until the button exists.
+  Future<void> showTestButton(WidgetTester tester) => tester.scrollUntilVisible(
+    find.byKey(SettingsPage.testButtonKey),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
 
   Future<void> waitForSync(WidgetTester tester) async {
     await tester.pump(
@@ -45,7 +53,7 @@ void main() {
     tester,
   ) async {
     final deps = await openSettings(tester);
-    await tester.ensureVisible(find.byKey(SettingsPage.testButtonKey));
+    await showTestButton(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();
@@ -76,7 +84,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.ensureVisible(find.byKey(SettingsPage.testButtonKey));
+    await showTestButton(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();
@@ -103,7 +111,7 @@ void main() {
         ),
       ),
     );
-    await tester.ensureVisible(find.byKey(SettingsPage.testButtonKey));
+    await showTestButton(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(SettingsPage.testButtonKey));
     await tester.pumpAndSettle();

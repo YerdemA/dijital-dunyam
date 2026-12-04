@@ -45,6 +45,12 @@ class ExportFileType {
     extension: 'md',
   );
 
+  static const ExportFileType ics = ExportFileType(
+    label: 'iCalendar',
+    mimeType: 'text/calendar',
+    extension: 'ics',
+  );
+
   /// [name] made safe as a file name (Windows rules), with the extension.
   String fileName(String name) {
     final safe = name
