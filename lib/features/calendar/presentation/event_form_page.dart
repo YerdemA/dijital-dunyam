@@ -62,6 +62,9 @@ class EventFormPage extends ConsumerStatefulWidget {
   ];
   static const List<int> allDayReminders = [0, 1440, 2880, 10080];
 
+  /// Time first offered for a task without one (09:00).
+  static const int defaultTaskMinute = EventTimes.allDayReminderHour * 60;
+
   /// Reminders of a new event.
   static const List<int> defaultTimedReminders = [10];
   static const List<int> defaultAllDayReminders = [0];

@@ -48,6 +48,12 @@ class QuickAddSheet extends StatelessWidget {
         run: (context) => GoRouter.of(context).push(AppRoutes.newNote),
       ),
       QuickAddOption(
+        Icons.task_alt,
+        l10n.quickAddTask,
+        colors.tasks,
+        run: (context) => GoRouter.of(context).push(AppRoutes.newTask()),
+      ),
+      QuickAddOption(
         Icons.event_outlined,
         l10n.quickAddEvent,
         colors.calendar,

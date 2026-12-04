@@ -22,6 +22,9 @@ import 'package:dijital_dunyam/features/calendar/presentation/holiday_labels.dar
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/time_grid.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
+import 'package:dijital_dunyam/features/tasks/domain/task.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/task_tile.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/tasks_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -526,7 +529,9 @@ class _MonthGrid extends ConsumerWidget {
         ref.watch(monthBirthdaysProvider(month)).value ?? const {};
     final phone = ref.watch(monthDeviceEventsProvider(month)).value ?? const {};
     final holidays = ref.watch(monthHolidaysProvider(month)).value ?? const {};
+    final tasks = ref.watch(monthTasksProvider(month)).value ?? const {};
     final birthdayColor = context.colors.birthdays;
+    final taskColor = context.colors.tasks;
     final phoneColor = context.colorScheme.outline;
     final days = CalendarView.gridDays(month);
     return Column(
@@ -552,6 +557,8 @@ class _MonthGrid extends ConsumerWidget {
                           HolidayLabels.color(context, h),
                         for (final _ in birthdays[day] ?? const <Person>[])
                           birthdayColor,
+                        for (final t in tasks[day] ?? const <Task>[])
+                          if (t.completedAt == null) taskColor,
                         for (final o in byDay[day] ?? const <EventOccurrence>[])
                           o.event.color.resolve(context),
                         for (final e in phone[day] ?? const <DeviceEvent>[])
@@ -701,6 +708,10 @@ class _Agenda extends ConsumerWidget {
             .watch(monthHolidaysProvider(CalendarView.monthOf(day)))
             .value?[day] ??
         const <Holiday>[];
+    final tasks =
+        ref.watch(monthTasksProvider(CalendarView.monthOf(day))).value?[day] ??
+        const <Task>[];
+    final today = CalendarView.dayOf(clock.now(), tz.local);
 
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -718,7 +729,7 @@ class _Agenda extends ConsumerWidget {
     if (!async.hasValue) {
       return Column(children: [header, const DeviceCalendarPrompt()]);
     }
-    if (list.isEmpty && people.isEmpty && phone.isEmpty) {
+    if (list.isEmpty && people.isEmpty && phone.isEmpty && tasks.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -775,6 +786,8 @@ class _Agenda extends ConsumerWidget {
               onTap: () =>
                   GoRouter.of(context).push(AppRoutes.person(person.id)),
             ),
+          for (final t in tasks)
+            TaskTile(task: t, today: today, showDue: false),
           for (final o in list)
             _AgendaTile(
               key: CalendarPage.entryKey(o),

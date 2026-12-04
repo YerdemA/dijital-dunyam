@@ -35,7 +35,7 @@ class BackupFile {
   final DateTime exportedAt;
 
   /// Live top-level records (notes, list items, events, people, routines,
-  /// tables): what the user would call "their things".
+  /// tables, tasks): what the user would call "their things".
   final int itemCount;
   final int coverCount;
 

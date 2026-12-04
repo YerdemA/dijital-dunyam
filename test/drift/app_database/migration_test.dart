@@ -13,6 +13,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -259,4 +260,52 @@ void main() {
       },
     );
   });
+  test(
+    'migration from v7 to v8 adds tasks that are marked when edited',
+    () async {
+      const at = '2026-12-04T09:00:00.000Z';
+      await verifier.testWithDataIntegrity(
+        oldVersion: 7,
+        newVersion: 8,
+        createOld: v7.DatabaseAtV7.new,
+        createNew: v8.DatabaseAtV8.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.notes,
+            v7.NotesCompanion.insert(
+              id: '0b8c9d3e-7777-4c2a-9a55-000000000001',
+              createdAt: at,
+              updatedAt: at,
+            ),
+          );
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.notes).get(), hasLength(1));
+          await newDb
+              .into(newDb.tasks)
+              .insert(
+                v8.TasksCompanion.insert(
+                  id: '0b8c9d3e-7777-4c2a-9a55-000000000002',
+                  createdAt: at,
+                  updatedAt: at,
+                  title: 'Faturayı öde',
+                  isDirty: const Value(0),
+                ),
+              );
+          final task = await newDb.select(newDb.tasks).getSingle();
+          expect(task.priority, 'none');
+          expect(task.isDirty, 0);
+          await newDb
+              .update(newDb.tasks)
+              .write(
+                const v8.TasksCompanion(
+                  updatedAt: Value('2026-12-05T00:00:00.000Z'),
+                ),
+              );
+          expect((await newDb.select(newDb.tasks).getSingle()).isDirty, 1);
+        },
+      );
+    },
+  );
 }

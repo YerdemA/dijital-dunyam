@@ -4,6 +4,7 @@ import 'package:dijital_dunyam/core/reminders/data/drift_reminder_repository.dar
 import 'package:dijital_dunyam/features/birthdays/data/drift_person_repository.dart';
 import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
 import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
+import 'package:dijital_dunyam/features/tasks/data/drift_task_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -28,6 +29,7 @@ Future<void> onBackgroundNotificationResponse(
       events: DriftEventRepository(db),
       people: DriftPersonRepository(db),
       routines: routines,
+      tasks: DriftTaskRepository(db),
       scheduler: buildLocalScheduler(l10n),
       l10n: l10n,
     ).sync();

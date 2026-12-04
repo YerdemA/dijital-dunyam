@@ -11,6 +11,8 @@ import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/tables/data/tables_providers.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tasks/data/tasks_providers.dart';
+import 'package:dijital_dunyam/features/tasks/domain/task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,6 +21,7 @@ part 'search_providers.g.dart';
 /// Everything matching one global search query, by module.
 typedef SearchResults = ({
   List<Note> notes,
+  List<Task> tasks,
   List<Event> events,
   List<Routine> routines,
   List<Person> people,
@@ -32,6 +35,7 @@ typedef SearchResults = ({
 extension SearchResultsCount on SearchResults {
   int get total =>
       notes.length +
+      tasks.length +
       events.length +
       routines.length +
       people.length +
@@ -44,6 +48,10 @@ Stream<List<Note>> searchNotes(Ref ref, String query) =>
     SearchText.terms(query).isEmpty
     ? Stream.value(const [])
     : ref.watch(noteRepositoryProvider).watchNotes(query: query);
+
+@riverpod
+Stream<List<Task>> searchTasks(Ref ref, String query) =>
+    ref.watch(taskRepositoryProvider).searchTasks(query);
 
 @riverpod
 Stream<List<Event>> searchEvents(Ref ref, String query) =>
@@ -85,6 +93,7 @@ SearchResults? searchResults(WidgetRef ref, String query) {
     ref.watch(searchItemsProvider(query)),
     ref.watch(searchGridsProvider(query)),
     ref.watch(searchListNamesProvider),
+    ref.watch(searchTasksProvider(query)),
   );
   return switch (parts) {
     (
@@ -95,9 +104,11 @@ SearchResults? searchResults(WidgetRef ref, String query) {
       AsyncData(value: final items),
       AsyncData(value: final grids),
       AsyncData(value: final listNames),
+      AsyncData(value: final tasks),
     ) =>
       (
         notes: notes,
+        tasks: tasks,
         events: events,
         routines: routines,
         people: people,

@@ -41,6 +41,7 @@ class ModuleAccents {
     required this.birthdays,
     required this.routines,
     required this.tables,
+    required this.tasks,
   });
 
   final Color notes;
@@ -49,6 +50,7 @@ class ModuleAccents {
   final Color birthdays;
   final Color routines;
   final Color tables;
+  final Color tasks;
 }
 
 /// The three selectable palettes.
@@ -66,6 +68,7 @@ abstract final class AppPalette {
       birthdays: Color(0xFFB0506A),
       routines: Color(0xFF3E8A5C),
       tables: Color(0xFF2F8790),
+      tasks: Color(0xFFC06A32),
     ),
     dark: ModuleAccents(
       notes: Color(0xFFE2BE68),
@@ -74,6 +77,7 @@ abstract final class AppPalette {
       birthdays: Color(0xFFEA97AC),
       routines: Color(0xFF86CC9F),
       tables: Color(0xFF7FCBD3),
+      tasks: Color(0xFFF0A878),
     ),
   );
 
@@ -90,6 +94,7 @@ abstract final class AppPalette {
       birthdays: Color(0xFFC0606F),
       routines: Color(0xFF5E9152),
       tables: Color(0xFF3F8C86),
+      tasks: Color(0xFFC46E3A),
     ),
     dark: ModuleAccents(
       notes: Color(0xFFEBC47A),
@@ -98,6 +103,7 @@ abstract final class AppPalette {
       birthdays: Color(0xFFF2AAB4),
       routines: Color(0xFFAAD49C),
       tables: Color(0xFF94D2CB),
+      tasks: Color(0xFFF5B98F),
     ),
   );
 
@@ -115,6 +121,7 @@ abstract final class AppPalette {
       birthdays: Color(0xFF9A3552),
       routines: Color(0xFF2D7552),
       tables: Color(0xFF1F717C),
+      tasks: Color(0xFFA4552A),
     ),
     dark: ModuleAccents(
       notes: Color(0xFFDDBB6E),
@@ -123,6 +130,7 @@ abstract final class AppPalette {
       birthdays: Color(0xFFE88FA8),
       routines: Color(0xFF82CDA2),
       tables: Color(0xFF72C6CE),
+      tasks: Color(0xFFE9A273),
     ),
   );
 

@@ -34,6 +34,7 @@ class DriftBackupRepository implements BackupRepository {
     _db.people,
     _db.routines,
     _db.grids,
+    _db.tasks,
   ];
 
   @override

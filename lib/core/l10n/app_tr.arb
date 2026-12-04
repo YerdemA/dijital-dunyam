@@ -1107,6 +1107,44 @@
       }
     }
   },
+  "taskReminderToday": "Bugün yapılacak",
+  "@taskReminderToday": {
+    "description": "Body of a reminder of an untimed task on its due date."
+  },
+  "taskReminderOn": "Son tarih: {date}",
+  "@taskReminderOn": {
+    "description": "Body of a reminder of an untimed task on an earlier day.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      }
+    }
+  },
+  "taskReminderAt": "Saat {time}",
+  "@taskReminderAt": {
+    "description": "Body of a reminder of a timed task on its due date.",
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
+  "taskReminderOnAt": "Son tarih: {date} {time}",
+  "@taskReminderOnAt": {
+    "description": "Body of a reminder of a timed task on an earlier day.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "Hm"
+      }
+    }
+  },
   "eventReminderStartsAt": "{time} başlıyor",
   "@eventReminderStartsAt": {
     "description": "Body of an event reminder on the event's own day.",
@@ -1710,6 +1748,178 @@
         "type": "int"
       }
     }
+  },
+  "libraryTasksTitle": "Görevler",
+  "@libraryTasksTitle": {
+    "description": "Hub card title / tasks page title."
+  },
+  "libraryTasksCount": "{count, plural, =0{Açık görev yok} other{{count} açık görev}}",
+  "@libraryTasksCount": {
+    "description": "Hub card subtitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyTasksMessage": "Yapacaklarını buraya ekle; tarih ve hatırlatma isteğe bağlı.",
+  "@emptyTasksMessage": {
+    "description": "Empty tasks list."
+  },
+  "quickAddTask": "Görev",
+  "@quickAddTask": {
+    "description": "Quick-add option: task."
+  },
+  "newTask": "Yeni görev",
+  "@newTask": {
+    "description": "Task form title / tooltip."
+  },
+  "editTask": "Görevi düzenle",
+  "@editTask": {
+    "description": "Task form title."
+  },
+  "taskTitleLabel": "Görev",
+  "@taskTitleLabel": {
+    "description": "Task form: title field."
+  },
+  "taskTitleRequired": "Görev adı gerekli",
+  "@taskTitleRequired": {
+    "description": "Task form: error for a blank title."
+  },
+  "taskNoteLabel": "Not",
+  "@taskNoteLabel": {
+    "description": "Task form: note field."
+  },
+  "taskNotFound": "Görev bulunamadı.",
+  "@taskNotFound": {
+    "description": "Task form: the task was deleted."
+  },
+  "taskDue": "Son tarih",
+  "@taskDue": {
+    "description": "Task form: due date section."
+  },
+  "taskAddDue": "Tarih ekle",
+  "@taskAddDue": {
+    "description": "Task form: no due date yet."
+  },
+  "taskRemoveDue": "Tarihi kaldır",
+  "@taskRemoveDue": {
+    "description": "Task form: tooltip."
+  },
+  "taskAddTime": "Saat ekle",
+  "@taskAddTime": {
+    "description": "Task form: no due time yet."
+  },
+  "taskRemoveTime": "Saati kaldır",
+  "@taskRemoveTime": {
+    "description": "Task form: tooltip."
+  },
+  "taskPriority": "Öncelik",
+  "@taskPriority": {
+    "description": "Task form: priority section."
+  },
+  "taskPriorityNone": "Yok",
+  "@taskPriorityNone": {
+    "description": "Priority: none."
+  },
+  "taskPriorityLow": "Düşük",
+  "@taskPriorityLow": {
+    "description": "Priority: low."
+  },
+  "taskPriorityMedium": "Orta",
+  "@taskPriorityMedium": {
+    "description": "Priority: medium."
+  },
+  "taskPriorityHigh": "Yüksek",
+  "@taskPriorityHigh": {
+    "description": "Priority: high."
+  },
+  "taskDelete": "Görevi sil",
+  "@taskDelete": {
+    "description": "Menu item."
+  },
+  "taskDeleted": "Görev silindi",
+  "@taskDeleted": {
+    "description": "Snackbar after deleting a task."
+  },
+  "taskCompleted": "Görev tamamlandı",
+  "@taskCompleted": {
+    "description": "Snackbar after ticking a task off."
+  },
+  "taskMovedToNext": "Sonraki tarih: {date}",
+  "@taskMovedToNext": {
+    "description": "Snackbar after ticking off a repeating task.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      }
+    }
+  },
+  "taskMarkDone": "Tamamlandı olarak işaretle",
+  "@taskMarkDone": {
+    "description": "Checkbox tooltip / semantics."
+  },
+  "taskMarkOpen": "Tamamlanmadı olarak işaretle",
+  "@taskMarkOpen": {
+    "description": "Checkbox tooltip / semantics of a completed task."
+  },
+  "taskQuickAddHint": "Görev ekle",
+  "@taskQuickAddHint": {
+    "description": "Inline field at the top of the tasks page."
+  },
+  "taskGroupOverdue": "Gecikmiş",
+  "@taskGroupOverdue": {
+    "description": "Tasks group."
+  },
+  "taskGroupToday": "Bugün",
+  "@taskGroupToday": {
+    "description": "Tasks group."
+  },
+  "taskGroupTomorrow": "Yarın",
+  "@taskGroupTomorrow": {
+    "description": "Tasks group."
+  },
+  "taskGroupUpcoming": "Yakında",
+  "@taskGroupUpcoming": {
+    "description": "Tasks group."
+  },
+  "taskGroupSomeday": "Tarihsiz",
+  "@taskGroupSomeday": {
+    "description": "Tasks group."
+  },
+  "taskGroupCompleted": "Tamamlananlar",
+  "@taskGroupCompleted": {
+    "description": "Tasks group (collapsible)."
+  },
+  "taskDueToday": "Bugün",
+  "@taskDueToday": {
+    "description": "Due label."
+  },
+  "taskDueTomorrow": "Yarın",
+  "@taskDueTomorrow": {
+    "description": "Due label."
+  },
+  "taskDueYesterday": "Dün",
+  "@taskDueYesterday": {
+    "description": "Due label."
+  },
+  "todayTasksTitle": "Bugün yapılacaklar",
+  "@todayTasksTitle": {
+    "description": "Today page: section of open tasks due today or earlier."
+  },
+  "todayTasksMore": "{count, plural, other{+{count} görev daha}}",
+  "@todayTasksMore": {
+    "description": "Today page: link to the rest of the tasks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchTasks": "Görevler",
+  "@searchTasks": {
+    "description": "Search results section."
   },
   "emptyTablesMessage": "Ders ya da spor programını tablo olarak tut.",
   "@emptyTablesMessage": {

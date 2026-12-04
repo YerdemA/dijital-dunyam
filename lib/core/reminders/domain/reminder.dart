@@ -10,6 +10,7 @@ enum ReminderSourceType {
   event,
   birthday,
   routine,
+  task,
 }
 
 /// A reminder: either standalone (absolute [fireAt]) or attached to a source

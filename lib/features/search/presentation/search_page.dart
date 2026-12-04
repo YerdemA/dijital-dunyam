@@ -17,13 +17,14 @@ import 'package:dijital_dunyam/features/notes/presentation/note_preview.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/search/presentation/search_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_labels.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/task_labels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Global search over notes, events, routines, birthdays, list items and
-/// tables (Turkish-insensitive, every word must match). Results are grouped
+/// Global search over notes, tasks, events, routines, birthdays, list items
+/// and tables (Turkish-insensitive, every word must match). Results are grouped
 /// by module; a tap opens the record.
 class SearchPage extends ConsumerStatefulWidget {
   const new({super.key});
@@ -174,6 +175,30 @@ class _Results extends ConsumerWidget {
         icon: Icons.sticky_note_2_outlined,
         accent: colors.notes,
         tiles: [for (final n in results.notes) _noteTile(context, n)],
+      ),
+      _Group(
+        name: 'tasks',
+        title: l10n.searchTasks,
+        icon: Icons.task_alt,
+        accent: colors.tasks,
+        tiles: [
+          for (final t in results.tasks)
+            ListTile(
+              key: SearchPage.resultKey(t.id),
+              leading: Icon(
+                t.completedAt == null
+                    ? Icons.radio_button_unchecked
+                    : Icons.check_circle,
+                color: colors.tasks,
+              ),
+              title: _title(t.title),
+              subtitle: switch (TaskLabels.due(l10n, t, today)) {
+                final due? => Text(due),
+                null => null,
+              },
+              onTap: () => onOpen(AppRoutes.task(t.id)),
+            ),
+        ],
       ),
       _Group(
         name: 'events',

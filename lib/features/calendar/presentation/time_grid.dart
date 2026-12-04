@@ -15,6 +15,8 @@ import 'package:dijital_dunyam/features/calendar/presentation/device_calendar_pr
 import 'package:dijital_dunyam/features/calendar/presentation/event_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_labels.dart';
 import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.dart';
+import 'package:dijital_dunyam/features/tasks/domain/task.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/tasks_providers.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -125,6 +127,7 @@ class _TimeGridState extends ConsumerState<TimeGrid> {
     final people = ref.watch(monthBirthdaysProvider(month)).value ?? const {};
     final phone = ref.watch(monthDeviceEventsProvider(month)).value ?? const {};
     final holidays = ref.watch(monthHolidaysProvider(month)).value ?? const {};
+    final tasks = ref.watch(monthTasksProvider(month)).value ?? const {};
     final zone = tz.local;
 
     final allDay = <DateTime, List<_AllDayItem>>{
@@ -134,6 +137,7 @@ class _TimeGridState extends ConsumerState<TimeGrid> {
             _AllDayItem.holiday(h),
           for (final p in people[day] ?? const <Person>[])
             _AllDayItem.birthday(p),
+          for (final t in tasks[day] ?? const <Task>[]) _AllDayItem.task(t),
           for (final o in events[day] ?? const <EventOccurrence>[])
             if (o.event.allDay) _AllDayItem.event(o),
           for (final e in phone[day] ?? const <DeviceEvent>[])
@@ -242,32 +246,31 @@ class _TimedItem {
 
 /// Something shown in the all-day strip.
 class _AllDayItem {
-  new holiday(Holiday this.holiday)
-    : occurrence = null,
-      person = null,
-      phone = null;
-  new birthday(Person this.person)
-    : holiday = null,
-      occurrence = null,
-      phone = null;
-  new event(EventOccurrence this.occurrence)
-    : holiday = null,
-      person = null,
-      phone = null;
-  new phone(DeviceEvent this.phone)
-    : holiday = null,
-      occurrence = null,
-      person = null;
+  const new _({
+    this.holiday,
+    this.person,
+    this.occurrence,
+    this.phone,
+    this.task,
+  });
+
+  factory holiday(Holiday h) => _AllDayItem._(holiday: h);
+  factory birthday(Person p) => _AllDayItem._(person: p);
+  factory event(EventOccurrence o) => _AllDayItem._(occurrence: o);
+  factory phone(DeviceEvent e) => _AllDayItem._(phone: e);
+  factory task(Task t) => _AllDayItem._(task: t);
 
   final Holiday? holiday;
   final Person? person;
   final EventOccurrence? occurrence;
   final DeviceEvent? phone;
+  final Task? task;
 
   String get id =>
       occurrence?.event.id ??
       person?.id ??
       phone?.id ??
+      task?.id ??
       'holiday.${holiday!.kind.name}';
 }
 
@@ -417,6 +420,7 @@ class _AllDayStrip extends ConsumerWidget {
                             _AllDayItem(person: final p?) => p.name,
                             _AllDayItem(occurrence: final o?) => o.event.title,
                             _AllDayItem(phone: final e?) => e.title,
+                            _AllDayItem(task: final t?) => t.title,
                             _ => '',
                           },
                           color: switch (item) {
@@ -428,6 +432,10 @@ class _AllDayStrip extends ConsumerWidget {
                             _AllDayItem(phone: final e?) => Color(
                               e.color ?? scheme.outline.toARGB32(),
                             ),
+                            _AllDayItem(task: final t?) =>
+                              t.completedAt == null
+                                  ? context.colors.tasks
+                                  : scheme.outline,
                             _ => scheme.outline,
                           },
                           onTap: switch (item) {
@@ -440,6 +448,9 @@ class _AllDayStrip extends ConsumerWidget {
                             _AllDayItem(phone: final e?) => () => unawaited(
                               ref.read(deviceCalendarSourceProvider).open(e.id),
                             ),
+                            _AllDayItem(task: final t?) => () => GoRouter.of(
+                              context,
+                            ).push(AppRoutes.task(t.id)),
                             _ => null,
                           },
                         ),

@@ -21,6 +21,8 @@ import 'package:dijital_dunyam/features/search/presentation/search_page.dart';
 import 'package:dijital_dunyam/features/settings/presentation/settings_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/grid_editor_page.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_page.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/task_form_page.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/tasks_page.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -135,6 +137,10 @@ GoRouter appRouter(Ref ref) {
                 builder: (context, state) => const PeoplePage(),
               ),
               GoRoute(
+                path: 'tasks',
+                builder: (context, state) => const TasksPage(),
+              ),
+              GoRoute(
                 path: 'tables',
                 builder: (context, state) => const TablesPage(),
                 routes: [
@@ -184,6 +190,22 @@ GoRouter appRouter(Ref ref) {
           final id = state.pathParameters['personId']!;
           return PersonFormPage(
             personId: id == AppRoutes.newPersonId ? null : id,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/tasks/:taskId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['taskId']!;
+          final date = DateTime.tryParse(
+            state.uri.queryParameters[AppRoutes.taskDateParam] ?? '',
+          );
+          return TaskFormPage(
+            taskId: id == AppRoutes.newTaskId ? null : id,
+            initialDay: date == null
+                ? null
+                : DateTime.utc(date.year, date.month, date.day),
           );
         },
       ),

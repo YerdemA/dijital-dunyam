@@ -8,6 +8,7 @@ import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
 import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
 import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
+import 'package:dijital_dunyam/features/tasks/data/tasks_providers.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -37,6 +38,7 @@ NotificationSyncService notificationSyncService(Ref ref) =>
       events: ref.watch(eventRepositoryProvider),
       people: ref.watch(personRepositoryProvider),
       routines: ref.watch(routineRepositoryProvider),
+      tasks: ref.watch(taskRepositoryProvider),
       scheduler: ref.watch(notificationSchedulerProvider),
       l10n: appStringsForNotifications(),
     );
@@ -70,6 +72,7 @@ class NotificationSyncController extends _$NotificationSyncController {
             db.people,
             db.routines,
             db.routineLogs,
+            db.tasks,
           ]),
         )
         .listen((_) => requestSync());

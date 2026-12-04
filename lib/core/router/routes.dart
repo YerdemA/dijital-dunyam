@@ -65,6 +65,24 @@ abstract final class AppRoutes {
   /// Editor of a table (full screen).
   static String table(String id) => '$tables/$id';
 
+  /// Tasks (inside the Library tab).
+  static const String tasks = '$library/tasks';
+
+  /// Task form path segment for a task that does not exist yet.
+  static const String newTaskId = 'new';
+
+  /// Query parameter of the task form: due date of a new task.
+  static const String taskDateParam = 'date';
+
+  /// Task form (full screen; reachable from Library, Today and Calendar).
+  static String task(String id) => '/tasks/$id';
+
+  /// Form of a new task, due on [day] (a floating date) when given.
+  static String newTask({DateTime? day}) => day == null
+      ? '/tasks/$newTaskId'
+      : '/tasks/$newTaskId?$taskDateParam='
+            '${day.toIso8601String().substring(0, 10)}';
+
   /// People with birthdays (inside the Library tab).
   static const String people = '$library/people';
 

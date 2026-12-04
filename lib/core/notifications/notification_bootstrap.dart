@@ -15,6 +15,8 @@ import 'package:dijital_dunyam/features/calendar/data/event_reminder_source.dart
 import 'package:dijital_dunyam/features/calendar/domain/event_repository.dart';
 import 'package:dijital_dunyam/features/routines/data/routine_notifications.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine_repository.dart';
+import 'package:dijital_dunyam/features/tasks/data/task_reminder_source.dart';
+import 'package:dijital_dunyam/features/tasks/domain/task_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -60,6 +62,7 @@ NotificationSyncService buildNotificationSyncService({
   required EventRepository events,
   required PersonRepository people,
   required RoutineRepository routines,
+  required TaskRepository tasks,
   required NotificationScheduler scheduler,
   required AppLocalizations l10n,
 }) {
@@ -77,6 +80,7 @@ NotificationSyncService buildNotificationSyncService({
       EventReminderSource(events, l10n),
       BirthdayReminderSource(people, l10n),
       RoutineReminderSource(routines, l10n),
+      TaskReminderSource(tasks, l10n),
     ],
   );
 }

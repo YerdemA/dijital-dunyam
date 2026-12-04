@@ -16,6 +16,8 @@ import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/settings/data/app_settings_table.dart';
 import 'package:dijital_dunyam/features/tables/data/grids_tables.dart';
 import 'package:dijital_dunyam/features/tables/domain/grid.dart';
+import 'package:dijital_dunyam/features/tasks/data/tasks_table.dart';
+import 'package:dijital_dunyam/features/tasks/domain/task.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -41,6 +43,7 @@ part 'app_database.g.dart';
     RoutineLogs,
     Grids,
     GridCells,
+    Tasks,
   ],
   // `is_dirty` triggers for sync (schema v7).
   include: {'sync_triggers.drift'},
@@ -51,9 +54,10 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'dijital_dunyam';
 
   /// Whether the user already keeps anything here (a live note, list, event,
-  /// person, routine or table). Used to skip the first-launch introduction
-  /// on an existing install. Reminders do not count: theirs belong to those
-  /// records, and standalone ones only come from the test notification.
+  /// person, routine, table or task). Used to skip the first-launch
+  /// introduction on an existing install. Reminders do not count: theirs
+  /// belong to those records, and standalone ones only come from the test
+  /// notification.
   Future<bool> hasUserData() async {
     final tables = <TableInfo<Table, Object?>>[
       notes,
@@ -62,6 +66,7 @@ class AppDatabase extends _$AppDatabase {
       people,
       routines,
       grids,
+      tasks,
     ];
     final query = tables
         .map(
@@ -91,6 +96,7 @@ class AppDatabase extends _$AppDatabase {
     routineLogs,
     grids,
     gridCells,
+    tasks,
   ];
 
   /// Gives rows without an owner to [userId] and marks them for upload:
@@ -214,7 +220,7 @@ class AppDatabase extends _$AppDatabase {
   });
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -272,6 +278,12 @@ class AppDatabase extends _$AppDatabase {
         ]) {
           await m.createTrigger(trigger);
         }
+      },
+      // v8: to-do tasks (their reminders live in the reminders table).
+      from7To8: (m, schema) async {
+        await m.createTable(schema.tasks);
+        await m.createIndex(schema.tasksDue);
+        await m.createTrigger(schema.tasksMarkDirty);
       },
     ),
     beforeOpen: (details) async {

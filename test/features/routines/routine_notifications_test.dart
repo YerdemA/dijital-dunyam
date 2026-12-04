@@ -8,6 +8,7 @@ import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dar
 import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
 import 'package:dijital_dunyam/features/routines/data/routine_notifications.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
+import 'package:dijital_dunyam/features/tasks/data/drift_task_repository.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -259,6 +260,7 @@ void main() {
           events: DriftEventRepository(db),
           people: DriftPersonRepository(db),
           routines: repo,
+          tasks: DriftTaskRepository(db),
           scheduler: scheduler,
           l10n: l10n,
         );

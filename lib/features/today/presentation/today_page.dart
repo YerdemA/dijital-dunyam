@@ -22,14 +22,18 @@ import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_labels.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_providers.dart';
 import 'package:dijital_dunyam/features/routines/presentation/widgets/routine_check_button.dart';
+import 'package:dijital_dunyam/features/tasks/domain/task.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/task_tile.dart';
+import 'package:dijital_dunyam/features/tasks/presentation/tasks_providers.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// The home tab: today's routines (check them off here), today's events,
-/// birthdays of the coming week and pinned notes. Empty sections are hidden.
+/// The home tab: today's routines (check them off here), tasks due today or
+/// earlier, today's events, birthdays of the coming week and pinned notes.
+/// Empty sections are hidden.
 class TodayPage extends ConsumerWidget {
   const new({super.key});
 
@@ -38,6 +42,11 @@ class TodayPage extends ConsumerWidget {
   static const ValueKey<String> progressKey = ValueKey('today.progress');
   static const ValueKey<String> routinesKey = ValueKey('today.routines');
   static const ValueKey<String> eventsKey = ValueKey('today.events');
+  static const ValueKey<String> tasksKey = ValueKey('today.tasks');
+  static const ValueKey<String> moreTasksKey = ValueKey('today.moreTasks');
+
+  /// Tasks listed on Today; the rest are behind "+N görev daha".
+  static const int maxTasks = 5;
   static const ValueKey<String> birthdaysKey = ValueKey('today.birthdays');
   static const ValueKey<String> notesKey = ValueKey('today.notes');
   static ValueKey<String> routineKey(String id) =>
@@ -65,6 +74,10 @@ class TodayPage extends ConsumerWidget {
     );
     final people = ref.watch(peopleProvider);
     final notes = ref.watch(pinnedNotesProvider);
+    final dueTasks = [
+      for (final t in ref.watch(openTasksProvider).value ?? const <Task>[])
+        if (t.dueDate != null && !t.dueDate!.isAfter(today)) t,
+    ];
     final holidays =
         ref
             .watch(monthHolidaysProvider(CalendarView.monthOf(today)))
@@ -92,6 +105,29 @@ class TodayPage extends ConsumerWidget {
                 onOpen: (id) => _open(context, AppRoutes.routine(id)),
                 onToggle: (id, slot, {required done}) =>
                     unawaited(repo.setDone(id, today, slot, done: done)),
+              );
+        final taskSection = dueTasks.isEmpty
+            ? null
+            : _Section(
+                key: tasksKey,
+                icon: Icons.task_alt,
+                title: l10n.todayTasksTitle,
+                accent: context.colors.tasks,
+                children: [
+                  for (final t in dueTasks.take(maxTasks))
+                    TaskTile(task: t, today: today),
+                  if (dueTasks.length > maxTasks)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        key: moreTasksKey,
+                        onPressed: () => context.go(AppRoutes.tasks),
+                        child: Text(
+                          l10n.todayTasksMore(dueTasks.length - maxTasks),
+                        ),
+                      ),
+                    ),
+                ],
               );
         final eventSection = occurrences.isEmpty
             ? null
@@ -152,7 +188,7 @@ class TodayPage extends ConsumerWidget {
                 ],
               );
 
-        final left = [?routineSection, ?eventSection];
+        final left = [?routineSection, ?taskSection, ?eventSection];
         final right = [?birthdaySection, ?noteSection];
         final holidayLine = holidays.isEmpty
             ? null
