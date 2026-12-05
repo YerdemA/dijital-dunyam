@@ -20,7 +20,11 @@ import 'package:flutter/foundation.dart';
 /// Safe to repeat: every step is idempotent, so a run cut short by a lost
 /// connection just continues next time.
 class SyncEngine {
-  new(this._db, this._remote, this._covers, this._state);
+  new(this._db, this._remote, this._covers, this._state, {this.appVersion});
+
+  /// The running app's version; a new one pulls everything once
+  /// ([SyncStateStore.repullAfterUpdate]).
+  final Future<String?> Function()? appVersion;
 
   final AppDatabase _db;
   final SyncRemote _remote;
@@ -41,6 +45,8 @@ class SyncEngine {
   Future<SyncResult> run(String userId) async {
     await _state.useOwner(userId);
     await _db.claimLocalData(userId);
+    final version = await appVersion?.call();
+    if (version != null) await _state.repullAfterUpdate(version);
 
     final remoteCovers = await _remote.listCovers(userId);
     final up = await _uploadCovers(userId, remoteCovers);

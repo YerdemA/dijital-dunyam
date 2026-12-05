@@ -318,6 +318,65 @@ void main() {
       },
     );
 
+    test(
+      'a value from a newer app version is skipped; the table still reads',
+      () async {
+        const list = '33333333-3333-4333-8333-333333333333';
+        remote
+          ..put('collections', {
+            'id': list,
+            'name': 'Kitaplar',
+            'template': 'book',
+            'created_at': FakeSyncRemote.pgTime(t(0)),
+            'updated_at': FakeSyncRemote.pgTime(t(0)),
+            'user_id': 'u1',
+          })
+          ..put('collection_items', {
+            'id': '77777777-7777-4777-8777-777777777777',
+            'collection_id': list,
+            'title': 'Yeni sürümden',
+            'status': 'someday',
+            'search_text': '',
+            'created_at': FakeSyncRemote.pgTime(t(0)),
+            'updated_at': FakeSyncRemote.pgTime(t(0)),
+            'user_id': 'u1',
+          });
+
+        final result = await b.sync();
+
+        expect(result.skipped, 1);
+        expect(await b.db.select(b.db.collectionItems).get(), isEmpty);
+        expect(await b.db.select(b.db.collections).get(), hasLength(1));
+      },
+    );
+
+    test('after an app update everything is pulled once more', () async {
+      await a.addNote(n1, 'Market', t(0));
+      await a.sync();
+      await b.sync();
+      final store = SyncStateStore(b.db);
+      expect(await store.cursor('notes'), isNotNull);
+
+      // First version seen: the cursors stay.
+      await store.repullAfterUpdate('0.2.0');
+      expect(await store.cursor('notes'), isNotNull);
+      await store.repullAfterUpdate('0.2.0');
+      expect(await store.cursor('notes'), isNotNull);
+      // A new version: start over (merging again changes nothing).
+      await store.repullAfterUpdate('0.2.1');
+      expect(await store.cursor('notes'), isNull);
+      final engine = SyncEngine(
+        b.db,
+        remote,
+        b.covers,
+        store,
+        appVersion: () async => '0.2.1',
+      );
+      final again = await engine.run('u1');
+      expect(again.pulled, 0);
+      expect((await b.note(n1))!.title, 'Market');
+    });
+
     test('signing in with another account starts from scratch', () async {
       await a.addNote(n1, 'Market', t(0));
       await a.sync();

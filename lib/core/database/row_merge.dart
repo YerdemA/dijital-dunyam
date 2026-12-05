@@ -12,7 +12,11 @@ extension RowMerge on AppDatabase {
   ///   key, e.g. the same routine check from two devices, is skipped);
   /// * an existing row is overwritten only when [row]'s `updated_at` is
   ///   newer;
-  /// * columns this schema does not know are dropped.
+  /// * columns this schema does not know are dropped;
+  /// * values of columns with a type converter (enums, JSON lists) must
+  ///   read back, otherwise [FormatException] is thrown and nothing is
+  ///   written: a value from a newer app version must not break reading
+  ///   the whole table here.
   ///
   /// `is_dirty` is taken from [row]. Writing a newer `updated_at` fires the
   /// mark-dirty trigger, so a clean row (`is_dirty = 0`) is cleared again
@@ -28,6 +32,15 @@ extension RowMerge on AppDatabase {
         if (known.contains(e.key)) e.key: e.value,
     };
     final id = values['id']! as String;
+    for (final c in table.$columns) {
+      final value = values[c.$name];
+      if (value == null || c is! GeneratedColumnWithTypeConverter) continue;
+      try {
+        (c.converter as TypeConverter<Object?, Object?>).fromSql(value);
+      } on Object catch (e) {
+        throw FormatException('$name.${c.$name}: $e');
+      }
+    }
     final local = await customSelect(
       'SELECT updated_at FROM "$name" WHERE id = ?',
       variables: [Variable<String>(id)],

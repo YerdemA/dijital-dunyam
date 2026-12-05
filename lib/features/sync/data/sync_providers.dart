@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/features/sync/data/supabase_sync_remote.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_engine.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_state_store.dart';
 import 'package:dijital_dunyam/features/sync/domain/sync.dart';
+import 'package:dijital_dunyam/features/update/presentation/update_providers.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -35,6 +36,13 @@ SyncEngine? syncEngine(Ref ref) {
     remote,
     ref.watch(coverStoreProvider),
     ref.watch(syncStateStoreProvider),
+    appVersion: () async {
+      try {
+        return (await ref.read(currentVersionProvider.future))?.toString();
+      } on Object {
+        return null;
+      }
+    },
   );
 }
 

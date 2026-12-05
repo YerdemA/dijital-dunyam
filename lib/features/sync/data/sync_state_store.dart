@@ -12,6 +12,7 @@ class SyncStateStore {
 
   static const String _ownerKey = 'sync.owner';
   static const String _lastKey = 'sync.lastSyncedAt';
+  static const String _versionKey = 'sync.appVersion';
   static String _cursorKey(String table) => 'sync.cursor.$table';
 
   Future<String?> _get(String name) async => (await (_db.select(
@@ -32,6 +33,22 @@ class SyncStateStore {
         _db.appSettings,
       )..where((s) => s.name.like('sync.%'))).go();
       await _set(_ownerKey, userId);
+    });
+  }
+
+  /// After an app update everything is pulled once more: rows an older
+  /// version had to skip (values it did not know) arrive now. Merging is
+  /// idempotent, so the extra pull changes nothing else.
+  Future<void> repullAfterUpdate(String version) async {
+    final seen = await _get(_versionKey);
+    if (seen == version) return;
+    await _db.transaction(() async {
+      if (seen != null) {
+        await (_db.delete(
+          _db.appSettings,
+        )..where((s) => s.name.like('sync.cursor.%'))).go();
+      }
+      await _set(_versionKey, version);
     });
   }
 
