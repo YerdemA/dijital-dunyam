@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Home screen widget colors, dark. -->
 <resources>
-    <color name="widget_background">#FF181B20</color>
+    <color name="widget_bg_start">#FF1D2128</color>
+    <color name="widget_bg_today_end">#FF141A24</color>
+    <color name="widget_bg_routines_end">#FF13201A</color>
+    <color name="widget_stroke">#24FFFFFF</color>
+    <color name="widget_row">#14FFFFFF</color>
     <color name="widget_text">#FFE8E6E1</color>
     <color name="widget_text_muted">#FFA3A6AD</color>
     <color name="widget_accent">#FFA9B6C6</color>
+    <color name="widget_on_accent">#FF14171C</color>
+    <color name="widget_notes">#FFE2BE68</color>
+    <color name="widget_event">#FF8DB3EA</color>
+    <color name="widget_birthday">#FFEA97AC</color>
+    <color name="widget_task">#FFF0A878</color>
+    <color name="widget_routine">#FF86CC9F</color>
+    <color name="widget_routine_track">#3386CC9F</color>
 </resources>

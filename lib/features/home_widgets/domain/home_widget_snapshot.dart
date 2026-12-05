@@ -13,6 +13,12 @@ typedef WidgetRoutine = ({
   bool done,
 });
 
+/// What a line of the "Bugün" widget is (its dot color on the widget).
+enum WidgetLineKind { event, birthday, task, more }
+
+/// One line of the "Bugün" widget.
+typedef WidgetLine = ({WidgetLineKind kind, String text});
+
 /// What the home screen widgets show. Keys are read by the Android widget
 /// providers (`TodayWidgetProvider.kt`, `RoutinesWidgetProvider.kt`):
 /// keep them in step.
@@ -20,6 +26,8 @@ class HomeWidgetSnapshot {
   const new({
     required this.date,
     required this.todayTitle,
+    required this.todayWeekday,
+    required this.todayMonth,
     required this.todayLines,
     required this.todayEmpty,
     required this.routinesTitle,
@@ -34,8 +42,14 @@ class HomeWidgetSnapshot {
 
   /// The floating day (UTC midnight) the data is for.
   final DateTime date;
+
+  /// The whole date (spoken by screen readers).
   final String todayTitle;
-  final List<String> todayLines;
+
+  /// Shown next to the big day number: "Cumartesi", "Aralık".
+  final String todayWeekday;
+  final String todayMonth;
+  final List<WidgetLine> todayLines;
   final String todayEmpty;
   final String routinesTitle;
   final String routinesEmpty;
@@ -56,10 +70,15 @@ class HomeWidgetSnapshot {
     'staleHint': staleHint,
     'newNoteLabel': newNoteLabel,
     'today.title': todayTitle,
+    'today.day': '${date.day}',
+    'today.weekday': todayWeekday,
+    'today.month': todayMonth,
     'today.empty': todayEmpty,
     'today.count': todayLines.length,
     for (var i = 0; i < maxLines; i++)
-      'today.line$i': i < todayLines.length ? todayLines[i] : '',
+      'today.line$i': i < todayLines.length ? todayLines[i].text : '',
+    for (var i = 0; i < maxLines; i++)
+      'today.line$i.kind': i < todayLines.length ? todayLines[i].kind.name : '',
     'routines.title': routinesTitle,
     'routines.empty': routinesEmpty,
     ...routineData(routines, date),
@@ -71,6 +90,7 @@ class HomeWidgetSnapshot {
     DateTime day,
   ) => {
     'routines.count': routines.length,
+    'routines.done': routines.where((r) => r.done).length,
     for (var i = 0; i < maxLines; i++) ...{
       'routine$i.name': i < routines.length ? routines[i].name : '',
       'routine$i.progress': i < routines.length && routines[i].totalSlots > 1

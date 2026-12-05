@@ -24,7 +24,7 @@ part 'home_widget_sync.g.dart';
 
 /// The Today widget's rows: timed events, today's birthdays, then tasks due
 /// (first [HomeWidgetSnapshot.maxLines]; the last row says how many more).
-List<String> todayWidgetLines(
+List<WidgetLine> todayWidgetLines(
   AppLocalizations l10n, {
   required DateTime today,
   required tz.Location zone,
@@ -32,19 +32,32 @@ List<String> todayWidgetLines(
   required List<Person> people,
   required List<Task> tasks,
 }) {
-  final lines = [
+  final lines = <WidgetLine>[
     for (final o in events)
-      '${EventLabels.occurrenceTime(l10n, o, today, zone)} · ${o.event.title}',
+      (
+        kind: WidgetLineKind.event,
+        text:
+            '${EventLabels.occurrenceTime(l10n, o, today, zone)} · '
+            '${o.event.title}',
+      ),
     for (final b in upcomingBirthdays(people, today))
-      if (b.days == 0) l10n.homeWidgetBirthday(b.person.name),
+      if (b.days == 0)
+        (
+          kind: WidgetLineKind.birthday,
+          text: l10n.homeWidgetBirthday(b.person.name),
+        ),
     for (final t in tasks)
-      if (t.dueDate != null && !t.dueDate!.isAfter(today)) t.title,
+      if (t.dueDate != null && !t.dueDate!.isAfter(today))
+        (kind: WidgetLineKind.task, text: t.title),
   ];
   const max = HomeWidgetSnapshot.maxLines;
   if (lines.length <= max) return lines;
   return [
     ...lines.take(max - 1),
-    l10n.homeWidgetMore(lines.length - (max - 1)),
+    (
+      kind: WidgetLineKind.more,
+      text: l10n.homeWidgetMore(lines.length - (max - 1)),
+    ),
   ];
 }
 
@@ -123,6 +136,8 @@ class HomeWidgetSync extends _$HomeWidgetSync {
   }) => HomeWidgetSnapshot(
     date: today,
     todayTitle: DateFormat.MMMMEEEEd(l10n.localeName).format(today),
+    todayWeekday: DateFormat.EEEE(l10n.localeName).format(today),
+    todayMonth: DateFormat.MMMM(l10n.localeName).format(today),
     todayLines: todayWidgetLines(
       l10n,
       today: today,

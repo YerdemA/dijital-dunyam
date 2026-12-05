@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget colors (the "Sakin" style of the app, light). -->
+<!-- Home screen widget colors, light (the "Sakin" style and its module
+     accents, lib/core/theme/app_palette.dart). -->
 <resources>
-    <color name="widget_background">#FFF6F7F9</color>
+    <color name="widget_bg_start">#FFFFFFFF</color>
+    <color name="widget_bg_today_end">#FFE9EFF7</color>
+    <color name="widget_bg_routines_end">#FFE7F2EB</color>
+    <color name="widget_stroke">#1F5B6B7F</color>
+    <color name="widget_row">#B3FFFFFF</color>
     <color name="widget_text">#FF22252B</color>
     <color name="widget_text_muted">#FF676B73</color>
     <color name="widget_accent">#FF5B6B7F</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+    <color name="widget_notes">#FFB08A2E</color>
+    <color name="widget_event">#FF3F6FB0</color>
+    <color name="widget_birthday">#FFB0506A</color>
+    <color name="widget_task">#FFC06A32</color>
+    <color name="widget_routine">#FF3E8A5C</color>
+    <color name="widget_routine_track">#263E8A5C</color>
 </resources>

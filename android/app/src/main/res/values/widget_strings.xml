@@ -6,4 +6,6 @@
     <string name="widget_today_description">Bugünün etkinlikleri, doğum günleri ve görevleri; yeni not düğmesi</string>
     <string name="widget_routines_label">Şebbo · Rutinler</string>
     <string name="widget_routines_description">Bugünün rutinlerini buradan işaretleyin</string>
+    <!-- Brand line on the widgets (a name, not translated). -->
+    <string name="widget_brand" translatable="false">ŞEBBO</string>
 </resources>

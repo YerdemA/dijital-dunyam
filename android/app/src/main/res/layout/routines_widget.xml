@@ -1,35 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- "Rutinler" widget: brand line with today's count, a progress bar, then
+     one tappable card per routine (RoutinesWidgetProvider.kt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
+    android:background="@drawable/widget_bg_routines"
     android:orientation="vertical"
     android:padding="12dp">
 
-    <TextView
-        android:id="@+id/routines_title"
+    <LinearLayout
+        android:id="@+id/routines_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingBottom="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/widget_accent"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:layout_height="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@string/widget_brand"
+            android:src="@drawable/widget_brand" />
+
+        <TextView
+            android:id="@+id/routines_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/routines_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_chip_routine"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:textColor="@color/widget_routine"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/routines_progress"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1"
+        android:progress="0"
+        android:progressDrawable="@drawable/widget_progress"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/routine_row0"
         android:layout_width="match_parent"
         android:layout_height="44dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="12dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/routine_check0"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="10dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/widget_ic_circle" />
 
         <TextView
@@ -48,21 +95,26 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textColor="@color/widget_text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
     <LinearLayout
         android:id="@+id/routine_row1"
         android:layout_width="match_parent"
         android:layout_height="44dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="12dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/routine_check1"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="10dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/widget_ic_circle" />
 
         <TextView
@@ -81,21 +133,26 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textColor="@color/widget_text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
     <LinearLayout
         android:id="@+id/routine_row2"
         android:layout_width="match_parent"
         android:layout_height="44dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="12dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/routine_check2"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="10dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/widget_ic_circle" />
 
         <TextView
@@ -114,21 +171,26 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textColor="@color/widget_text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
     <LinearLayout
         android:id="@+id/routine_row3"
         android:layout_width="match_parent"
         android:layout_height="44dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="12dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/routine_check3"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="10dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/widget_ic_circle" />
 
         <TextView
@@ -147,14 +209,14 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textColor="@color/widget_text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/routines_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="4dp"
+        android:paddingTop="6dp"
         android:textColor="@color/widget_text_muted"
         android:textSize="14sp" />
 </LinearLayout>

@@ -76,8 +76,10 @@ void main() {
   test('data keys and toggle links round trip', () {
     final snapshot = HomeWidgetSnapshot(
       date: today,
-      todayTitle: 'Çarşamba',
-      todayLines: const ['14:00 · Dişçi'],
+      todayTitle: '2 Aralık Çarşamba',
+      todayWeekday: 'Çarşamba',
+      todayMonth: 'Aralık',
+      todayLines: const [(kind: WidgetLineKind.event, text: '14:00 · Dişçi')],
       todayEmpty: 'boş',
       routinesTitle: 'Rutinler',
       routinesEmpty: 'yok',
@@ -95,7 +97,11 @@ void main() {
     expect(data['date'], '2026-12-02');
     expect(data['today.count'], 1);
     expect(data['today.line0'], '14:00 · Dişçi');
+    expect(data['today.line0.kind'], 'event');
     expect(data['today.line3'], '');
+    expect(data['today.day'], '2');
+    expect(data['today.weekday'], 'Çarşamba');
+    expect(data['routines.done'], 0);
     expect(data['routines.count'], 1);
     expect(data['routine0.progress'], '1/2');
     expect(data['routine0.done'], false);
@@ -166,9 +172,9 @@ void main() {
       tasks: [task('Fatura', today), task('Sonra', DateTime.utc(2026, 12, 9))],
     );
     expect(lines, [
-      '14:00 – 15:00 · Dişçi',
-      l10n.homeWidgetBirthday('Ayşe'),
-      'Fatura',
+      (kind: WidgetLineKind.event, text: '14:00 – 15:00 · Dişçi'),
+      (kind: WidgetLineKind.birthday, text: l10n.homeWidgetBirthday('Ayşe')),
+      (kind: WidgetLineKind.task, text: 'Fatura'),
     ]);
     final many = todayWidgetLines(
       l10n,
@@ -178,7 +184,11 @@ void main() {
       people: const [],
       tasks: [for (var i = 0; i < 6; i++) task('T$i', today)],
     );
-    expect(many, ['T0', 'T1', 'T2', l10n.homeWidgetMore(3)]);
+    expect(
+      [for (final l in many) l.text],
+      ['T0', 'T1', 'T2', l10n.homeWidgetMore(3)],
+    );
+    expect(many.last.kind, WidgetLineKind.more);
   });
 
   final now = DateTime.utc(2026, 12, 2, 10);
@@ -207,10 +217,11 @@ void main() {
       }
       final snapshot = deps.homeWidgets.published.last;
       expect(snapshot.date, today);
-      expect(snapshot.todayLines, [
-        '14:00 – 15:00 · Dişçi',
-        l10n.homeWidgetBirthday('Ayşe'),
-      ]);
+      expect(
+        [for (final l in snapshot.todayLines) l.text],
+        ['14:00 – 15:00 · Dişçi', l10n.homeWidgetBirthday('Ayşe')],
+      );
+      expect(snapshot.todayWeekday, 'Çarşamba');
       expect(snapshot.routines.single.name, 'Su iç');
       expect(snapshot.routinesTitle, l10n.homeWidgetRoutinesTitle);
     });
