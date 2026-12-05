@@ -30,11 +30,11 @@ npx supabase db push --remote            # apply
 npx supabase db lint --remote
 ```
 
-RLS and quota checks (`tests/rls.test.sql`, pgTAP; one transaction that is
-rolled back, its two test users are never committed):
+RLS and quota checks (`tests/rls_check.sql`; one block that always ends in an
+error, so its two test users and their rows are rolled back; no Docker):
 
 ```bash
-npx supabase test db --remote --yes
+npx supabase db query --remote --yes -f supabase/tests/rls_check.sql
 ```
 
 Limits (`migrations/20261205150000_quotas_realtime.sql`): 100 000 rows and
