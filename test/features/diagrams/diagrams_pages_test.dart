@@ -245,6 +245,46 @@ void main() {
     expect((a.width, a.height), (208.0, 128.0));
   });
 
+  testWidgets('pinch zoom never moves the boxes under the fingers', (
+    tester,
+  ) async {
+    final (_, repo, d) = await openEditor(tester);
+    final startScale = painter(tester).scale;
+
+    // First finger on box a, second on box b; spread, then lift the second
+    // finger first and keep moving the first one.
+    final f1 = await tester.startGesture(
+      at(tester, centerOf(two.nodes.first)),
+      pointer: 1,
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    await f1.moveBy(const Offset(4, 0));
+    final f2 = await tester.startGesture(
+      at(tester, centerOf(two.nodes.last)),
+      pointer: 2,
+    );
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await f1.moveBy(const Offset(-10, -10));
+      await f2.moveBy(const Offset(10, 10));
+      await tester.pump();
+    }
+    await f2.up();
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await f1.moveBy(const Offset(15, 5));
+      await tester.pump();
+    }
+    await f1.up();
+    await tester.pumpAndSettle();
+    await saved(tester);
+
+    expect(painter(tester).scale, greaterThan(startScale));
+    final doc = (await tester.runAsync(() => repo.getDiagram(d.id)))!.doc;
+    expect((doc.node('a')!.x, doc.node('a')!.y), (0.0, 0.0));
+    expect((doc.node('b')!.x, doc.node('b')!.y), (320.0, 160.0));
+  });
+
   testWidgets('connect: drag the dot, or "Bağla" and tap a box', (
     tester,
   ) async {

@@ -180,6 +180,15 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
   /// Where the last pointer went down: a drag starts there, not where it
   /// was recognized (after the touch slop).
   Offset? _downAt;
+
+  /// Pointers touching the canvas now (updated before the gesture
+  /// recognizer sees the same event).
+  final Set<int> _pointers = {};
+
+  /// A second finger touched during this gesture: until every finger is
+  /// up, one finger only pans. Otherwise lifting one finger of a pinch
+  /// would grab the box under the other one and move it.
+  bool _pinched = false;
   Timer? _saveTimer;
 
   /// Copied boxes (Ctrl + C) and the document they come from.
@@ -376,9 +385,25 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
     if (node != null) _toggle(node.id);
   }
 
+  void _onPointerDown(PointerDownEvent e) {
+    _pointers.add(e.pointer);
+    if (_pointers.length > 1) _pinched = true;
+    _downAt = e.localPosition;
+  }
+
+  void _onPointerGone(PointerEvent e) {
+    _pointers.remove(e.pointer);
+    if (_pointers.isEmpty) _pinched = false;
+  }
+
   void _onScaleStart(ScaleStartDetails d) {
     if (d.pointerCount > 1) {
       _drag = _PinchDrag(_scale, _toCanvas(d.localFocalPoint));
+      return;
+    }
+    if (_pinched) {
+      // A finger left a pinch: the remaining one pans from where it is.
+      _drag = _PanDrag(_pan, d.localFocalPoint);
       return;
     }
     final start = _downAt ?? d.localFocalPoint;
@@ -469,6 +494,8 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
       _preview = null;
       _connectTo = null;
     });
+    // A second finger came down: a pinch starts, the edit is dropped.
+    if (_pointers.length > 1) return;
     switch (drag) {
       case _MoveDrag(:final ids) when preview != null:
         _commit(preview.snapNodes(ids));
@@ -962,7 +989,9 @@ class _DiagramEditorPageState extends ConsumerState<DiagramEditorPage> {
         }
         return Listener(
           onPointerSignal: _onPointerSignal,
-          onPointerDown: (e) => _downAt = e.localPosition,
+          onPointerDown: _onPointerDown,
+          onPointerUp: _onPointerGone,
+          onPointerCancel: _onPointerGone,
           child: GestureDetector(
             key: DiagramEditorPage.canvasKey,
             behavior: HitTestBehavior.opaque,
