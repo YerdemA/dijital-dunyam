@@ -12,6 +12,7 @@ abstract final class ReleaseNotes {
   static const AppVersion firstWithoutNotes = AppVersion(0, 1, 1);
 
   static List<ReleaseNote> all(AppLocalizations l10n) => [
+    (version: const AppVersion(0, 2, 1), items: l10n.whatsNew021.split('|')),
     (version: const AppVersion(0, 2, 0), items: l10n.whatsNew020.split('|')),
   ];
 

@@ -18,13 +18,17 @@ void main() {
     expect(ReleaseNotes.upTo(l10n, const AppVersion(0, 1, 1)), isEmpty);
     expect(ReleaseNotes.upTo(l10n, v020).single.version, v020);
     expect(ReleaseNotes.unseen(l10n, seen: v020, current: v020), isEmpty);
+    const v021 = AppVersion(0, 2, 1);
+    final fromStart = ReleaseNotes.unseen(
+      l10n,
+      seen: ReleaseNotes.firstWithoutNotes,
+      current: v021,
+    );
+    expect([for (final n in fromStart) n.version], [v021, v020]);
+    expect(fromStart.last.items, hasLength(greaterThan(3)));
     expect(
-      ReleaseNotes.unseen(
-        l10n,
-        seen: ReleaseNotes.firstWithoutNotes,
-        current: const AppVersion(0, 2, 1),
-      ).single.items,
-      hasLength(greaterThan(3)),
+      ReleaseNotes.unseen(l10n, seen: v020, current: v021).single.version,
+      v021,
     );
   });
 
