@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/core/cloud/cloud_providers.dart';
 import 'package:dijital_dunyam/core/notifications/background/background_refresh.dart';
 import 'package:dijital_dunyam/core/platform/window_setup.dart';
 import 'package:dijital_dunyam/core/theme/font_licenses.dart';
+import 'package:dijital_dunyam/core/utils/release_logs.dart';
 import 'package:dijital_dunyam/core/utils/time_zones.dart';
 import 'package:dijital_dunyam/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
@@ -19,6 +20,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<void> main() async {
+  silenceReleaseLogs();
   WidgetsFlutterBinding.ensureInitialized();
   setUpWindow();
   registerFontLicenses();

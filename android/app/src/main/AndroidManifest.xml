@@ -21,7 +21,8 @@
     <application
         android:label="Şebbo"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -66,8 +67,10 @@
                 android:resource="@xml/routines_widget_info" />
         </receiver>
         <!-- Routine taps on the widget run Dart in the background. -->
+        <!-- Not exported: only the app's own widget PendingIntents reach it, so
+             other apps cannot tick routines (Faz 13.2). -->
         <receiver android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
             </intent-filter>

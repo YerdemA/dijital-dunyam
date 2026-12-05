@@ -1,6 +1,7 @@
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/reminders/data/drift_reminder_repository.dart';
+import 'package:dijital_dunyam/core/utils/release_logs.dart';
 import 'package:dijital_dunyam/features/birthdays/data/drift_person_repository.dart';
 import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
 import 'package:dijital_dunyam/features/home_widgets/data/home_widget_background.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 Future<void> onBackgroundNotificationResponse(
   NotificationResponse response,
 ) async {
+  silenceReleaseLogs();
   final action = response.actionId;
   if (action == null) return;
   final db = AppDatabase();

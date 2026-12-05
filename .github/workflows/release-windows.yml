@@ -15,9 +15,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
           # Keep in sync with ci.yml and the local toolchain.
@@ -51,7 +51,9 @@ jobs:
           flutter pub get
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs
-          flutter build windows --release --dart-define-from-file=env.json
+          # Obfuscated, with the symbols kept apart (Faz 13.2): stack traces
+          # can still be read with `flutter symbolize`.
+          flutter build windows --release --dart-define-from-file=env.json --obfuscate --split-debug-info=build/symbols
 
       # App-local Visual C++ runtime, so PCs without the redistributable work.
       - name: Bundle VC++ runtime
@@ -79,14 +81,29 @@ jobs:
             "/DOutputDir=$PWD\build\installer" windows\installer\sebbo.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
 
-      - uses: actions/upload-artifact@v4
+      # SHA-256 of every file, published with them, to check a download.
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem build\installer -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding ascii build\installer\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sebbo-windows-${{ steps.version.outputs.version }}
           path: build/installer/*
 
+      # Debug symbols for reading obfuscated stack traces; not published.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sebbo-windows-symbols-${{ steps.version.outputs.version }}
+          path: build/symbols/
+          retention-days: 90
+
       - name: GitHub release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           name: Şebbo ${{ steps.version.outputs.version }} (Windows)
           files: build/installer/*
@@ -97,5 +114,7 @@ jobs:
             - **Sebbo-Tasinabilir-${{ steps.version.outputs.version }}.zip**: kurulumsuz; klasörü açıp `dijital_dunyam.exe` dosyasını çalıştır.
 
             İlk açılışta Windows "Windows bilgisayarınızı korudu" uyarısı gösterebilir: **Ek bilgi > Yine de çalıştır**. Uygulama henüz imzalı değil.
+
+            İndirdiğin dosyayı **SHA256SUMS.txt** ile doğrulayabilirsin: PowerShell'de `Get-FileHash <dosya>`.
 
             Verilerin `%APPDATA%\com.yerdema\dijital_dunyam` klasöründe durur; güncelleme ve kaldırma onları silmez.

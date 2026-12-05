@@ -2,6 +2,7 @@ import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
 import 'package:dijital_dunyam/core/reminders/data/drift_reminder_repository.dart';
+import 'package:dijital_dunyam/core/utils/release_logs.dart';
 import 'package:dijital_dunyam/features/birthdays/data/drift_person_repository.dart';
 import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
 import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
@@ -28,6 +29,7 @@ Future<void> registerBackgroundRefresh() async {
 
 @pragma('vm:entry-point')
 void backgroundCallbackDispatcher() {
+  silenceReleaseLogs();
   Workmanager().executeTask((task, inputData) async {
     if (task != _refreshTask) return true;
     final db = AppDatabase();
