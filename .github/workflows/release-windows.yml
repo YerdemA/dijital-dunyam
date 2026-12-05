@@ -103,7 +103,7 @@ jobs:
 
       - name: GitHub release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: Şebbo ${{ steps.version.outputs.version }} (Windows)
           files: build/installer/*
