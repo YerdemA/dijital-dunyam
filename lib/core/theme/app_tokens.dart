@@ -33,6 +33,9 @@ abstract final class AppSizes {
   static const double iconLg = 32;
   static const double emptyStateIcon = 64;
 
+  /// Backdrop circle behind the empty-state icon.
+  static const double emptyStateBackdrop = 120;
+
   /// Max width for readable centered content (e.g. empty states).
   static const double readableMaxWidth = 420;
 

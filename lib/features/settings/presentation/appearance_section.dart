@@ -214,19 +214,26 @@ class _Miniature extends StatelessWidget {
                   color: scheme.onSurface,
                 ),
               ),
-              // Wraps instead of overflowing on very narrow screens.
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final c in [
-                    colors.notes,
-                    colors.calendar,
-                    colors.routines,
-                  ])
-                    _Dot(color: c),
-                  _Dot(color: scheme.primary, wide: true),
-                ],
+              // A card as the style draws it (outlined, raised or framed).
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  // Wraps instead of overflowing on very narrow screens.
+                  child: Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final c in [
+                        colors.notes,
+                        colors.calendar,
+                        colors.routines,
+                      ])
+                        _Dot(color: c),
+                      _Dot(color: scheme.primary, wide: true),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

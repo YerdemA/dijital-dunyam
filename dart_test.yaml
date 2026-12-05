@@ -1,0 +1,4 @@
+tags:
+  # Screenshot comparisons: rendered on Windows; text rasterizes differently
+  # on other systems, so CI (Linux) skips them (`--exclude-tags golden`).
+  golden:

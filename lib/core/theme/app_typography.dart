@@ -21,6 +21,9 @@ abstract final class AppTypography {
     'Courier New',
   ];
 
+  /// Letter spacing of luxe labels and buttons: a refined, tracked look.
+  static const double luxeTracking = 0.6;
+
   /// Font family of a style.
   static String fontFamilyOf(AppThemeStyle style) => switch (style) {
     AppThemeStyle.calm => inter,
@@ -36,12 +39,21 @@ abstract final class AppTypography {
         // Luxe: lighter, slightly tracked-out large headings.
         ? const TextStyle(fontWeight: FontWeight.w300, letterSpacing: 0.2)
         : const TextStyle(fontWeight: FontWeight.w600);
+    // Titles: warm is rounder and bolder, luxe light and airy.
+    final titleWeight = switch (style) {
+      AppThemeStyle.calm => FontWeight.w600,
+      AppThemeStyle.warm => FontWeight.w700,
+      AppThemeStyle.luxe => FontWeight.w500,
+    };
+    final labelTracking = style == AppThemeStyle.luxe ? luxeTracking : null;
     return themed.copyWith(
       headlineLarge: themed.headlineLarge?.merge(display),
       headlineMedium: themed.headlineMedium?.merge(display),
       headlineSmall: themed.headlineSmall?.merge(display),
-      titleLarge: themed.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-      titleMedium: themed.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      titleLarge: themed.titleLarge?.copyWith(fontWeight: titleWeight),
+      titleMedium: themed.titleMedium?.copyWith(fontWeight: titleWeight),
+      labelLarge: themed.labelLarge?.copyWith(letterSpacing: labelTracking),
+      labelMedium: themed.labelMedium?.copyWith(letterSpacing: labelTracking),
     );
   }
 }

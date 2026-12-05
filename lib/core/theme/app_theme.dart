@@ -1,6 +1,7 @@
 import 'package:dijital_dunyam/core/theme/app_colors.dart';
 import 'package:dijital_dunyam/core/theme/app_palette.dart';
 import 'package:dijital_dunyam/core/theme/app_shapes.dart';
+import 'package:dijital_dunyam/core/theme/app_surfaces.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/app_typography.dart';
@@ -43,6 +44,8 @@ abstract final class AppTheme {
     final palette = paletteOf(style);
     final appColors = AppColors.from(palette, brightness);
     final shapes = AppShapes.of(style);
+    final surfaces = AppSurfaces.of(style);
+    final isDark = brightness == Brightness.dark;
     final scheme = readable(
       ColorScheme.fromSeed(
         seedColor: palette.seed,
@@ -57,11 +60,78 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontFamilyOf(style),
     );
 
+    // Buttons, chips and the navigation indicator: warm is pill-shaped,
+    // luxe crisp, calm in between.
+    final control = switch (style) {
+      AppThemeStyle.warm => const StadiumBorder(),
+      AppThemeStyle.calm => RoundedRectangleBorder(borderRadius: shapes.mdAll),
+      AppThemeStyle.luxe => RoundedRectangleBorder(borderRadius: shapes.smAll),
+    };
+    // Text comes from labelLarge (tracked out in luxe).
+    final buttonStyle = ButtonStyle(shape: WidgetStatePropertyAll(control));
+    final card = switch (surfaces.card) {
+      CardSurface.outlined => CardThemeData(
+        elevation: 0,
+        color: isDark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: shapes.mdAll,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      CardSurface.raised => CardThemeData(
+        elevation: surfaces.cardElevation,
+        color: isDark ? scheme.surfaceContainer : scheme.surfaceContainerLowest,
+        shadowColor: scheme.shadow.withValues(alpha: isDark ? 0.6 : 0.25),
+        shape: RoundedRectangleBorder(borderRadius: shapes.mdAll),
+      ),
+      CardSurface.framed => CardThemeData(
+        elevation: 0,
+        color: isDark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: shapes.mdAll,
+          side: BorderSide(
+            color: scheme.primary.withValues(alpha: surfaces.frameAlpha),
+          ),
+        ),
+      ),
+    };
+    final transition = switch (style) {
+      AppThemeStyle.calm => const FadeForwardsPageTransitionsBuilder(),
+      AppThemeStyle.warm => const ZoomPageTransitionsBuilder(),
+      AppThemeStyle.luxe => const FadeUpwardsPageTransitionsBuilder(),
+    };
+
     return base.copyWith(
       scaffoldBackgroundColor: appColors.background,
       canvasColor: appColors.background,
       textTheme: AppTypography.apply(base.textTheme, style),
-      extensions: <ThemeExtension<dynamic>>[appColors, shapes],
+      extensions: <ThemeExtension<dynamic>>[appColors, shapes, surfaces],
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          // Apple platforms keep their native swipe-back transition.
+          ...const PageTransitionsTheme().builders,
+          TargetPlatform.android: transition,
+          TargetPlatform.windows: transition,
+          TargetPlatform.linux: transition,
+        },
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
+      textButtonTheme: TextButtonThemeData(style: buttonStyle),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(shape: WidgetStatePropertyAll(control)),
+      ),
+      chipTheme: ChipThemeData(shape: control),
+      dividerTheme: DividerThemeData(
+        color: style == AppThemeStyle.luxe
+            ? scheme.primary.withValues(alpha: surfaces.frameAlpha)
+            : scheme.outlineVariant,
+        thickness: AppSizes.hairline,
+      ),
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
@@ -73,10 +143,12 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surfaceContainer,
         indicatorColor: scheme.secondaryContainer,
+        indicatorShape: control,
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: appColors.background,
         indicatorColor: scheme.secondaryContainer,
+        indicatorShape: control,
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primaryContainer,
@@ -89,10 +161,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(shapes.lg)),
         ),
       ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: shapes.mdAll),
-      ),
+      cardTheme: card,
       dialogTheme: DialogThemeData(
         shape: RoundedRectangleBorder(borderRadius: shapes.lgAll),
       ),

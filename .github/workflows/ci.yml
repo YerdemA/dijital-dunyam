@@ -44,4 +44,5 @@ jobs:
         run: flutter analyze --fatal-infos
 
       - name: Test
-        run: flutter test
+        # Screenshot tests are rendered on Windows (test/goldens).
+        run: flutter test --exclude-tags golden

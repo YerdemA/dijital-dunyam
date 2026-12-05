@@ -1,5 +1,6 @@
 import 'package:dijital_dunyam/core/theme/app_colors.dart';
 import 'package:dijital_dunyam/core/theme/app_shapes.dart';
+import 'package:dijital_dunyam/core/theme/app_surfaces.dart';
 import 'package:dijital_dunyam/core/theme/app_theme.dart';
 import 'package:dijital_dunyam/core/theme/app_theme_style.dart';
 import 'package:dijital_dunyam/core/theme/app_typography.dart';
@@ -124,5 +125,71 @@ void main() {
         );
       }
     }
+  });
+
+  test('every style meets WCAG AA on its canvas and cards', () {
+    for (final style in AppThemeStyle.values) {
+      for (final brightness in Brightness.values) {
+        final theme = AppTheme.of(style, brightness);
+        final s = theme.colorScheme;
+        final colors = theme.extension<AppColors>()!;
+        final card = theme.cardTheme.color!;
+        final where = '${style.name} ${brightness.name}';
+        for (final bg in [colors.background, card]) {
+          // Body text 4.5:1, secondary text too.
+          expect(
+            AppTheme.contrast(bg, s.onSurface),
+            greaterThanOrEqualTo(4.5),
+            reason: '$where text',
+          );
+          expect(
+            AppTheme.contrast(bg, s.onSurfaceVariant),
+            greaterThanOrEqualTo(4.5),
+            reason: '$where secondary text',
+          );
+          // Accents are icons and marks: 3:1 for graphics.
+          for (final accent in [
+            colors.notes,
+            colors.lists,
+            colors.calendar,
+            colors.birthdays,
+            colors.routines,
+            colors.tables,
+            colors.tasks,
+            colors.diagrams,
+            s.primary,
+          ]) {
+            expect(
+              AppTheme.contrast(bg, accent),
+              greaterThanOrEqualTo(3),
+              reason: '$where accent $accent',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('styles have their own surfaces, controls and motion', () {
+    final themes = [
+      for (final style in AppThemeStyle.values)
+        AppTheme.of(style, Brightness.light),
+    ];
+    expect({
+      for (final t in themes) t.extension<AppSurfaces>()!.card,
+    }, hasLength(3));
+    expect({
+      for (final t in themes) t.extension<AppSurfaces>()!.empty,
+    }, hasLength(3));
+    expect({
+      for (final t in themes) t.navigationBarTheme.indicatorShape,
+    }, hasLength(3));
+    expect({
+      for (final t in themes)
+        t.pageTransitionsTheme.builders[TargetPlatform.android].runtimeType,
+    }, hasLength(3));
+    expect({
+      for (final t in themes) t.textTheme.titleMedium!.fontWeight,
+    }, hasLength(3));
   });
 }

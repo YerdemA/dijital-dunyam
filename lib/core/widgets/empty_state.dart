@@ -1,3 +1,4 @@
+import 'package:dijital_dunyam/core/theme/app_surfaces.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,10 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: AppSizes.emptyStateIcon, color: accent),
+              _Backdrop(
+                accent: accent,
+                child: Icon(icon, size: AppSizes.emptyStateIcon, color: accent),
+              ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 message,
@@ -77,6 +81,44 @@ class EmptyState extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The style's decoration behind the empty-state icon (`AppSurfaces`).
+class _Backdrop extends StatelessWidget {
+  const new({required this.accent, required this.child});
+
+  final Color accent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final surfaces = context.surfaces;
+    final tint = accent.withValues(alpha: surfaces.emptyAlpha);
+    final ring = Border.all(color: tint);
+    final decoration = switch (surfaces.empty) {
+      EmptyBackdrop.ring => BoxDecoration(shape: BoxShape.circle, border: ring),
+      EmptyBackdrop.blob => BoxDecoration(shape: BoxShape.circle, color: tint),
+      EmptyBackdrop.doubleRing => BoxDecoration(
+        shape: BoxShape.circle,
+        border: ring,
+      ),
+    };
+    final inner = surfaces.empty == EmptyBackdrop.doubleRing
+        ? Container(
+            margin: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: ring),
+            child: child,
+          )
+        : Center(child: child);
+    return ExcludeSemantics(
+      child: Container(
+        width: AppSizes.emptyStateBackdrop,
+        height: AppSizes.emptyStateBackdrop,
+        decoration: decoration,
+        child: inner,
       ),
     );
   }
