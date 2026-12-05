@@ -28,6 +28,7 @@ import 'package:dijital_dunyam/features/tasks/presentation/task_form_page.dart';
 import 'package:dijital_dunyam/features/tasks/presentation/tasks_page.dart';
 import 'package:dijital_dunyam/features/today/presentation/today_page.dart';
 import 'package:dijital_dunyam/features/update/presentation/update_widgets.dart';
+import 'package:dijital_dunyam/features/whats_new/presentation/whats_new.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -63,7 +64,9 @@ GoRouter appRouter(Ref ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => UpdateNotice(
-          child: AdaptiveScaffold(navigationShell: navigationShell),
+          child: WhatsNewNotice(
+            child: AdaptiveScaffold(navigationShell: navigationShell),
+          ),
         ),
         branches: [
           _branch(AppRoutes.today, const TodayPage()),
@@ -248,6 +251,11 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.holidays,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const HolidaysPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.whatsNew,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const WhatsNewPage(),
       ),
       GoRoute(
         path: AppRoutes.privacy,

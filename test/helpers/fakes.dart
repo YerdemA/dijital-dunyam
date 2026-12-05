@@ -235,6 +235,14 @@ class InMemorySettingsRepository implements SettingsRepository {
   @override
   Future<void> saveCalendarMode(String mode) async => calendarMode = mode;
 
+  String? seenVersion;
+
+  @override
+  Future<String?> loadSeenVersion() async => seenVersion;
+
+  @override
+  Future<void> saveSeenVersion(String version) async => seenVersion = version;
+
   String? language;
 
   @override

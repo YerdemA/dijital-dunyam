@@ -292,21 +292,39 @@ class _NotesGrid extends StatelessWidget {
       ),
     );
 
-    Widget grid(List<Note> list) => _Masonry(
-      children: [
-        for (final note in list)
-          NoteCard(
-            key: NotesPage.cardKey(note.id),
-            note: note,
-            tagNames: tagNames,
-            onTap: () => onOpen(note.id),
-            onMenu: (position) => unawaited(onMenu(note, position)),
-          ),
-      ],
+    Widget card(Note note) => NoteCard(
+      key: NotesPage.cardKey(note.id),
+      note: note,
+      tagNames: tagNames,
+      onTap: () => onOpen(note.id),
+      onMenu: (position) => unawaited(onMenu(note, position)),
     );
 
+    // Blocks of masonry built lazily: thousands of notes open fast.
+    List<Widget> grid(List<Note> list) => [
+      for (var i = 0; i < list.length; i += _blockSize)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: _Masonry(
+            children: [
+              for (final note in list.skip(i).take(_blockSize)) card(note),
+            ],
+          ),
+        ),
+    ];
+
+    final children = <Widget>[
+      if (pinned.isNotEmpty) ...[
+        header(l10n.notesPinnedHeader),
+        ...grid(pinned),
+        if (others.isNotEmpty) header(l10n.notesOthersHeader),
+      ] else
+        const SizedBox(height: AppSpacing.sm),
+      ...grid(others),
+    ];
+
     return Scrollbar(
-      child: SingleChildScrollView(
+      child: ListView.builder(
         // Room for the shell's floating "+" button.
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -314,21 +332,14 @@ class _NotesGrid extends StatelessWidget {
           AppSpacing.lg,
           AppSpacing.xxxl * 2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (pinned.isNotEmpty) ...[
-              header(l10n.notesPinnedHeader),
-              grid(pinned),
-              if (others.isNotEmpty) header(l10n.notesOthersHeader),
-            ] else
-              const SizedBox(height: AppSpacing.sm),
-            if (others.isNotEmpty) grid(others),
-          ],
-        ),
+        itemCount: children.length,
+        itemBuilder: (context, i) => children[i],
       ),
     );
   }
+
+  /// Notes per lazily built block.
+  static const int _blockSize = 24;
 }
 
 /// Columns of cards, filled left to right so reading order is kept.

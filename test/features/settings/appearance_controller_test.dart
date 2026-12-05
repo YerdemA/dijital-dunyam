@@ -41,6 +41,12 @@ class _FailingSettingsRepository implements SettingsRepository {
   Future<String?> loadCalendarMode() => throw StateError('db');
 
   @override
+  Future<String?> loadSeenVersion() => throw StateError('db');
+
+  @override
+  Future<void> saveSeenVersion(String version) => throw StateError('db');
+
+  @override
   Future<String?> loadLanguage() => throw StateError('db');
 
   @override

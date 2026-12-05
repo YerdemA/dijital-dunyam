@@ -30,6 +30,7 @@ class SettingsPage extends ConsumerWidget {
   const new({super.key});
 
   static const ValueKey<String> privacyKey = ValueKey('settings.privacy');
+  static const ValueKey<String> whatsNewKey = ValueKey('settings.whatsNew');
 
   static const ValueKey<String> testButtonKey = ValueKey(
     'testNotificationButton',
@@ -77,6 +78,14 @@ class SettingsPage extends ConsumerWidget {
               subtitle: Text(l10n.privacyPolicySubtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.privacy),
+            ),
+            ListTile(
+              key: whatsNewKey,
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(l10n.whatsNewTitle),
+              subtitle: Text(l10n.whatsNewSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.whatsNew),
             ),
             const FeedbackTiles(),
             const AppVersionTile(),

@@ -1,4 +1,33 @@
 {
+  "whatsNewTitle": "Yenilikler",
+  "@whatsNewTitle": {
+    "description": "Page / sheet title and settings tile."
+  },
+  "whatsNewSubtitle": "Son sürümlerde gelenler",
+  "@whatsNewSubtitle": {
+    "description": "Settings tile subtitle."
+  },
+  "whatsNewVersion": "Sürüm {version}",
+  "@whatsNewVersion": {
+    "description": "Heading of one release.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewClose": "Tamam",
+  "@whatsNewClose": {
+    "description": "Sheet button."
+  },
+  "whatsNewAll": "Tümünü gör",
+  "@whatsNewAll": {
+    "description": "Sheet button: open the full list."
+  },
+  "whatsNew020": "Görevler: son tarih, öncelik, tekrar ve hatırlatma|Şemalar: kutular ve oklarla plan, zihin haritası, soy ağacı, akış ve UML; PNG, SVG, PDF ve sunum|Tablolarda onay kutusu, etiket, tarih, birleştirme, hazır şablonlar, PDF ve yazdırma|Takvimde hafta ve gün görünümü, resmi tatiller ve dini günler, .ics içe/dışa aktarma|Notlarda biçimlendirme ve görseller; doğum günlerini rehberden alma|Uygulama kilidi: PIN, parmak izi veya Windows Hello|Android ana ekran widget'ları: Bugün ve rutinler|Windows'ta bildirim alanı ve Windows açılınca başlama|İngilizce dil seçeneği",
+  "@whatsNew020": {
+    "description": "Release notes of 0.2.0; items separated by |."
+  },
   "languageLabel": "Dil · Language",
   "@languageLabel": {
     "description": "Settings tile (both languages so anyone finds it)."

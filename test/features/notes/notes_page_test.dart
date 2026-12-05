@@ -389,6 +389,13 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.byType(NoteCard), findsWidgets);
+      // The list is built lazily: the last card appears when scrolled to.
+      await tester.scrollUntilVisible(
+        find.text(l10n.noteChecklistMore(3)),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(tester.takeException(), isNull);
       expect(find.text(l10n.noteChecklistMore(3)), findsOneWidget);
     });
   }

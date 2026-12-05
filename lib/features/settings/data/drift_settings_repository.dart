@@ -18,6 +18,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String religiousDaysKey = 'holidays.religious';
   static const String calendarModeKey = 'calendar.mode';
   static const String languageKey = 'app.language';
+  static const String seenVersionKey = 'whatsNew.seen';
 
   /// The app lock as one JSON value (device only: app settings are not
   /// synced or backed up).
@@ -99,6 +100,18 @@ class DriftSettingsRepository implements SettingsRepository {
       .into(_db.appSettings)
       .insertOnConflictUpdate(
         AppSettingsCompanion.insert(name: calendarModeKey, value: mode),
+      );
+
+  @override
+  Future<String?> loadSeenVersion() async => (await (_db.select(
+    _db.appSettings,
+  )..where((s) => s.name.equals(seenVersionKey))).getSingleOrNull())?.value;
+
+  @override
+  Future<void> saveSeenVersion(String version) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(name: seenVersionKey, value: version),
       );
 
   @override

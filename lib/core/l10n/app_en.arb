@@ -941,5 +941,11 @@
   "languageLabel": "Dil · Language",
   "languageSystem": "Device language",
   "languageTurkish": "Türkçe",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "whatsNewTitle": "What's new",
+  "whatsNewSubtitle": "What came in recent versions",
+  "whatsNewVersion": "Version {version}",
+  "whatsNewClose": "OK",
+  "whatsNewAll": "See all",
+  "whatsNew020": "Tasks: due dates, priorities, repeats and reminders|Diagrams: plans with boxes and arrows, mind maps, family trees, flowcharts and UML; PNG, SVG, PDF and presenting|Tables with checkboxes, tags, dates, merged cells, ready-made templates, PDF and printing|Week and day views in the calendar, public holidays and religious days, .ics import/export|Formatting and pictures in notes; birthdays from your contacts|App lock: PIN, fingerprint or Windows Hello|Android home screen widgets: Today and routines|Notification area and start with Windows on Windows|English language option"
 }

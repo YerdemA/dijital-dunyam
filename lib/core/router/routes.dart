@@ -12,6 +12,9 @@ abstract final class AppRoutes {
   /// Privacy policy (Settings > Hakkında, sign-up screen).
   static const String privacy = '/privacy';
 
+  /// Release notes ("Yenilikler"; Settings > About).
+  static const String whatsNew = '/whats-new';
+
   /// Upcoming public holidays and religious days (calendar toolbar).
   static const String holidays = '$calendar/holidays';
 

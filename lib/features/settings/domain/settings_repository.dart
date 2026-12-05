@@ -54,6 +54,11 @@ abstract interface class SettingsRepository {
 
   Future<void> saveCalendarMode(String mode);
 
+  /// The last version whose "what's new" notes were shown, or `null`.
+  Future<String?> loadSeenVersion();
+
+  Future<void> saveSeenVersion(String version);
+
   /// The chosen language (`AppLanguage` name), or `null`.
   Future<String?> loadLanguage();
 

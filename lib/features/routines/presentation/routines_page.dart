@@ -244,95 +244,100 @@ class _RoutineCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: GestureDetector(
-        onSecondaryTapDown: (d) => onMenu(d.globalPosition),
-        onLongPressStart: (d) => onMenu(d.globalPosition),
-        child: Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: color.withValues(alpha: 0.15),
-                        foregroundColor: color,
-                        child: Icon(routine.icon.data),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: AppSpacing.xs,
-                          children: [
-                            Text(
-                              routine.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textTheme.titleMedium,
-                            ),
-                            Text(
-                              RoutineLabels.summary(l10n, routine),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                color: muted,
+      // The card opens the routine: screen readers name it (its texts stay
+      // separate nodes next to the check button).
+      child: Semantics(
+        label: routine.name,
+        child: GestureDetector(
+          onSecondaryTapDown: (d) => onMenu(d.globalPosition),
+          onLongPressStart: (d) => onMenu(d.globalPosition),
+          child: Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: color.withValues(alpha: 0.15),
+                          foregroundColor: color,
+                          child: Icon(routine.icon.data),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: AppSpacing.xs,
+                            children: [
+                              Text(
+                                routine.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textTheme.titleMedium,
                               ),
-                            ),
-                            // Wraps with large text instead of overflowing.
-                            Wrap(
-                              spacing: AppSpacing.md,
-                              runSpacing: AppSpacing.xs,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                _WeekDots(week: entry.week, color: color),
-                                if (entry.streak > 0)
-                                  _Streak(count: entry.streak, color: color),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (due && single)
-                        RoutineCheckButton(
-                          key: RoutinesPage.checkKey(
-                            routine.id,
-                            entry.slots.single.slot,
+                              Text(
+                                RoutineLabels.summary(l10n, routine),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textTheme.bodySmall?.copyWith(
+                                  color: muted,
+                                ),
+                              ),
+                              // Wraps with large text instead of overflowing.
+                              Wrap(
+                                spacing: AppSpacing.md,
+                                runSpacing: AppSpacing.xs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  _WeekDots(week: entry.week, color: color),
+                                  if (entry.streak > 0)
+                                    _Streak(count: entry.streak, color: color),
+                                ],
+                              ),
+                            ],
                           ),
-                          name: routine.name,
-                          done: entry.slots.single.done,
-                          color: color,
-                          onChanged: (done) =>
-                              onToggle(entry.slots.single.slot, done: done),
                         ),
-                    ],
-                  ),
-                  if (due && !single)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: AppSpacing.sm,
-                        right: AppSpacing.sm,
-                      ),
-                      child: RoutineSlotChips(
-                        name: routine.name,
-                        slots: entry.slots,
-                        color: color,
-                        keyOf: (slot) =>
-                            RoutinesPage.checkKey(routine.id, slot),
-                        onToggle: onToggle,
-                      ),
+                        if (due && single)
+                          RoutineCheckButton(
+                            key: RoutinesPage.checkKey(
+                              routine.id,
+                              entry.slots.single.slot,
+                            ),
+                            name: routine.name,
+                            done: entry.slots.single.done,
+                            color: color,
+                            onChanged: (done) =>
+                                onToggle(entry.slots.single.slot, done: done),
+                          ),
+                      ],
                     ),
-                ],
+                    if (due && !single)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.sm,
+                          right: AppSpacing.sm,
+                        ),
+                        child: RoutineSlotChips(
+                          name: routine.name,
+                          slots: entry.slots,
+                          color: color,
+                          keyOf: (slot) =>
+                              RoutinesPage.checkKey(routine.id, slot),
+                          onToggle: onToggle,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
