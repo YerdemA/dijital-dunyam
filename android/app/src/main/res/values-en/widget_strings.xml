@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English widget list names and picker preview samples (the system picks
+     them by the device language, not the app's language setting). -->
+<resources>
+    <string name="widget_today_label">Şebbo · Today</string>
+    <string name="widget_today_description">Today\'s events, birthdays and tasks; a new note button</string>
+    <string name="widget_routines_label">Şebbo · Routines</string>
+    <string name="widget_routines_description">Tick off today\'s routines from here</string>
+    <string name="widget_preview_weekday">Friday</string>
+    <string name="widget_preview_month">December</string>
+    <string name="widget_preview_event">09:30 · Team meeting</string>
+    <string name="widget_preview_birthday">Ayşe\'s birthday</string>
+    <string name="widget_preview_task">Pay the bill</string>
+    <string name="widget_preview_routines_title">Today\'s routines</string>
+    <string name="widget_preview_routine_done">Morning walk</string>
+    <string name="widget_preview_routine_water">Drink water</string>
+    <string name="widget_preview_routine_read">Read a book</string>
+</resources>
