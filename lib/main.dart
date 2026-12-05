@@ -32,6 +32,8 @@ Future<void> main() async {
   await container.read(languageControllerProvider.notifier).load();
   // A locked app shows nothing before the lock screen.
   await container.read(appLockControllerProvider.notifier).load();
+  // Android: no app snapshot in recent apps while the lock is on.
+  container.read(appLockRecentsGuardProvider);
   // First launch opens on the introduction (decided before the first frame).
   await container.read(onboardingControllerProvider.notifier).load();
   // Cover images are shown synchronously, so their folder is resolved now.

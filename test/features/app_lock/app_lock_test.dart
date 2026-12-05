@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
 import 'package:dijital_dunyam/features/app_lock/data/biometric_auth.dart';
+import 'package:dijital_dunyam/features/app_lock/data/recents_privacy.dart';
 import 'package:dijital_dunyam/features/app_lock/domain/app_lock.dart';
 import 'package:dijital_dunyam/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:dijital_dunyam/features/settings/data/drift_settings_repository.dart';
@@ -156,6 +157,31 @@ void main() {
     });
   });
 
+  test('recent apps snapshot is hidden while the lock is on', () async {
+    final settings = InMemorySettingsRepository()
+      ..appLock = AppLockSettings(
+        enabled: true,
+        pinHash: PinHasher.hash('1234', rounds: 10),
+      );
+    final privacy = _FakeRecentsPrivacy();
+    final container = ProviderContainer(
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(settings),
+        biometricAuthProvider.overrideWithValue(FakeBiometricAuth()),
+        recentsPrivacyProvider.overrideWithValue(privacy),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(appLockRecentsGuardProvider);
+    expect(privacy.calls, [false], reason: 'not loaded yet: off');
+    final lock = container.read(appLockControllerProvider.notifier);
+    await lock.load();
+    await lock.changePin('5555');
+    await lock.disable();
+    await lock.enable('6666');
+    expect(privacy.calls, [false, true, false, true]);
+  });
+
   test('stored in app settings and read back; damaged value is off', () async {
     final db = inMemoryDatabase();
     addTearDown(db.close);
@@ -181,4 +207,11 @@ void main() {
         );
     expect(await repo.loadAppLock(), AppLockSettings.off);
   });
+}
+
+class _FakeRecentsPrivacy implements RecentsPrivacy {
+  final calls = <bool>[];
+
+  @override
+  Future<void> setHidden({required bool hidden}) async => calls.add(hidden);
 }

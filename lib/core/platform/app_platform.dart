@@ -53,6 +53,10 @@ abstract final class AppPlatform {
 
   static bool get supportsHaptics => isMobile;
 
+  /// The app lock can hide the app's snapshot in the recent apps view.
+  // TODO(ios): a cover view while inactive would do the same.
+  static bool get supportsRecentsPrivacy => isAndroid;
+
   /// Home screen widgets (home_widget; Today summary and routines).
   // TODO(ios): the plugin supports WidgetKit; needs a widget extension.
   static bool get supportsHomeWidgets => isAndroid;

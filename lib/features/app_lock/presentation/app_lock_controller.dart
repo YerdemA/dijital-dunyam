@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/features/app_lock/data/biometric_auth.dart';
+import 'package:dijital_dunyam/features/app_lock/data/recents_privacy.dart';
 import 'package:dijital_dunyam/features/app_lock/domain/app_lock.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:flutter/foundation.dart';
@@ -157,4 +160,16 @@ class AppLockController extends _$AppLockController {
 
   Future<void> setTimeout(AppLockTimeout timeout) =>
       _save(_settings.copyWith(timeout: timeout));
+}
+
+/// Keeps the recent apps snapshot hidden for as long as the app lock is on.
+/// `main` reads it once; it follows the lock setting from then on.
+@Riverpod(keepAlive: true)
+void appLockRecentsGuard(Ref ref) {
+  final privacy = ref.read(recentsPrivacyProvider);
+  ref.listen(appLockControllerProvider, (previous, next) {
+    final enabled = next.settings.enabled;
+    if (previous?.settings.enabled == enabled) return;
+    unawaited(privacy.setHidden(hidden: enabled));
+  }, fireImmediately: true);
 }
