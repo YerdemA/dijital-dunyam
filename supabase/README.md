@@ -30,6 +30,18 @@ npx supabase db push --remote            # apply
 npx supabase db lint --remote
 ```
 
+RLS and quota checks (`tests/rls.test.sql`, pgTAP; one transaction that is
+rolled back, its two test users are never committed):
+
+```bash
+npx supabase test db --remote --yes
+```
+
+Limits (`migrations/20261205150000_quotas_realtime.sql`): 100 000 rows and
+3 000 cover images per account; over them, uploads fail and the app shows
+"cloud space full". Synced tables are in the `supabase_realtime`
+publication so other devices pull right away.
+
 A device-schema change (Drift `schemaVersion`) that touches a synced table
 needs a matching cloud migration in the same commit.
 

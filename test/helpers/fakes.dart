@@ -636,6 +636,32 @@ class FakeSyncRemote implements SyncRemote {
 
   int upsertCalls = 0;
 
+  final StreamController<void> _live = StreamController<void>.broadcast();
+
+  /// Users and tables currently listening for live changes.
+  final List<(String, List<String>)> liveListeners = [];
+
+  /// Another device changed something (live update).
+  void announceChange() => _live.add(null);
+
+  @override
+  Stream<void> remoteChanges(String userId, List<String> tables) {
+    final entry = (userId, tables);
+    late final StreamSubscription<void> sub;
+    late final StreamController<void> out;
+    out = StreamController<void>(
+      onListen: () {
+        liveListeners.add(entry);
+        sub = _live.stream.listen(out.add);
+      },
+      onCancel: () {
+        liveListeners.remove(entry);
+        return sub.cancel();
+      },
+    );
+    return out.stream;
+  }
+
   static String pgTime(DateTime at) =>
       at.toUtc().toIso8601String().replaceFirst('Z', '+00:00');
 

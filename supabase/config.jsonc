@@ -234,7 +234,8 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      // Faz 13.2: Gmail SMTP sends ~500 a day, so ~20 an hour keeps a margin.
+      "email_sent": 20,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -242,9 +243,11 @@
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      // Faz 13.2: a person needs a few tries; guessing passwords needs many.
+      "sign_in_sign_ups": 15,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      // Faz 13.2: the 6-digit codes must not be guessable by brute force.
+      "token_verifications": 10,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },

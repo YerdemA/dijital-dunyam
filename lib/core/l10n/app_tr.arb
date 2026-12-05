@@ -3966,6 +3966,10 @@
   "@syncStatusError": {
     "description": "Account: sync failed (server)."
   },
+  "syncStatusQuota": "Bulut alanın doldu; yeni kayıtlar yalnızca bu cihazda duruyor. Eski kayıtları kalıcı olarak silersen eşitleme sürer.",
+  "@syncStatusQuota": {
+    "description": "Account: the cloud refused new rows or images because the per-user limit is reached."
+  },
   "foreignDataTitle": "Başka bir hesabın verileri var",
   "@foreignDataTitle": {
     "description": "Dialog title: rows of another account on this device."

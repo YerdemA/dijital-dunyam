@@ -10,6 +10,10 @@ enum SyncFailure {
 
   /// The server refused or failed (logged).
   server,
+
+  /// The account reached its cloud row or image limit
+  /// (`supabase/migrations/*_quotas_realtime.sql`).
+  quota,
 }
 
 class SyncException implements Exception {
@@ -65,6 +69,11 @@ abstract interface class SyncRemote {
   Future<Uint8List?> downloadCover(String userId, String name);
 
   Future<void> deleteCovers(String userId, List<String> names);
+
+  /// Fires when one of [userId]'s rows in [tables] changes in the cloud
+  /// (live updates; this device's own uploads may fire it too). Never
+  /// fires when the cloud cannot push changes; listening is cheap.
+  Stream<void> remoteChanges(String userId, List<String> tables);
 }
 
 /// What one sync run moved.

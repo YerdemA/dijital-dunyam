@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dijital_dunyam/features/sync/domain/sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,6 +13,10 @@ class SupabaseSyncRemote implements SyncRemote {
 
   static const String bucket = 'covers';
   static const int _listPage = 1000;
+
+  /// SQLSTATE `configuration_limit_exceeded`: the row quota trigger.
+  @visibleForTesting
+  static const String quotaErrorCode = '53400';
 
   StorageFileApi get _covers => _client.storage.from(bucket);
 
@@ -87,6 +93,44 @@ class SupabaseSyncRemote implements SyncRemote {
   Future<void> deleteCovers(String userId, List<String> names) =>
       _guard(() => _covers.remove([for (final n in names) '$userId/$n']));
 
+  /// Supabase Realtime (`supabase_realtime` publication, RLS applies): one
+  /// channel per listener, removed when the listener cancels. Connection
+  /// errors are only logged; periodic sync still covers them.
+  @override
+  Stream<void> remoteChanges(String userId, List<String> tables) {
+    RealtimeChannel? channel;
+    late final StreamController<void> out;
+    out = StreamController<void>(
+      onListen: () {
+        var c = _client.channel('sync:$userId');
+        for (final table in tables) {
+          c = c.onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: table,
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) {
+              if (!out.isClosed) out.add(null);
+            },
+          );
+        }
+        channel = c.subscribe((status, error) {
+          if (error != null) debugPrint('Sync: live updates $status: $error');
+        });
+      },
+      onCancel: () async {
+        final c = channel;
+        channel = null;
+        if (c != null) await _client.removeChannel(c);
+      },
+    );
+    return out.stream;
+  }
+
   /// Content type the bucket accepts (`allowed_mime_types`).
   @visibleForTesting
   static String coverMimeType(String name) {
@@ -117,16 +161,22 @@ class SupabaseSyncRemote implements SyncRemote {
       );
     } on PostgrestException catch (e) {
       throw SyncException(
-        e.code == 'PGRST301' || e.code == '401' || e.code == '42501'
-            ? SyncFailure.auth
-            : SyncFailure.server,
+        switch (e.code) {
+          'PGRST301' || '401' || '42501' => SyncFailure.auth,
+          quotaErrorCode => SyncFailure.quota,
+          _ => SyncFailure.server,
+        },
         '${e.code}: ${e.message}',
       );
     } on StorageException catch (e) {
       throw SyncException(
-        e.statusCode == '401' || e.statusCode == '403'
-            ? SyncFailure.auth
-            : SyncFailure.server,
+        switch (e.statusCode) {
+          // The insert policy also caps the number of images per account.
+          '403' when e.message.contains('row-level security') =>
+            SyncFailure.quota,
+          '401' || '403' => SyncFailure.auth,
+          _ => SyncFailure.server,
+        },
         '${e.statusCode}: ${e.message}',
       );
     } on Exception catch (e) {

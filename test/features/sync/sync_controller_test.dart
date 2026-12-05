@@ -116,6 +116,47 @@ void main() {
     expect(remote.rows('notes').single['title'], 'Market + süt');
   });
 
+  testWidgets('a change from another device arrives live', (tester) async {
+    final remote = FakeSyncRemote();
+    final deps = await openSettings(
+      tester,
+      TestDeps(
+        auth: FakeAuthRepository(signedIn: user),
+        remote: remote,
+      ),
+    );
+    await settle(tester, () => remote.rows('notes').isNotEmpty);
+    await settle(tester, () => false);
+    expect(remote.liveListeners.single.$1, user.id);
+    expect(remote.liveListeners.single.$2, contains('notes'));
+
+    // The other device uploads a newer title.
+    final row = remote.rows('notes').single;
+    final later = DateTime.parse(row['updated_at']! as String)
+        .add(const Duration(minutes: 1));
+    await tester.runAsync(
+      () => remote.upsert('notes', [
+        {
+          ...row,
+          'title': 'Telefondan',
+          'updated_at': FakeSyncRemote.pgTime(later),
+        },
+      ]),
+    );
+    remote.announceChange();
+    await tester.pump(SyncController.liveDebounce + const Duration(seconds: 1));
+
+    String? title;
+    for (var i = 0; i < 100 && title != 'Telefondan'; i++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        title = (await deps.db.select(deps.db.notes).getSingle()).title;
+      });
+      await tester.pump();
+    }
+    expect(title, 'Telefondan');
+  });
+
   testWidgets('guest: no sync, no status', (tester) async {
     final remote = FakeSyncRemote();
     await openSettings(
@@ -126,5 +167,6 @@ void main() {
 
     expect(remote.upsertCalls, 0);
     expect(find.byKey(AccountSection.syncNowKey), findsNothing);
+    expect(remote.liveListeners, isEmpty);
   });
 }

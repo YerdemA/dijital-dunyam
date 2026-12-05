@@ -804,6 +804,7 @@
   "syncStatusOffline": "Couldn't sync: no internet connection. It will try again when you're back online.",
   "syncStatusAuth": "Your session has expired. Sign out and sign in again to sync.",
   "syncStatusError": "Couldn't sync. It will try again a little later.",
+  "syncStatusQuota": "Your cloud space is full; new entries stay on this device only. Permanently deleting old entries lets sync continue.",
   "foreignDataTitle": "There is data from another account",
   "foreignDataBody": "{count} records on this device belong to another account that signed in here before. If you move them to this account, they sync with it. If you remove them from this device, they are deleted; the ones already synced with the other account stay there.",
   "foreignDataMove": "Move to this account",

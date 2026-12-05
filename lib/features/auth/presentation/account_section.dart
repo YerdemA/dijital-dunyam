@@ -91,6 +91,7 @@ class AccountSection extends ConsumerWidget {
       SyncPhase.failed => switch (status.failure) {
         SyncFailure.network => l10n.syncStatusOffline,
         SyncFailure.auth => l10n.syncStatusAuth,
+        SyncFailure.quota => l10n.syncStatusQuota,
         _ => l10n.syncStatusError,
       },
       SyncPhase.idle || SyncPhase.off =>

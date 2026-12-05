@@ -47,8 +47,9 @@ SyncEngine? syncEngine(Ref ref) {
 }
 
 /// Runs sync while an account is signed in. Triggers: sign in / app start,
-/// local edits (debounced), app resume, every [periodic] while open, and
-/// [syncNow]. Runs never overlap; a trigger during a run queues one more.
+/// local edits (debounced), a change from another device (live updates,
+/// debounced), app resume, every [periodic] while open, and [syncNow].
+/// Runs never overlap; a trigger during a run queues one more.
 ///
 /// Read once at startup (`main.dart`).
 // TODO(ios): background sync (BGAppRefreshTask); Android could add it to the
@@ -58,7 +59,12 @@ class SyncController extends _$SyncController {
   static const Duration debounce = Duration(seconds: 3);
   static const Duration periodic = Duration(minutes: 15);
 
+  /// Collects a burst of cloud changes (one upload is many rows) into one run.
+  static const Duration liveDebounce = Duration(seconds: 1);
+
   Timer? _debounce;
+  Timer? _liveDebounce;
+  StreamSubscription<void>? _live;
   bool _running = false;
   bool _again = false;
 
@@ -70,12 +76,28 @@ class SyncController extends _$SyncController {
     final engine = ref.watch(syncEngineProvider);
     if (engine == null) return SyncStatus.off;
 
+    final remote = ref.watch(syncRemoteProvider);
+    final db = ref.watch(appDatabaseProvider);
+    final tables = [for (final t in db.syncedTables) t.actualTableName];
+    void listenLive() {
+      unawaited(_live?.cancel());
+      _live = null;
+      _liveDebounce?.cancel();
+      final id = _userId;
+      if (remote == null || id == null) return;
+      _live = remote.remoteChanges(id, tables).listen((_) {
+        _liveDebounce?.cancel();
+        _liveDebounce = Timer(liveDebounce, requestSync);
+      });
+    }
+
     _userId = ref.read(authRepositoryProvider)?.currentUser?.id;
     ref.listen(authUserProvider, (_, next) {
       if (!next.hasValue) return;
       final id = next.value?.id;
       if (id == _userId) return;
       _userId = id;
+      listenLive();
       if (id == null) {
         _debounce?.cancel();
         state = SyncStatus.off;
@@ -83,8 +105,8 @@ class SyncController extends _$SyncController {
         requestSync();
       }
     });
+    listenLive();
 
-    final db = ref.watch(appDatabaseProvider);
     final edits = db
         .tableUpdates(TableUpdateQuery.onAllTables(db.syncedTables))
         .listen((_) => _onEdit());
@@ -92,6 +114,8 @@ class SyncController extends _$SyncController {
     final timer = Timer.periodic(periodic, (_) => requestSync());
     ref.onDispose(() {
       _debounce?.cancel();
+      _liveDebounce?.cancel();
+      unawaited(_live?.cancel());
       timer.cancel();
       lifecycle.dispose();
       unawaited(edits.cancel());
