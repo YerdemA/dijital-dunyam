@@ -111,7 +111,7 @@
   "permissionSheetLater": "Not now",
   "permissionDenied": "Notification permission wasn't granted. You can turn it on in Settings.",
   "notificationChannelName": "Reminders",
-  "notificationChannelDescription": "Event, routine and birthday reminders",
+  "notificationChannelDescription": "Reminders you set yourself",
   "reminderDefaultTitle": "Reminder",
   "appearanceSectionTitle": "Appearance",
   "themeStyleLabel": "Theme",
@@ -947,5 +947,13 @@
   "whatsNewVersion": "Version {version}",
   "whatsNewClose": "OK",
   "whatsNewAll": "See all",
-  "whatsNew020": "Tasks: due dates, priorities, repeats and reminders|Diagrams: plans with boxes and arrows, mind maps, family trees, flowcharts and UML; PNG, SVG, PDF and presenting|Tables with checkboxes, tags, dates, merged cells, ready-made templates, PDF and printing|Week and day views in the calendar, public holidays and religious days, .ics import/export|Formatting and pictures in notes; birthdays from your contacts|App lock: PIN, fingerprint or Windows Hello|Android home screen widgets: Today and routines|Notification area and start with Windows on Windows|English language option"
+  "whatsNew020": "Tasks: due dates, priorities, repeats and reminders|Diagrams: plans with boxes and arrows, mind maps, family trees, flowcharts and UML; PNG, SVG, PDF and presenting|Tables with checkboxes, tags, dates, merged cells, ready-made templates, PDF and printing|Week and day views in the calendar, public holidays and religious days, .ics import/export|Formatting and pictures in notes; birthdays from your contacts|App lock: PIN, fingerprint or Windows Hello|Android home screen widgets: Today and routines|Notification area and start with Windows on Windows|English language option",
+  "notificationChannelEvents": "Events",
+  "notificationChannelEventsDescription": "Reminders for calendar events",
+  "notificationChannelBirthdays": "Birthdays",
+  "notificationChannelBirthdaysDescription": "Upcoming birthdays",
+  "notificationChannelRoutines": "Routines",
+  "notificationChannelRoutinesDescription": "Routine reminders with Done and Snooze buttons",
+  "notificationChannelTasks": "Tasks",
+  "notificationChannelTasksDescription": "Due date reminders for tasks"
 }

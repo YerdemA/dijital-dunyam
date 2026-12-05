@@ -1,3 +1,4 @@
+import 'package:dijital_dunyam/core/notifications/notification_look.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/reminder_occurrence.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
@@ -9,15 +10,15 @@ import 'package:timezone/timezone.dart' as tz;
 /// Localized strings the OS shows outside the app UI.
 @immutable
 class NotificationStrings {
-  const new({
-    required this.appName,
-    required this.channelName,
-    required this.channelDescription,
-  });
+  const new({required this.appName, required this.channels});
 
   final String appName;
-  final String channelName;
-  final String channelDescription;
+
+  /// One Android channel per module.
+  final Map<NotificationModule, NotificationChannelText> channels;
+
+  NotificationChannelText channel(NotificationModule module) =>
+      channels[module]!;
 }
 
 /// Windows toast identity (not a secret; must stay stable forever, otherwise
@@ -46,8 +47,6 @@ class LocalNotificationScheduler implements NotificationScheduler {
     this.onAction,
     this.backgroundHandler,
   }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
-
-  static const String _channelId = 'reminders';
 
   final NotificationStrings strings;
   final FlutterLocalNotificationsPlugin _plugin;
@@ -90,14 +89,19 @@ class LocalNotificationScheduler implements NotificationScheduler {
       onDidReceiveBackgroundNotificationResponse: backgroundHandler,
     );
 
-    await _android?.createNotificationChannel(
-      AndroidNotificationChannel(
-        _channelId,
-        strings.channelName,
-        description: strings.channelDescription,
-        importance: Importance.high,
-      ),
-    );
+    // One channel per module: the user can mute birthdays but keep
+    // routines. Creating an existing channel only updates its texts.
+    for (final module in NotificationModule.values) {
+      final text = strings.channel(module);
+      await _android?.createNotificationChannel(
+        AndroidNotificationChannel(
+          module.channelId,
+          text.name,
+          description: text.description,
+          importance: Importance.high,
+        ),
+      );
+    }
   }
 
   @override
@@ -143,6 +147,9 @@ class LocalNotificationScheduler implements NotificationScheduler {
   Future<void> schedule(ReminderOccurrence occurrence) async {
     await initialize();
     final exact = await canScheduleExact() ?? true;
+    final module = occurrence.module;
+    final channel = strings.channel(module);
+    final body = occurrence.body;
     await _plugin.zonedSchedule(
       id: occurrence.id,
       scheduledDate: tz.TZDateTime.from(occurrence.fireAtUtc, tz.local),
@@ -154,18 +161,33 @@ class LocalNotificationScheduler implements NotificationScheduler {
           : AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _channelId,
-          strings.channelName,
-          channelDescription: strings.channelDescription,
+          module.channelId,
+          channel.name,
+          channelDescription: channel.description,
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
+          icon: module.icon,
+          color: module.color,
+          // "Şebbo · Doğum günleri" in the header.
+          subText: channel.name,
+          groupKey: module.group,
+          // Long details are readable when expanded.
+          styleInformation: body == null
+              ? null
+              : BigTextStyleInformation(body, contentTitle: occurrence.title),
           actions: [
             for (final a in occurrence.actions)
               AndroidNotificationAction(a.id, a.label),
           ],
         ),
         windows: WindowsNotificationDetails(
+          // Groups toasts by module in the notification center.
+          header: WindowsHeader(
+            id: module.group,
+            title: channel.name,
+            arguments: module.group,
+          ),
           actions: [
             // Windows reports the pressed button's arguments as its id.
             for (final a in occurrence.actions)

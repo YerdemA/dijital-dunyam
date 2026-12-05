@@ -1,4 +1,5 @@
 import 'package:dijital_dunyam/core/notifications/notification_id.dart';
+import 'package:dijital_dunyam/core/notifications/notification_look.dart';
 import 'package:flutter/foundation.dart';
 
 /// A button on a notification. [id] comes back to the app when pressed
@@ -41,11 +42,13 @@ class ReminderOccurrence {
 
   int get id => notificationId(sourceKey, fireAtUtc);
 
+  NotificationModule get module => NotificationModule.of(sourceKey);
+
   /// Changes whenever anything visible changes; used to detect stale
   /// scheduled notifications that keep the same id.
   String get fingerprint =>
       '$sourceKey|${fireAtUtc.toUtc().toIso8601String()}|'
-      '${fnv1a32('$title\u0000${body ?? ''}')}';
+      '${fnv1a32('$title\u0000${body ?? ''}')}|v$notificationLookVersion';
 
   @override
   bool operator ==(Object other) =>

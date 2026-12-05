@@ -5,6 +5,7 @@ import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/notifications/background/notification_action_background.dart';
 import 'package:dijital_dunyam/core/notifications/local_notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_limits.dart';
+import 'package:dijital_dunyam/core/notifications/notification_look.dart';
 import 'package:dijital_dunyam/core/notifications/notification_planner.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_sync_service.dart';
@@ -35,8 +36,28 @@ AppLocalizations appStringsForNotifications() {
 NotificationStrings notificationStringsFrom(AppLocalizations l10n) =>
     NotificationStrings(
       appName: l10n.appTitle,
-      channelName: l10n.notificationChannelName,
-      channelDescription: l10n.notificationChannelDescription,
+      channels: {
+        NotificationModule.reminder: NotificationChannelText(
+          l10n.notificationChannelName,
+          l10n.notificationChannelDescription,
+        ),
+        NotificationModule.event: NotificationChannelText(
+          l10n.notificationChannelEvents,
+          l10n.notificationChannelEventsDescription,
+        ),
+        NotificationModule.birthday: NotificationChannelText(
+          l10n.notificationChannelBirthdays,
+          l10n.notificationChannelBirthdaysDescription,
+        ),
+        NotificationModule.routine: NotificationChannelText(
+          l10n.notificationChannelRoutines,
+          l10n.notificationChannelRoutinesDescription,
+        ),
+        NotificationModule.task: NotificationChannelText(
+          l10n.notificationChannelTasks,
+          l10n.notificationChannelTasksDescription,
+        ),
+      },
     );
 
 /// The OS scheduler, the same in every isolate: Android keeps the background

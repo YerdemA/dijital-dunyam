@@ -1,4 +1,36 @@
 {
+  "notificationChannelEvents": "Etkinlikler",
+  "@notificationChannelEvents": {
+    "description": "Android channel name: calendar events."
+  },
+  "notificationChannelEventsDescription": "Takvim etkinliklerinin hatırlatmaları",
+  "@notificationChannelEventsDescription": {
+    "description": "Android channel description."
+  },
+  "notificationChannelBirthdays": "Doğum günleri",
+  "@notificationChannelBirthdays": {
+    "description": "Android channel name."
+  },
+  "notificationChannelBirthdaysDescription": "Yaklaşan doğum günleri",
+  "@notificationChannelBirthdaysDescription": {
+    "description": "Android channel description."
+  },
+  "notificationChannelRoutines": "Rutinler",
+  "@notificationChannelRoutines": {
+    "description": "Android channel name."
+  },
+  "notificationChannelRoutinesDescription": "Rutin hatırlatmaları; Tamamlandı ve Ertele düğmeleriyle",
+  "@notificationChannelRoutinesDescription": {
+    "description": "Android channel description."
+  },
+  "notificationChannelTasks": "Görevler",
+  "@notificationChannelTasks": {
+    "description": "Android channel name."
+  },
+  "notificationChannelTasksDescription": "Görevlerin son tarih hatırlatmaları",
+  "@notificationChannelTasksDescription": {
+    "description": "Android channel description."
+  },
   "whatsNewTitle": "Yenilikler",
   "@whatsNewTitle": {
     "description": "Page / sheet title and settings tile."
@@ -539,11 +571,11 @@
   "@permissionDenied": {
     "description": "Snackbar when notification permission is denied."
   },
-  "notificationChannelName": "Hatırlatmalar",
+  "notificationChannelName": "Hatırlatıcılar",
   "@notificationChannelName": {
     "description": "Android notification channel name."
   },
-  "notificationChannelDescription": "Etkinlik, rutin ve doğum günü hatırlatmaları",
+  "notificationChannelDescription": "Kendi kurduğun hatırlatıcılar",
   "@notificationChannelDescription": {
     "description": "Android notification channel description."
   },
