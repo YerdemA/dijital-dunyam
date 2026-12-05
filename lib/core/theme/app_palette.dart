@@ -165,4 +165,10 @@ abstract final class AppPalette {
   /// Share of the hue in a note background.
   static const double noteTintLight = 0.28;
   static const double noteTintDark = 0.22;
+
+  /// Google's "G" mark (brand colors, fixed in every style and mode).
+  static const Color googleBlue = Color(0xFF4285F4);
+  static const Color googleRed = Color(0xFFEA4335);
+  static const Color googleYellow = Color(0xFFFBBC05);
+  static const Color googleGreen = Color(0xFF34A853);
 }

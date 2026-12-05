@@ -410,6 +410,18 @@
         "skip_nonce_check": false,
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
         "email_optional": false
+      },
+      // Google sign in (8.2), turned on in the dashboard on 2026-12-06. The
+      // client id is the Web client (Android signs in with an id token for
+      // it; Windows goes through the browser and additional_redirect_urls).
+      "google": {
+        "enabled": true,
+        "client_id": "30079137105-of5f43e934314g3qgb1o06lvlumr52t2.apps.googleusercontent.com",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        "skip_nonce_check": false,
+        "email_optional": false
       }
     },
 

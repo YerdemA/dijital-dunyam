@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/core/theme/theme_context.dart';
 import 'package:dijital_dunyam/features/auth/data/auth_providers.dart';
 import 'package:dijital_dunyam/features/auth/domain/auth.dart';
 import 'package:dijital_dunyam/features/auth/presentation/foreign_data_dialog.dart';
+import 'package:dijital_dunyam/features/auth/presentation/google_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -335,7 +336,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           OutlinedButton.icon(
             key: AuthPage.googleKey,
             onPressed: _busy ? null : _google,
-            icon: const Icon(Icons.account_circle_outlined),
+            icon: const GoogleLogo(),
             label: Text(l10n.authGoogle),
           ),
           if (_inBrowser)
