@@ -37,8 +37,16 @@ typedef RoutineDayEntry = ({
 ) {
   final due = <RoutineDayEntry>[];
   final other = <RoutineDayEntry>[];
+  // One pass over the history instead of one per routine.
+  final checksOf = <String, List<RoutineCheck>>{};
+  for (final c in checks) {
+    if (c.completedAt != null) (checksOf[c.routineId] ??= []).add(c);
+  }
   for (final routine in routines) {
-    final byDay = RoutineSchedule.doneByDay(routine.id, checks);
+    final byDay = RoutineSchedule.doneByDay(
+      routine.id,
+      checksOf[routine.id] ?? const [],
+    );
     final doneToday = byDay[today] ?? const <int>{};
     final finished = RoutineSchedule.isComplete(routine, doneToday);
     final entry = (
