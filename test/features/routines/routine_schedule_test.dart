@@ -184,4 +184,94 @@ void main() {
       RoutineDayStatus.pending, // Wed (today)
     ]);
   });
+
+  group('flexible goals', () {
+    // 30 Nov 2026 is a Monday; today is Wed 2 Dec.
+    final today = d(12, 2);
+    Map<DateTime, Set<int>> byDay(List<DateTime> days) =>
+        RoutineSchedule.doneByDay('r', [for (final day in days) done(day)]);
+
+    test('weeks start on Monday, months on the 1st', () {
+      final week = routine(frequency: RoutineFrequency.timesPerWeek);
+      final month = routine(frequency: RoutineFrequency.timesPerMonth);
+      expect(RoutineSchedule.periodStart(week, today), d(11, 30));
+      expect(RoutineSchedule.periodEnd(week, today), d(12, 7));
+      expect(RoutineSchedule.periodStart(month, today), d(12, 1));
+      expect(RoutineSchedule.periodEnd(month, today), DateTime.utc(2027));
+    });
+
+    test('progress counts finished days of the running period', () {
+      final r = routine(
+        frequency: RoutineFrequency.timesPerWeek,
+        intervalDays: 2,
+      );
+      final history = byDay([d(11, 27), d(11, 30), d(12, 2)]);
+      final p = RoutineSchedule.progress(r, history, today);
+      expect((p.done, p.target, p.met), (2, 2, true));
+    });
+
+    test('a day without it is never missed; a met goal rests', () {
+      final r = routine(
+        frequency: RoutineFrequency.timesPerWeek,
+        intervalDays: 3,
+      );
+      expect(RoutineSchedule.isDue(r, today), isTrue);
+      final one = byDay([d(11, 30)]);
+      expect(
+        RoutineSchedule.statusOn(r, d(12, 1), one, today: today),
+        RoutineDayStatus.notDue,
+      );
+      expect(
+        RoutineSchedule.statusOn(r, today, one, today: today),
+        RoutineDayStatus.pending,
+      );
+      final three = byDay([d(11, 30), d(12, 1), d(11, 28)]);
+      final met = routine(
+        frequency: RoutineFrequency.timesPerWeek,
+        intervalDays: 2,
+      );
+      expect(
+        RoutineSchedule.statusOn(met, today, three, today: today),
+        RoutineDayStatus.notDue,
+      );
+    });
+
+    test('the streak counts met weeks; the running one does not break it', () {
+      final r = routine(
+        frequency: RoutineFrequency.timesPerWeek,
+        intervalDays: 2,
+        start: d(11, 9),
+      );
+      // Weeks of 9, 16, 23 Nov: met, missed, met; this week: 1 of 2.
+      final history = byDay([
+        d(11, 10),
+        d(11, 12),
+        d(11, 17),
+        d(11, 24),
+        d(11, 26),
+        d(12, 1),
+      ]);
+      expect(RoutineSchedule.streak(r, history, today: today), 1);
+      final metNow = byDay([d(11, 24), d(11, 26), d(12, 1), d(12, 2)]);
+      expect(RoutineSchedule.streak(r, metNow, today: today), 2);
+    });
+
+    test('reminds only while the goal is open and still reachable', () {
+      final r = routine(
+        frequency: RoutineFrequency.timesPerWeek,
+        intervalDays: 4,
+      );
+      // Wed: 5 days left (Wed–Sun) for 4 → remind.
+      expect(RoutineSchedule.needsReminder(r, byDay([]), today), isTrue);
+      // Sat: 2 days left for 4 → no longer reachable.
+      expect(RoutineSchedule.needsReminder(r, byDay([]), d(12, 5)), isFalse);
+      // Goal met → quiet.
+      final met = byDay([d(11, 30), d(12, 1), d(11, 30), d(12, 2)]);
+      final two = routine(
+        frequency: RoutineFrequency.timesPerWeek,
+        intervalDays: 2,
+      );
+      expect(RoutineSchedule.needsReminder(two, met, d(12, 3)), isFalse);
+    });
+  });
 }

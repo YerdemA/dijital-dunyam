@@ -260,7 +260,12 @@ class DriftRoutineRepository implements RoutineRepository {
     if (frequency == RoutineFrequency.weekdays && days.isEmpty) {
       throw ArgumentError.value(weekdays, 'weekdays', 'empty');
     }
-    if (intervalDays < 1 || intervalDays > RoutineSchedule.maxInterval) {
+    final max = switch (frequency) {
+      RoutineFrequency.timesPerWeek => RoutineSchedule.maxPerWeek,
+      RoutineFrequency.timesPerMonth => RoutineSchedule.maxPerMonth,
+      _ => RoutineSchedule.maxInterval,
+    };
+    if (intervalDays < 1 || intervalDays > max) {
       throw ArgumentError.value(intervalDays, 'intervalDays');
     }
     final slots = times.toSet().toList()..sort();

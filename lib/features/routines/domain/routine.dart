@@ -12,6 +12,15 @@ enum RoutineFrequency {
 
   /// Every [Routine.intervalDays] days, counted from [Routine.startDate].
   interval,
+
+  /// [Routine.intervalDays] times a week (Monday–Sunday), on any days.
+  timesPerWeek,
+
+  /// [Routine.intervalDays] times a calendar month, on any days.
+  timesPerMonth;
+
+  /// A goal per week or month instead of fixed days.
+  bool get isFlexible => this == timesPerWeek || this == timesPerMonth;
 }
 
 /// Icon of a routine (mapped to a glyph in the presentation layer).
@@ -111,13 +120,20 @@ abstract final class RoutineSchedule {
   static const int untimed = -1;
 
   static const int maxInterval = 365;
+
+  /// Largest goal of [RoutineFrequency.timesPerWeek] / `timesPerMonth`.
+  static const int maxPerWeek = 7;
+  static const int maxPerMonth = 31;
   static const int minutesPerDay = 24 * 60;
 
   /// Whether [routine] is due on [day].
   static bool isDue(Routine routine, DateTime day) {
     if (day.isBefore(routine.startDate)) return false;
     return switch (routine.frequency) {
-      RoutineFrequency.daily => true,
+      // Offered every day; the goal decides how many are needed.
+      RoutineFrequency.daily ||
+      RoutineFrequency.timesPerWeek ||
+      RoutineFrequency.timesPerMonth => true,
       RoutineFrequency.weekdays => routine.weekdays.contains(day.weekday),
       RoutineFrequency.interval =>
         _daysBetween(routine.startDate, day) % routine.intervalDays == 0,
@@ -160,6 +176,14 @@ abstract final class RoutineSchedule {
     if (!isDue(routine, day)) return RoutineDayStatus.notDue;
     final done = doneByDay[day] ?? const <int>{};
     if (isComplete(routine, done)) return RoutineDayStatus.done;
+    if (routine.frequency.isFlexible) {
+      // No single day is required: a day without it is never "missed",
+      // and once the goal is met today is not pending either.
+      if (day.isBefore(today) || progress(routine, doneByDay, today).met) {
+        return RoutineDayStatus.notDue;
+      }
+      return RoutineDayStatus.pending;
+    }
     if (!day.isBefore(today)) return RoutineDayStatus.pending;
     return done.isEmpty ? RoutineDayStatus.missed : RoutineDayStatus.partial;
   }
@@ -171,6 +195,9 @@ abstract final class RoutineSchedule {
     Map<DateTime, Set<int>> doneByDay, {
     required DateTime today,
   }) {
+    if (routine.frequency.isFlexible) {
+      return _periodStreak(routine, doneByDay, today: today);
+    }
     var count = 0;
     for (
       var day = today;
@@ -199,6 +226,71 @@ abstract final class RoutineSchedule {
       if (addDays(today, -i) case final day)
         (day: day, status: statusOn(routine, day, doneByDay, today: today)),
   ];
+
+  /// First day of the week or month of a flexible [routine] holding [day].
+  static DateTime periodStart(Routine routine, DateTime day) =>
+      routine.frequency == RoutineFrequency.timesPerMonth
+      ? DateTime.utc(day.year, day.month)
+      : addDays(day, -(day.weekday - DateTime.monday));
+
+  /// Day after the period holding [day].
+  static DateTime periodEnd(Routine routine, DateTime day) =>
+      routine.frequency == RoutineFrequency.timesPerMonth
+      ? DateTime.utc(day.year, day.month + 1)
+      : addDays(periodStart(routine, day), DateTime.daysPerWeek);
+
+  /// Finished days in the period of [day] (up to [day]) against the goal.
+  static ({int done, int target, bool met}) progress(
+    Routine routine,
+    Map<DateTime, Set<int>> doneByDay,
+    DateTime day,
+  ) {
+    final target = routine.intervalDays;
+    var done = 0;
+    for (
+      var d = periodStart(routine, day);
+      !d.isAfter(day);
+      d = addDays(d, 1)
+    ) {
+      if (d.isBefore(routine.startDate)) continue;
+      if (isComplete(routine, doneByDay[d] ?? const {})) done++;
+    }
+    return (done: done, target: target, met: done >= target);
+  }
+
+  /// Whether to remind of a flexible [routine] on [day]: the goal is not
+  /// met yet and the days left (with [day]) can still reach it.
+  static bool needsReminder(
+    Routine routine,
+    Map<DateTime, Set<int>> doneByDay,
+    DateTime day,
+  ) {
+    final p = progress(routine, doneByDay, day);
+    if (p.met) return false;
+    final daysLeft = _daysBetween(day, periodEnd(routine, day));
+    return daysLeft >= p.target - p.done;
+  }
+
+  /// Consecutive periods whose goal was met; the running period counts
+  /// once met and does not break the streak before it ends.
+  static int _periodStreak(
+    Routine routine,
+    Map<DateTime, Set<int>> doneByDay, {
+    required DateTime today,
+  }) {
+    var count = 0;
+    var day = today;
+    while (!day.isBefore(periodStart(routine, routine.startDate))) {
+      final met = progress(routine, doneByDay, day).met;
+      if (met) {
+        count++;
+      } else if (day != today) {
+        break;
+      }
+      day = addDays(periodStart(routine, day), -1);
+    }
+    return count;
+  }
 
   static DateTime addDays(DateTime day, int delta) =>
       DateTime.utc(day.year, day.month, day.day + delta);

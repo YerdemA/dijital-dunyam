@@ -22,10 +22,14 @@ typedef RoutineDayEntry = ({
   List<({int slot, bool done})> slots,
   int streak,
   List<({DateTime day, RoutineDayStatus status})> week,
+
+  /// Progress of a flexible routine's week or month; `null` otherwise.
+  ({int done, int target, bool met})? goal,
 });
 
 /// Routines split into those due on [today] (by their first time; untimed
-/// ones last) and the others (alphabetical).
+/// ones last) and the others (alphabetical). A flexible routine whose goal
+/// is already met (and not done today) is not due.
 ({List<RoutineDayEntry> due, List<RoutineDayEntry> other}) routinesOn(
   List<Routine> routines,
   List<RoutineCheck> checks,
@@ -45,8 +49,12 @@ typedef RoutineDayEntry = ({
       ],
       streak: RoutineSchedule.streak(routine, byDay, today: today),
       week: RoutineSchedule.week(routine, byDay, today: today),
+      goal: routine.frequency.isFlexible
+          ? RoutineSchedule.progress(routine, byDay, today)
+          : null,
     );
-    (RoutineSchedule.isDue(routine, today) ? due : other).add(entry);
+    final rested = (entry.goal?.met ?? false) && !finished;
+    (RoutineSchedule.isDue(routine, today) && !rested ? due : other).add(entry);
   }
   int firstTime(RoutineDayEntry e) => e.routine.times.isEmpty
       ? RoutineSchedule.minutesPerDay

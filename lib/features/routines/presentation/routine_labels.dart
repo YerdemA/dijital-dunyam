@@ -83,6 +83,26 @@ abstract final class RoutineLabels {
         RoutineFrequency.interval => l10n.routineEveryNDays(
           routine.intervalDays,
         ),
+        RoutineFrequency.timesPerWeek => l10n.routineTimesPerWeek(
+          routine.intervalDays,
+        ),
+        RoutineFrequency.timesPerMonth => l10n.routineTimesPerMonth(
+          routine.intervalDays,
+        ),
+      };
+
+  /// "Bu hafta 2/4" for a flexible routine.
+  static String goal(AppLocalizations l10n, Routine routine, int done) =>
+      routine.frequency == RoutineFrequency.timesPerMonth
+      ? l10n.routineGoalMonth(done, routine.intervalDays)
+      : l10n.routineGoalWeek(done, routine.intervalDays);
+
+  /// Streak in days, or in weeks / months for a flexible routine.
+  static String streak(AppLocalizations l10n, Routine routine, int count) =>
+      switch (routine.frequency) {
+        RoutineFrequency.timesPerWeek => l10n.routineStreakWeeks(count),
+        RoutineFrequency.timesPerMonth => l10n.routineStreakMonths(count),
+        _ => l10n.routineStreak(count),
       };
 
   /// "Her gün · 08:00, 20:00" (just the frequency without times).

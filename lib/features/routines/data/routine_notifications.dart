@@ -129,7 +129,13 @@ class RoutineReminderSource implements ReminderSource {
     // A snooze may move a slot of the previous day into the range.
     final firstDay = RoutineSchedule.addDays(localDate(from), -1);
     final lastDay = localDate(to);
-    final checkList = await _routines.getChecks(from: firstDay, to: lastDay);
+    // Flexible routines count their week or month so far.
+    final monthStart = DateTime.utc(firstDay.year, firstDay.month);
+    final weekBefore = RoutineSchedule.addDays(firstDay, -DateTime.daysPerWeek);
+    final checkList = await _routines.getChecks(
+      from: monthStart.isBefore(weekBefore) ? monthStart : weekBefore,
+      to: lastDay,
+    );
     final checks = {
       for (final c in checkList)
         RoutineSlotRef(routineId: c.routineId, day: c.day, slot: c.slot): c,
@@ -154,6 +160,18 @@ class RoutineReminderSource implements ReminderSource {
         if (!RoutineSchedule.isDue(routine, day)) continue;
         final doneSlots = done[(routine.id, day)] ?? const <int>{};
         if (RoutineSchedule.isComplete(routine, doneSlots)) continue;
+        String? goalBody;
+        if (routine.frequency.isFlexible) {
+          final byDay = {
+            for (final MapEntry(key: (id, d), :value) in done.entries)
+              if (id == routine.id) d: value,
+          };
+          if (!RoutineSchedule.needsReminder(routine, byDay, day)) continue;
+          final p = RoutineSchedule.progress(routine, byDay, day);
+          goalBody = routine.frequency == RoutineFrequency.timesPerMonth
+              ? _l10n.routineReminderMonthLeft(p.target - p.done)
+              : _l10n.routineReminderWeekLeft(p.target - p.done);
+        }
         for (final slot in routine.times) {
           if (doneSlots.contains(slot)) continue;
           final ref = RoutineSlotRef(
@@ -177,7 +195,7 @@ class RoutineReminderSource implements ReminderSource {
                 sourceKey: ref.key,
                 fireAtUtc: at.toUtc(),
                 title: routine.name,
-                body: _l10n.routineReminderBody(time),
+                body: goalBody ?? _l10n.routineReminderBody(time),
                 actions: actions,
               ),
             );

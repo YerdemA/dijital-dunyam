@@ -37,6 +37,10 @@ class RoutineFormPage extends ConsumerStatefulWidget {
   static const ValueKey<String> intervalUpKey = ValueKey(
     'routineForm.interval.up',
   );
+  static const ValueKey<String> goalDownKey = ValueKey('routineForm.goal.down');
+  static const ValueKey<String> goalUpKey = ValueKey('routineForm.goal.up');
+  static ValueKey<String> periodKey(RoutineFrequency f) =>
+      ValueKey('routineForm.period.${f.name}');
   static const ValueKey<String> addTimeKey = ValueKey('routineForm.addTime');
   static const ValueKey<String> remindKey = ValueKey('routineForm.remind');
   static ValueKey<String> frequencyKey(RoutineFrequency f) =>
@@ -70,6 +74,9 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
   RoutineFrequency _frequency = RoutineFrequency.daily;
   Set<int> _weekdays = {};
   int _interval = 2;
+
+  /// Times per period of a flexible routine.
+  int _goal = 3;
   late DateTime _startDate;
   List<int> _times = const [];
   bool _remind = true;
@@ -103,6 +110,7 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
       _interval = routine.frequency == RoutineFrequency.interval
           ? routine.intervalDays
           : 2;
+      if (routine.frequency.isFlexible) _goal = routine.intervalDays;
       _startDate = routine.startDate;
       _times = routine.times;
       _remind = routine.remind;
@@ -136,7 +144,11 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
       return false;
     }
     final weekdays = _weekdays.toList()..sort();
-    final interval = _frequency == RoutineFrequency.interval ? _interval : 1;
+    final interval = _frequency.isFlexible
+        ? _goal
+        : _frequency == RoutineFrequency.interval
+        ? _interval
+        : 1;
     final original = _original;
     if (original == null) {
       await _repo.createRoutine(
@@ -230,6 +242,74 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
     );
   }
 
+  /// Week or month, how many times, and a hint (flexible routines).
+  List<Widget> _goalControls(BuildContext context) {
+    final l10n = context.l10n;
+    final max = _frequency == RoutineFrequency.timesPerMonth
+        ? RoutineSchedule.maxPerMonth
+        : RoutineSchedule.maxPerWeek;
+    return [
+      SegmentedButton<RoutineFrequency>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(
+            value: RoutineFrequency.timesPerWeek,
+            label: Text(
+              l10n.routinePeriodWeek,
+              key: RoutineFormPage.periodKey(RoutineFrequency.timesPerWeek),
+            ),
+          ),
+          ButtonSegment(
+            value: RoutineFrequency.timesPerMonth,
+            label: Text(
+              l10n.routinePeriodMonth,
+              key: RoutineFormPage.periodKey(RoutineFrequency.timesPerMonth),
+            ),
+          ),
+        ],
+        selected: {_frequency},
+        onSelectionChanged: (s) => setState(() {
+          _frequency = s.single;
+          if (_frequency == RoutineFrequency.timesPerWeek &&
+              _goal > RoutineSchedule.maxPerWeek) {
+            _goal = RoutineSchedule.maxPerWeek;
+          }
+        }),
+      ),
+      Row(
+        children: [
+          IconButton(
+            key: RoutineFormPage.goalDownKey,
+            tooltip: l10n.decrease,
+            icon: const Icon(Icons.remove),
+            onPressed: _goal > 1 ? () => setState(() => _goal--) : null,
+          ),
+          Expanded(
+            child: Text(
+              _frequency == RoutineFrequency.timesPerMonth
+                  ? l10n.routineTimesPerMonth(_goal)
+                  : l10n.routineTimesPerWeek(_goal),
+              textAlign: TextAlign.center,
+              style: context.textTheme.titleMedium,
+            ),
+          ),
+          IconButton(
+            key: RoutineFormPage.goalUpKey,
+            tooltip: l10n.increase,
+            icon: const Icon(Icons.add),
+            onPressed: _goal < max ? () => setState(() => _goal++) : null,
+          ),
+        ],
+      ),
+      Text(
+        l10n.routineFlexibleHint,
+        style: context.textTheme.bodySmall?.copyWith(
+          color: context.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -303,8 +383,14 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
                 width: double.infinity,
                 child: SegmentedButton<RoutineFrequency>(
                   showSelectedIcon: false,
+                  // The goal segment stands for both flexible periods.
                   segments: [
-                    for (final f in RoutineFrequency.values)
+                    for (final f in const [
+                      RoutineFrequency.daily,
+                      RoutineFrequency.weekdays,
+                      RoutineFrequency.interval,
+                      RoutineFrequency.timesPerWeek,
+                    ])
                       ButtonSegment(
                         value: f,
                         label: Text(
@@ -315,17 +401,30 @@ class _RoutineFormPageState extends ConsumerState<RoutineFormPage> {
                               l10n.routineFrequencyWeekdays,
                             RoutineFrequency.interval =>
                               l10n.routineFrequencyInterval,
+                            RoutineFrequency.timesPerWeek ||
+                            RoutineFrequency.timesPerMonth =>
+                              l10n.routineFrequencyFlexible,
                           },
                           key: RoutineFormPage.frequencyKey(f),
                           textAlign: TextAlign.center,
                         ),
                       ),
                   ],
-                  selected: {_frequency},
-                  onSelectionChanged: (s) =>
-                      setState(() => _frequency = s.single),
+                  selected: {
+                    if (_frequency.isFlexible)
+                      RoutineFrequency.timesPerWeek
+                    else
+                      _frequency,
+                  },
+                  onSelectionChanged: (s) => setState(() {
+                    // Keep the chosen period when coming back to the goal.
+                    if (!(s.single.isFlexible && _frequency.isFlexible)) {
+                      _frequency = s.single;
+                    }
+                  }),
                 ),
               ),
+              if (_frequency.isFlexible) ..._goalControls(context),
               if (_frequency == RoutineFrequency.weekdays) ...[
                 Wrap(
                   spacing: AppSpacing.sm,

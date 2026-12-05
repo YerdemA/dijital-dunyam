@@ -304,4 +304,25 @@ void main() {
       },
     );
   });
+
+  test('a weekly goal says how many are left and stops once met', () async {
+    final r = await repo.createRoutine(
+      name: 'Spor',
+      startDate: DateTime.utc(2026, 11, 30),
+      frequency: RoutineFrequency.timesPerWeek,
+      intervalDays: 2,
+      times: [1080],
+    );
+    await repo.setDone(r.id, DateTime.utc(2026, 11, 30), 1080, done: true);
+    var list = await source('UTC')
+        .occurrencesBetween(dec2, DateTime.utc(2026, 12, 3, 23));
+    expect(list.map((o) => o.body), [
+      l10n.routineReminderWeekLeft(1),
+      l10n.routineReminderWeekLeft(1),
+    ]);
+    await repo.setDone(r.id, dec2, 1080, done: true);
+    list = await source('UTC')
+        .occurrencesBetween(dec2, DateTime.utc(2026, 12, 6, 23));
+    expect(list, isEmpty);
+  });
 }

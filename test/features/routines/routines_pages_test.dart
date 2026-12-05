@@ -298,4 +298,32 @@ void main() {
     expect(find.byType(RoutineFormPage), findsOneWidget);
     expect(find.text(l10n.newRoutine), findsOneWidget);
   });
+
+  routinesTest('a weekly goal from the form, with progress on the card', (
+    tester,
+  ) async {
+    final repo = await open(tester);
+    await tapKey(tester, RoutinesPage.newRoutineKey);
+    await tester.enterText(find.byKey(RoutineFormPage.nameKey), 'Spor');
+    await tapKey(
+      tester,
+      RoutineFormPage.frequencyKey(RoutineFrequency.timesPerWeek),
+    );
+    expect(find.text(l10n.routineTimesPerWeek(3)), findsOneWidget);
+    await tapKey(tester, RoutineFormPage.goalUpKey);
+    await tapKey(
+      tester,
+      RoutineFormPage.periodKey(RoutineFrequency.timesPerMonth),
+    );
+    expect(find.text(l10n.routineTimesPerMonth(4)), findsOneWidget);
+    await tapKey(
+      tester,
+      RoutineFormPage.periodKey(RoutineFrequency.timesPerWeek),
+    );
+    await back(tester);
+    final r = (await routines(tester, repo)).single;
+    expect((r.frequency, r.intervalDays), (RoutineFrequency.timesPerWeek, 4));
+    expect(find.text(l10n.routineGoalWeek(0, 4)), findsOneWidget);
+    expect(find.text(l10n.routineTimesPerWeek(4)), findsOneWidget);
+  });
 }

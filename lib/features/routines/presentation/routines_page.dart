@@ -300,8 +300,25 @@ class _RoutineCard extends StatelessWidget {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   _WeekDots(week: entry.week, color: color),
+                                  if (entry.goal case final goal?)
+                                    _Goal(
+                                      label: RoutineLabels.goal(
+                                        l10n,
+                                        routine,
+                                        goal.done,
+                                      ),
+                                      met: goal.met,
+                                      color: color,
+                                    ),
                                   if (entry.streak > 0)
-                                    _Streak(count: entry.streak, color: color),
+                                    _Streak(
+                                      label: RoutineLabels.streak(
+                                        l10n,
+                                        routine,
+                                        entry.streak,
+                                      ),
+                                      color: color,
+                                    ),
                                 ],
                               ),
                             ],
@@ -390,10 +407,39 @@ class _WeekDots extends StatelessWidget {
   }
 }
 
-class _Streak extends StatelessWidget {
-  const new({required this.count, required this.color});
+/// "Bu hafta 2/4" (and a filled flag once the goal is met).
+class _Goal extends StatelessWidget {
+  const new({required this.label, required this.met, required this.color});
 
-  final int count;
+  final String label;
+  final bool met;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = met ? '$label · ${context.l10n.routineGoalMet}' : label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.xs,
+      children: [
+        Icon(
+          met ? Icons.flag : Icons.flag_outlined,
+          size: AppSizes.iconXs,
+          color: color,
+        ),
+        Text(
+          text,
+          style: context.textTheme.labelMedium?.copyWith(color: color),
+        ),
+      ],
+    );
+  }
+}
+
+class _Streak extends StatelessWidget {
+  const new({required this.label, required this.color});
+
+  final String label;
   final Color color;
 
   @override
@@ -404,7 +450,7 @@ class _Streak extends StatelessWidget {
       children: [
         Icon(Icons.local_fire_department, size: AppSizes.iconXs, color: color),
         Text(
-          context.l10n.routineStreak(count),
+          label,
           style: context.textTheme.labelMedium?.copyWith(color: color),
         ),
       ],

@@ -947,7 +947,7 @@
   "whatsNewVersion": "Version {version}",
   "whatsNewClose": "OK",
   "whatsNewAll": "See all",
-  "whatsNew020": "Tasks: due dates, priorities, repeats and reminders|Diagrams: plans with boxes and arrows, mind maps, family trees, flowcharts and UML; PNG, SVG, PDF and presenting|Tables with checkboxes, tags, dates, merged cells, ready-made templates, PDF and printing|Week and day views in the calendar, public holidays and religious days, .ics import/export|Formatting and pictures in notes; birthdays from your contacts|App lock: PIN, fingerprint or Windows Hello|Android home screen widgets: Today and routines|Notification area and start with Windows on Windows|English language option",
+  "whatsNew020": "Tasks: due dates, priorities, repeats and reminders|Diagrams: plans with boxes and arrows, mind maps, family trees, flowcharts and UML; PNG, SVG, PDF and presenting|Tables with checkboxes, tags, dates, merged cells, ready-made templates, PDF and printing|Week and day views in the calendar, public holidays and religious days, .ics import/export|Formatting and pictures in notes; birthdays from your contacts|App lock: PIN, fingerprint or Windows Hello|Android home screen widgets: Today and routines|Notification area and start with Windows on Windows|Flexible routines: N times a week or month, without picking days|Each theme with its own cards, buttons and transitions|Tidy notifications with module colors and icons|English language option",
   "notificationChannelEvents": "Events",
   "notificationChannelEventsDescription": "Reminders for calendar events",
   "notificationChannelBirthdays": "Birthdays",
@@ -955,5 +955,18 @@
   "notificationChannelRoutines": "Routines",
   "notificationChannelRoutinesDescription": "Routine reminders with Done and Snooze buttons",
   "notificationChannelTasks": "Tasks",
-  "notificationChannelTasksDescription": "Due date reminders for tasks"
+  "notificationChannelTasksDescription": "Due date reminders for tasks",
+  "routineFrequencyFlexible": "Goal",
+  "routineFlexibleHint": "No fixed days: check it on any days of the week or month.",
+  "routinePeriodWeek": "A week",
+  "routinePeriodMonth": "A month",
+  "routineTimesPerWeek": "{count, plural, =1{Once a week} other{{count} times a week}}",
+  "routineTimesPerMonth": "{count, plural, =1{Once a month} other{{count} times a month}}",
+  "routineGoalWeek": "This week {done}/{target}",
+  "routineGoalMonth": "This month {done}/{target}",
+  "routineGoalMet": "Goal reached",
+  "routineStreakWeeks": "{count, plural, =1{1-week streak} other{{count}-week streak}}",
+  "routineStreakMonths": "{count, plural, =1{1-month streak} other{{count}-month streak}}",
+  "routineReminderWeekLeft": "{left, plural, =1{1 more this week} other{{left} more this week}}",
+  "routineReminderMonthLeft": "{left, plural, =1{1 more this month} other{{left} more this month}}"
 }
