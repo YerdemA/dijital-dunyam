@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/l10n/generated/app_localizations_tr.dart';
 import 'package:dijital_dunyam/core/layout/adaptive_scaffold.dart';
 import 'package:dijital_dunyam/core/sharing/file_exporter.dart';
@@ -987,23 +988,28 @@ void main() {
     testWidgets("today's column is marked; the Today switch is stored", (
       tester,
     ) async {
-      final repo = await openTables(tester);
-      final g = await createFromTemplate(tester, repo, GridKind.sport);
-      final today = GridTemplates.todayLine(l10n, g, DateTime.now())!;
-      expect(today.axis, GridAxis.column);
-      expect(
-        find.descendant(
-          of: find.byKey(GridTable.headerKey(GridAxis.column, today.line.id)),
-          matching: find.byKey(GridHeaderBox.todayMarkKey),
-        ),
-        findsOneWidget,
-      );
-      await tapKey(tester, GridEditorPage.menuKey);
-      await tapKey(tester, GridEditorPage.showOnTodayKey);
-      expect((await only(tester, repo)).style.showOnToday, isTrue);
-      await tapKey(tester, GridEditorPage.menuKey);
-      await tapKey(tester, GridEditorPage.showOnTodayKey);
-      expect((await only(tester, repo)).style.showOnToday, isFalse);
+      // A Wednesday: the column is on screen (weekend ones may be scrolled
+      // away on the test surface).
+      final wednesday = DateTime(2026, 12, 2, 10);
+      await withClock(Clock.fixed(wednesday), () async {
+        final repo = await openTables(tester);
+        final g = await createFromTemplate(tester, repo, GridKind.sport);
+        final today = GridTemplates.todayLine(l10n, g, wednesday)!;
+        expect(today.axis, GridAxis.column);
+        expect(
+          find.descendant(
+            of: find.byKey(GridTable.headerKey(GridAxis.column, today.line.id)),
+            matching: find.byKey(GridHeaderBox.todayMarkKey),
+          ),
+          findsOneWidget,
+        );
+        await tapKey(tester, GridEditorPage.menuKey);
+        await tapKey(tester, GridEditorPage.showOnTodayKey);
+        expect((await only(tester, repo)).style.showOnToday, isTrue);
+        await tapKey(tester, GridEditorPage.menuKey);
+        await tapKey(tester, GridEditorPage.showOnTodayKey);
+        expect((await only(tester, repo)).style.showOnToday, isFalse);
+      });
     });
 
     testWidgets('no day lines: no mark and no Today switch', (tester) async {
