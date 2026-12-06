@@ -57,6 +57,15 @@ android {
                 ?: signingConfigs.getByName("debug")
         }
     }
+
+    packaging {
+        jniLibs {
+            // nativeapi (tray, window_manager) is desktop-only: every call
+            // sits behind AppPlatform checks, so Android never loads it.
+            // Saves ~1.5 MB per ABI.
+            excludes += "**/libcnativeapi.so"
+        }
+    }
 }
 
 kotlin {
