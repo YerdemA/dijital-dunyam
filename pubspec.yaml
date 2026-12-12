@@ -36,7 +36,7 @@ dependencies:
   json_annotation: ^4.12.0
   # Material widgets (moved out of the SDK in Flutter 3.50).
   local_auth: 3.0.2
-  material_ui: ^1.12.0
+  material_ui: ^1.13.0
   # Tray icon and launch at login (window_manager's own native layer).
   nativeapi: ^0.6.3
   package_info_plus: ^10.2.2
