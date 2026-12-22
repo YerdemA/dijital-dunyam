@@ -146,13 +146,14 @@ void main() {
     });
 
     test('two devices that moved it end up with one copy', () async {
-      remote.put('notes', {
-        'id': n1,
-        'user_id': 'old',
-        'project_id': null,
-        'updated_at': '2026-12-03T09:00:00+00:00',
-      });
-      remote.visibleTo = 'new';
+      remote
+        ..visibleTo = 'new'
+        ..put('notes', {
+          'id': n1,
+          'user_id': 'old',
+          'project_id': null,
+          'updated_at': '2026-12-03T09:00:00+00:00',
+        });
       await moved(a);
       await moved(b);
       await b.editNote(n1, 'Yeni', t(5));
