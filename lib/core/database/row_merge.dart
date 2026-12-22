@@ -62,6 +62,18 @@ extension RowMerge on AppDatabase {
         updates: {table},
         updateKind: UpdateKind.insert,
       );
+      if (changed > 0) {
+        // The `*_project_scope` triggers put new rows into the open project;
+        // a merged row belongs where it says (personal when it says nothing).
+        await customUpdate(
+          'UPDATE "$name" SET project_id = ? WHERE id = ?',
+          variables: [
+            Variable<String>(values['project_id'] as String?),
+            Variable<String>(id),
+          ],
+          updates: {table},
+        );
+      }
       return changed > 0 ? RowChange.added : RowChange.none;
     }
 

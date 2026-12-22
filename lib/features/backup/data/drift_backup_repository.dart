@@ -44,7 +44,9 @@ class DriftBackupRepository implements BackupRepository {
     for (final table in tables) {
       final rows = await _db
           .customSelect(
-            'SELECT * FROM "${table.actualTableName}"',
+            // Shared projects live in the cloud; a backup is personal.
+            'SELECT * FROM "${table.actualTableName}" '
+            'WHERE project_id IS NULL',
             readsFrom: {table},
           )
           .get();

@@ -18,15 +18,19 @@ class DriftDiagramRepository implements DiagramRepository {
 
   SimpleSelectStatement<$DiagramsTable, DiagramRow> _alive() =>
       _db.select(_diagrams)
-        ..where((d) => d.deletedAt.isNull())
+        ..where((d) => d.deletedAt.isNull() & _db.inActiveProject(d.projectId))
         ..orderBy([
           (d) => OrderingTerm.desc(d.updatedAt),
           (d) => OrderingTerm.asc(d.id),
         ]);
 
   SimpleSelectStatement<$DiagramsTable, DiagramRow> _byId(String id) =>
-      _db.select(_diagrams)
-        ..where((d) => d.id.equals(id) & d.deletedAt.isNull());
+      _db.select(_diagrams)..where(
+        (d) =>
+            d.id.equals(id) &
+            d.deletedAt.isNull() &
+            _db.inActiveProject(d.projectId),
+      );
 
   @override
   Stream<List<Diagram>> watchDiagrams() =>

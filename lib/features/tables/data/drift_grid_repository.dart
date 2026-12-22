@@ -23,14 +23,24 @@ class DriftGridRepository implements GridRepository {
   $GridCellsTable get _cells => _db.gridCells;
 
   SimpleSelectStatement<$GridsTable, GridRow> _alive() => _db.select(_grids)
-    ..where((g) => g.deletedAt.isNull() & g.isTemplate.equals(false))
+    ..where(
+      (g) =>
+          g.deletedAt.isNull() &
+          g.isTemplate.equals(false) &
+          _db.inActiveProject(g.projectId),
+    )
     ..orderBy([
       (g) => OrderingTerm.desc(g.updatedAt),
       (g) => OrderingTerm.asc(g.id),
     ]);
 
   SimpleSelectStatement<$GridsTable, GridRow> _byId(String id) =>
-      _db.select(_grids)..where((g) => g.id.equals(id) & g.deletedAt.isNull());
+      _db.select(_grids)..where(
+        (g) =>
+            g.id.equals(id) &
+            g.deletedAt.isNull() &
+            _db.inActiveProject(g.projectId),
+      );
 
   @override
   Stream<List<Grid>> watchGrids() =>
@@ -39,7 +49,12 @@ class DriftGridRepository implements GridRepository {
   @override
   Stream<List<Grid>> watchTemplates() =>
       (_db.select(_grids)
-            ..where((g) => g.deletedAt.isNull() & g.isTemplate.equals(true))
+            ..where(
+              (g) =>
+                  g.deletedAt.isNull() &
+                  g.isTemplate.equals(true) &
+                  _db.inActiveProject(g.projectId),
+            )
             ..orderBy([
               (g) => OrderingTerm.asc(g.name),
               (g) => OrderingTerm.asc(g.id),

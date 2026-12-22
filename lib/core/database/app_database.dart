@@ -13,6 +13,7 @@ import 'package:dijital_dunyam/features/lists/data/lists_tables.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/notes/data/notes_tables.dart';
 import 'package:dijital_dunyam/features/notes/domain/note.dart';
+import 'package:dijital_dunyam/features/projects/data/projects_tables.dart';
 import 'package:dijital_dunyam/features/routines/data/routines_tables.dart';
 import 'package:dijital_dunyam/features/routines/domain/routine.dart';
 import 'package:dijital_dunyam/features/settings/data/app_settings_table.dart';
@@ -47,6 +48,8 @@ part 'app_database.g.dart';
     GridCells,
     Tasks,
     Diagrams,
+    Projects,
+    ProjectSecrets,
   ],
   // `is_dirty` triggers for sync (schema v7).
   include: {'sync_triggers.drift'},
@@ -55,6 +58,21 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _open());
 
   static const String fileName = 'dijital_dunyam';
+
+  /// `app_settings` name of the open project's id (missing = personal).
+  /// `sync_triggers.drift` spells it out too.
+  static const String activeProjectSetting = 'project.active';
+
+  /// Keeps normal screens and project workspaces scoped to their selection.
+  /// A missing `project.active` setting matches personal rows (`NULL`).
+  Expression<bool> inActiveProject(Expression<String> projectId) =>
+      projectId.isExp(
+        subqueryExpression<String>(
+          selectOnly(appSettings)
+            ..addColumns([appSettings.value])
+            ..where(appSettings.name.equals(activeProjectSetting)),
+        ),
+      );
 
   /// Whether the user already keeps anything here (a live note, list, event,
   /// person, routine, table or task). Used to skip the first-launch
@@ -117,7 +135,8 @@ class AppDatabase extends _$AppDatabase {
     for (final table in syncedTables) {
       changed += await customUpdate(
         'UPDATE "${table.actualTableName}" '
-        'SET user_id = ?, is_dirty = 1 WHERE user_id IS NULL',
+        'SET user_id = ?, is_dirty = 1 '
+        'WHERE user_id IS NULL AND project_id IS NULL',
         variables: [Variable<String>(userId)],
         updates: {table},
       );
@@ -161,7 +180,8 @@ class AppDatabase extends _$AppDatabase {
     for (final table in syncedTables) {
       final row = await customSelect(
         'SELECT COUNT(*) AS c FROM "${table.actualTableName}" '
-        'WHERE user_id IS NOT NULL AND user_id <> ? AND deleted_at IS NULL',
+        'WHERE user_id IS NOT NULL AND user_id <> ? '
+        'AND project_id IS NULL AND deleted_at IS NULL',
         variables: [Variable<String>(userId)],
         readsFrom: {table},
       ).getSingle();
@@ -176,7 +196,7 @@ class AppDatabase extends _$AppDatabase {
     for (final table in syncedTables) {
       changed += await customUpdate(
         'UPDATE "${table.actualTableName}" SET user_id = ?, is_dirty = 1 '
-        'WHERE user_id IS NOT NULL AND user_id <> ?',
+        'WHERE user_id IS NOT NULL AND user_id <> ? AND project_id IS NULL',
         variables: [Variable<String>(userId), Variable<String>(userId)],
         updates: {table},
       );
@@ -191,7 +211,7 @@ class AppDatabase extends _$AppDatabase {
     for (final table in syncedTables.reversed) {
       deleted += await customUpdate(
         'DELETE FROM "${table.actualTableName}" '
-        'WHERE user_id IS NOT NULL AND user_id <> ?',
+        'WHERE user_id IS NOT NULL AND user_id <> ? AND project_id IS NULL',
         variables: [Variable<String>(userId)],
         updates: {table},
         updateKind: UpdateKind.delete,
@@ -233,7 +253,7 @@ class AppDatabase extends _$AppDatabase {
   });
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -319,6 +339,59 @@ class AppDatabase extends _$AppDatabase {
       from11To12: (m, schema) async {
         await m.createTable(schema.diagrams);
         await m.createTrigger(schema.diagramsMarkDirty);
+      },
+      from12To13: (m, schema) async {
+        for (final (table, column) in [
+          (schema.reminders, schema.reminders.projectId),
+          (schema.notes, schema.notes.projectId),
+          (schema.tags, schema.tags.projectId),
+          (schema.noteTags, schema.noteTags.projectId),
+          (schema.collections, schema.collections.projectId),
+          (schema.collectionItems, schema.collectionItems.projectId),
+          (schema.events, schema.events.projectId),
+          (schema.people, schema.people.projectId),
+          (schema.routines, schema.routines.projectId),
+          (schema.routineLogs, schema.routineLogs.projectId),
+          (schema.grids, schema.grids.projectId),
+          (schema.gridCells, schema.gridCells.projectId),
+          (schema.tasks, schema.tasks.projectId),
+          (schema.diagrams, schema.diagrams.projectId),
+        ]) {
+          await m.addColumn(table, column);
+        }
+        for (final trigger in [
+          schema.remindersProjectScope,
+          schema.notesProjectScope,
+          schema.tagsProjectScope,
+          schema.noteTagsProjectScope,
+          schema.collectionsProjectScope,
+          schema.collectionItemsProjectScope,
+          schema.eventsProjectScope,
+          schema.peopleProjectScope,
+          schema.routinesProjectScope,
+          schema.routineLogsProjectScope,
+          schema.gridsProjectScope,
+          schema.gridCellsProjectScope,
+          schema.tasksProjectScope,
+          schema.diagramsProjectScope,
+        ]) {
+          await m.createTrigger(trigger);
+        }
+        await m.createTable(schema.projects);
+        await m.createTable(schema.projectSecrets);
+      },
+      from13To14: (m, schema) async {
+        // Rows of a record now follow the record's project.
+        for (final trigger in [
+          schema.remindersProjectScope,
+          schema.noteTagsProjectScope,
+          schema.collectionItemsProjectScope,
+          schema.routineLogsProjectScope,
+          schema.gridCellsProjectScope,
+        ]) {
+          await m.drop(trigger);
+          await m.createTrigger(trigger);
+        }
       },
     ),
     beforeOpen: (details) async {

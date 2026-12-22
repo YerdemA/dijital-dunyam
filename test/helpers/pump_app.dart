@@ -21,6 +21,7 @@ import 'package:dijital_dunyam/features/calendar/presentation/holiday_providers.
 import 'package:dijital_dunyam/features/home_widgets/data/home_widget_bridge.dart';
 import 'package:dijital_dunyam/features/lists/data/lists_providers.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:dijital_dunyam/features/projects/data/projects_providers.dart';
 import 'package:dijital_dunyam/features/settings/data/settings_providers.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:dijital_dunyam/features/settings/presentation/language_controller.dart';
@@ -47,6 +48,7 @@ class TestDeps {
     FakeFileImporter? importer,
     this.auth,
     this.remote,
+    this.projects,
     this.phoneCalendar,
     this.phoneContacts,
     this.updates,
@@ -97,6 +99,9 @@ class TestDeps {
 
   /// The cloud for sync; `null` = no sync.
   final FakeSyncRemote? remote;
+
+  /// Shared projects; `null` = no cloud.
+  final FakeProjectCloud? projects;
 
   /// The phone's calendar; `null` = none (like Windows).
   final FakeDeviceCalendarSource? phoneCalendar;
@@ -164,6 +169,10 @@ extension PumpApp on WidgetTester {
         fileImporterProvider.overrideWithValue(d.importer),
         authRepositoryProvider.overrideWithValue(d.auth),
         syncRemoteProvider.overrideWithValue(d.remote),
+        projectCloudProvider.overrideWithValue(d.projects),
+        projectUserIdProvider.overrideWith(
+          (ref) => Stream.value(d.projects == null ? null : 'project-user'),
+        ),
         deviceCalendarSourceProvider.overrideWithValue(
           d.phoneCalendar ?? const NoDeviceCalendarSource(),
         ),

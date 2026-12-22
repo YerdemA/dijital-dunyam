@@ -71,6 +71,9 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   final _title = TextEditingController();
   final _body = TextEditingController();
   final _bodyFocus = FocusNode();
+  final _undoHistory = <({String title, String body})>[];
+  final _redoHistory = <({String title, String body})>[];
+  ({String title, String body}) _lastContent = (title: '', body: '');
 
   /// Text notes open formatted (read only) until "Düzenle"; new and empty
   /// notes start in editing.
@@ -115,6 +118,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   void _start(NoteEditorSession session) {
     _title.text = session.note.title;
     _body.text = session.note.body;
+    _lastContent = (title: _title.text, body: _body.text);
     session.addListener(_onSessionChanged);
     setState(() {
       _session = session;
@@ -170,6 +174,41 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
 
   NoteEditorSession get _s => _session!;
 
+  void _recordUndo() {
+    _undoHistory.add(_lastContent);
+    if (_undoHistory.length > 100) _undoHistory.removeAt(0);
+    _redoHistory.clear();
+  }
+
+  void _syncLastContent() {
+    _lastContent = (title: _title.text, body: _body.text);
+  }
+
+  void _restoreContent(({String title, String body}) content) {
+    _title.value = TextEditingValue(
+      text: content.title,
+      selection: TextSelection.collapsed(offset: content.title.length),
+    );
+    _body.value = TextEditingValue(
+      text: content.body,
+      selection: TextSelection.collapsed(offset: content.body.length),
+    );
+    _s.update((n) => n.copyWith(title: content.title, body: content.body));
+    _syncLastContent();
+  }
+
+  void _undo() {
+    if (_undoHistory.isEmpty) return;
+    _redoHistory.add((title: _title.text, body: _body.text));
+    _restoreContent(_undoHistory.removeLast());
+  }
+
+  void _redo() {
+    if (_redoHistory.isEmpty) return;
+    _undoHistory.add((title: _title.text, body: _body.text));
+    _restoreContent(_redoHistory.removeLast());
+  }
+
   void _togglePin() =>
       _s.update((n) => n.copyWith(isPinned: !n.isPinned), immediate: true);
 
@@ -211,14 +250,18 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   }
 
   void _toggleTask(int line) {
+    _recordUndo();
     final body = NoteMarkdown.toggleTask(_s.note.body, line);
     _body.text = body;
     _s.update((n) => n.copyWith(body: body), immediate: true);
+    _syncLastContent();
   }
 
   void _applyEdit(MarkdownEdit edit) {
+    _recordUndo();
     _body.value = edit(_body.value);
     _s.update((n) => n.copyWith(body: _body.text));
+    _syncLastContent();
     if (!_bodyFocus.hasFocus) _bodyFocus.requestFocus();
   }
 
@@ -338,6 +381,13 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
       bindings: {
         if (textNote)
           NoteEditorPage.toggleEditKey: () => _setEditing(!_editing),
+        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _undo,
+        const SingleActivator(
+          LogicalKeyboardKey.keyZ,
+          control: true,
+          shift: true,
+        ): _redo,
+        const SingleActivator(LogicalKeyboardKey.keyY, control: true): _redo,
       },
       child: PageShortcuts(
         // A new note focuses its text field instead.
@@ -348,6 +398,18 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
           appBar: AppBar(
             backgroundColor: background,
             actions: [
+              if (note.kind == NoteKind.text && _editing) ...[
+                IconButton(
+                  tooltip: l10n.undo,
+                  onPressed: _undoHistory.isEmpty ? null : _undo,
+                  icon: const Icon(Icons.undo),
+                ),
+                IconButton(
+                  tooltip: l10n.noteRedo,
+                  onPressed: _redoHistory.isEmpty ? null : _redo,
+                  icon: const Icon(Icons.redo),
+                ),
+              ],
               if (note.kind == NoteKind.text)
                 IconButton(
                   key: NoteEditorPage.editKey,
@@ -446,8 +508,11 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                               style: context.textTheme.titleLarge,
                               readOnly: reading,
                               decoration: _plain(l10n.noteTitleHint),
-                              onChanged: (v) =>
-                                  session.update((n) => n.copyWith(title: v)),
+                              onChanged: (v) {
+                                _recordUndo();
+                                session.update((n) => n.copyWith(title: v));
+                                _syncLastContent();
+                              },
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             if (reading)
@@ -459,15 +524,17 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                                   padding: const EdgeInsets.symmetric(
                                     vertical: AppSpacing.sm,
                                   ),
-                                  child: NoteMarkdownView(
-                                    text: note.body,
-                                    onToggleTask: _toggleTask,
-                                    onOpenLink: (url) => unawaited(
-                                      ref.read(linkOpenerProvider)(url),
+                                  child: SelectionArea(
+                                    child: NoteMarkdownView(
+                                      text: note.body,
+                                      onToggleTask: _toggleTask,
+                                      onOpenLink: (url) => unawaited(
+                                        ref.read(linkOpenerProvider)(url),
+                                      ),
+                                      imageOf: ref
+                                          .watch(coverStoreProvider)
+                                          .image,
                                     ),
-                                    imageOf: ref
-                                        .watch(coverStoreProvider)
-                                        .image,
                                   ),
                                 ),
                               )
@@ -508,9 +575,11 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                                   ],
                                   style: context.textTheme.bodyLarge,
                                   decoration: _plain(l10n.noteBodyHint),
-                                  onChanged: (v) => session.update(
-                                    (n) => n.copyWith(body: v),
-                                  ),
+                                  onChanged: (v) {
+                                    _recordUndo();
+                                    session.update((n) => n.copyWith(body: v));
+                                    _syncLastContent();
+                                  },
                                 ),
                               )
                             else

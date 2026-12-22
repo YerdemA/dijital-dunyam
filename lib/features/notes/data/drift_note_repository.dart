@@ -36,7 +36,7 @@ class DriftNoteRepository implements NoteRepository {
       ),
     ]);
 
-    var where = n.deletedAt.isNull();
+    var where = n.deletedAt.isNull() & _db.inActiveProject(n.projectId);
     if (id != null) where &= n.id.equals(id);
     for (final term in SearchText.terms(query)) {
       where &= n.searchText.like(
@@ -198,7 +198,9 @@ class DriftNoteRepository implements NoteRepository {
   @override
   Stream<List<Tag>> watchTags() =>
       (_db.select(_tags)
-            ..where((t) => t.deletedAt.isNull())
+            ..where(
+              (t) => t.deletedAt.isNull() & _db.inActiveProject(t.projectId),
+            )
             ..orderBy([(t) => OrderingTerm.asc(t.nameKey)]))
           .watch()
           .map((rows) => rows.map(_toTag).toList());
@@ -209,9 +211,11 @@ class DriftNoteRepository implements NoteRepository {
     final key = SearchText.normalize(trimmed);
     return _db.transaction(() async {
       final now = nowUtc();
-      final sameKey = await (_db.select(
-        _tags,
-      )..where((t) => t.nameKey.equals(key))).get();
+      final sameKey =
+          await (_db.select(_tags)..where(
+                (t) => t.nameKey.equals(key) & _db.inActiveProject(t.projectId),
+              ))
+              .get();
       final alive = sameKey.where((t) => t.deletedAt == null).firstOrNull;
       if (alive != null) return _toTag(alive);
 
@@ -256,7 +260,8 @@ class DriftNoteRepository implements NoteRepository {
                 (t) =>
                     t.nameKey.equals(key) &
                     t.id.isNotValue(id) &
-                    t.deletedAt.isNull(),
+                    t.deletedAt.isNull() &
+                    _db.inActiveProject(t.projectId),
               ))
               .getSingleOrNull();
       if (clash != null) {

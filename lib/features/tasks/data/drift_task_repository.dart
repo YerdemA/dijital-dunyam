@@ -12,9 +12,17 @@ import 'package:drift/drift.dart';
 
 /// [TaskRepository] on Drift.
 class DriftTaskRepository implements TaskRepository {
-  new(this._db) : _reminders = SourceReminders(_db, ReminderSourceType.task);
+  new(this._db, {this.everyProject = false})
+    : _reminders = SourceReminders(_db, ReminderSourceType.task);
 
   final AppDatabase _db;
+
+  /// Notifications work on everything the device holds, whichever project
+  /// (or the personal space) is open.
+  final bool everyProject;
+
+  Expression<bool> _inScope(Expression<String> projectId) =>
+      everyProject ? const Constant(true) : _db.inActiveProject(projectId);
   final SourceReminders _reminders;
 
   $TasksTable get _tasks => _db.tasks;
@@ -22,7 +30,10 @@ class DriftTaskRepository implements TaskRepository {
   static const int _dayMinutes = 24 * 60;
 
   SimpleSelectStatement<$TasksTable, TaskRow> _open() => _db.select(_tasks)
-    ..where((t) => t.deletedAt.isNull() & t.completedAt.isNull())
+    ..where(
+      (t) =>
+          t.deletedAt.isNull() & t.completedAt.isNull() & _inScope(t.projectId),
+    )
     ..orderBy([
       (t) => OrderingTerm(expression: t.dueDate, nulls: NullsOrder.last),
       (t) => OrderingTerm(expression: t.dueMinute, nulls: NullsOrder.first),
@@ -31,7 +42,9 @@ class DriftTaskRepository implements TaskRepository {
     ]);
 
   SimpleSelectStatement<$TasksTable, TaskRow> _byId(String id) =>
-      _db.select(_tasks)..where((t) => t.id.equals(id) & t.deletedAt.isNull());
+      _db.select(_tasks)..where(
+        (t) => t.id.equals(id) & t.deletedAt.isNull() & _inScope(t.projectId),
+      );
 
   @override
   Stream<List<Task>> watchOpenTasks() =>
@@ -59,7 +72,12 @@ class DriftTaskRepository implements TaskRepository {
   @override
   Stream<List<Task>> watchCompletedTasks({int limit = 50}) =>
       (_db.select(_tasks)
-            ..where((t) => t.deletedAt.isNull() & t.completedAt.isNotNull())
+            ..where(
+              (t) =>
+                  t.deletedAt.isNull() &
+                  t.completedAt.isNotNull() &
+                  _inScope(t.projectId),
+            )
             ..orderBy([
               (t) => OrderingTerm.desc(t.completedAt),
               (t) => OrderingTerm.asc(t.id),
@@ -74,6 +92,7 @@ class DriftTaskRepository implements TaskRepository {
             ..where(
               (t) =>
                   t.deletedAt.isNull() &
+                  _inScope(t.projectId) &
                   t.dueDate.isBiggerOrEqualValue(from) &
                   t.dueDate.isSmallerOrEqualValue(to),
             )
@@ -93,7 +112,7 @@ class DriftTaskRepository implements TaskRepository {
     final where = searchFilter(_tasks.searchText, query);
     if (where == null) return Stream.value(const []);
     return (_db.select(_tasks)
-          ..where((t) => t.deletedAt.isNull() & where)
+          ..where((t) => t.deletedAt.isNull() & _inScope(t.projectId) & where)
           ..orderBy([
             (t) => OrderingTerm(
               expression: t.completedAt,

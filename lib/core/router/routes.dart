@@ -4,6 +4,8 @@ abstract final class AppRoutes {
   static const String calendar = '/calendar';
   static const String routines = '/routines';
   static const String library = '/library';
+  static const String projects = '$library/projects';
+  static String project(String id) => '$projects/$id';
   static const String settings = '/settings';
 
   /// Sign in / create an account (optional; builds with a cloud only).

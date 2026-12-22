@@ -133,7 +133,11 @@ void main() {
   test('covers every table except device settings', () {
     final names = sourceRepo.tables.map((t) => t.actualTableName).toSet();
     final all = source.allTables.map((t) => t.actualTableName).toSet();
-    expect(all.difference(names), {'app_settings'});
+    expect(all.difference(names), {
+      'app_settings',
+      'projects',
+      'project_secrets',
+    });
   });
 
   group('export', () {

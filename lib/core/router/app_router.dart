@@ -18,6 +18,8 @@ import 'package:dijital_dunyam/features/notes/presentation/note_editor_page.dart
 import 'package:dijital_dunyam/features/notes/presentation/notes_page.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:dijital_dunyam/features/onboarding/presentation/welcome_page.dart';
+import 'package:dijital_dunyam/features/projects/presentation/project_detail_page.dart';
+import 'package:dijital_dunyam/features/projects/presentation/projects_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routine_form_page.dart';
 import 'package:dijital_dunyam/features/routines/presentation/routines_page.dart';
 import 'package:dijital_dunyam/features/search/presentation/search_page.dart';
@@ -121,6 +123,18 @@ GoRouter appRouter(Ref ref) {
             AppRoutes.library,
             const LibraryPage(),
             routes: [
+              GoRoute(
+                path: 'projects',
+                builder: (context, state) => const ProjectsPage(),
+                routes: [
+                  GoRoute(
+                    path: ':projectId',
+                    builder: (context, state) => ProjectDetailPage(
+                      projectId: state.pathParameters['projectId']!,
+                    ),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: 'notes',
                 builder: (context, state) => const NotesPage(),

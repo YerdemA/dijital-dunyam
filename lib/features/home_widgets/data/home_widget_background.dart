@@ -66,10 +66,10 @@ Future<void> onHomeWidgetTap(Uri? uri) async {
     final l10n = appStringsForNotifications();
     await buildNotificationSyncService(
       reminders: DriftReminderRepository(db),
-      events: DriftEventRepository(db),
-      people: DriftPersonRepository(db),
-      routines: routines,
-      tasks: DriftTaskRepository(db),
+      events: DriftEventRepository(db, everyProject: true),
+      people: DriftPersonRepository(db, everyProject: true),
+      routines: DriftRoutineRepository(db, everyProject: true),
+      tasks: DriftTaskRepository(db, everyProject: true),
       scheduler: buildLocalScheduler(l10n),
       l10n: l10n,
     ).sync();

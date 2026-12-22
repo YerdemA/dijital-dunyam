@@ -29,8 +29,13 @@ class SupabaseSyncRemote implements SyncRemote {
     String table, {
     required SyncCursor? after,
     required int limit,
+    String? projectId,
   }) => _guard(() async {
     var query = _client.from(table).select();
+    // The user may read their projects' rows too: ask for one or the other.
+    query = projectId == null
+        ? query.isFilter('project_id', null)
+        : query.eq('project_id', projectId);
     if (after != null) {
       query = after.id.isEmpty
           ? query.gt('server_updated_at', after.at)
@@ -44,6 +49,15 @@ class SupabaseSyncRemote implements SyncRemote {
         .order('id', ascending: true)
         .limit(limit);
     return [for (final r in rows) Map<String, Object?>.from(r)];
+  });
+
+  @override
+  Future<List<String>> projectMembers(String projectId) => _guard(() async {
+    final rows = await _client
+        .from('project_members')
+        .select('user_id')
+        .eq('project_id', projectId);
+    return [for (final r in rows) r['user_id']! as String];
   });
 
   @override
@@ -97,12 +111,19 @@ class SupabaseSyncRemote implements SyncRemote {
   /// channel per listener, removed when the listener cancels. Connection
   /// errors are only logged; periodic sync still covers them.
   @override
-  Stream<void> remoteChanges(String userId, List<String> tables) {
+  Stream<void> remoteChanges(
+    String userId,
+    List<String> tables, {
+    String? projectId,
+  }) {
     RealtimeChannel? channel;
     late final StreamController<void> out;
     out = StreamController<void>(
       onListen: () {
-        var c = _client.channel('sync:$userId');
+        // A topic of its own: joining one twice closes the first channel.
+        var c = _client.channel(
+          projectId == null ? 'sync:$userId' : 'project:$projectId',
+        );
         for (final table in tables) {
           c = c.onPostgresChanges(
             event: PostgresChangeEvent.all,
@@ -110,8 +131,8 @@ class SupabaseSyncRemote implements SyncRemote {
             table: table,
             filter: PostgresChangeFilter(
               type: PostgresChangeFilterType.eq,
-              column: 'user_id',
-              value: userId,
+              column: projectId == null ? 'user_id' : 'project_id',
+              value: projectId ?? userId,
             ),
             callback: (_) {
               if (!out.isClosed) out.add(null);
@@ -160,25 +181,19 @@ class SupabaseSyncRemote implements SyncRemote {
         e.message,
       );
     } on PostgrestException catch (e) {
-      throw SyncException(
-        switch (e.code) {
-          'PGRST301' || '401' || '42501' => SyncFailure.auth,
-          quotaErrorCode => SyncFailure.quota,
-          _ => SyncFailure.server,
-        },
-        '${e.code}: ${e.message}',
-      );
+      throw SyncException(switch (e.code) {
+        'PGRST301' || '401' || '42501' => SyncFailure.auth,
+        quotaErrorCode => SyncFailure.quota,
+        _ => SyncFailure.server,
+      }, '${e.code}: ${e.message}');
     } on StorageException catch (e) {
-      throw SyncException(
-        switch (e.statusCode) {
-          // The insert policy also caps the number of images per account.
-          '403' when e.message.contains('row-level security') =>
-            SyncFailure.quota,
-          '401' || '403' => SyncFailure.auth,
-          _ => SyncFailure.server,
-        },
-        '${e.statusCode}: ${e.message}',
-      );
+      throw SyncException(switch (e.statusCode) {
+        // The insert policy also caps the number of images per account.
+        '403' when e.message.contains('row-level security') =>
+          SyncFailure.quota,
+        '401' || '403' => SyncFailure.auth,
+        _ => SyncFailure.server,
+      }, '${e.statusCode}: ${e.message}');
     } on Exception catch (e) {
       // Socket / HTTP client errors: offline or unreachable.
       throw SyncException(SyncFailure.network, '$e');

@@ -24,17 +24,17 @@ Future<void> onBackgroundNotificationResponse(
   if (action == null) return;
   final db = AppDatabase();
   try {
-    final routines = DriftRoutineRepository(db);
+    final routines = DriftRoutineRepository(db, everyProject: true);
     if (!await applyNotificationAction(action, routines: routines)) return;
     // A routine marked from the notification: the widget shows it too.
-    await refreshRoutineWidget(routines);
+    await refreshRoutineWidget(DriftRoutineRepository(db));
     final l10n = appStringsForNotifications();
     final result = await buildNotificationSyncService(
       reminders: DriftReminderRepository(db),
-      events: DriftEventRepository(db),
-      people: DriftPersonRepository(db),
+      events: DriftEventRepository(db, everyProject: true),
+      people: DriftPersonRepository(db, everyProject: true),
       routines: routines,
-      tasks: DriftTaskRepository(db),
+      tasks: DriftTaskRepository(db, everyProject: true),
       scheduler: buildLocalScheduler(l10n),
       l10n: l10n,
     ).sync();

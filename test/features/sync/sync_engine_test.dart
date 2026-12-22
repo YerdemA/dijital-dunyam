@@ -106,6 +106,28 @@ void main() {
   });
 
   group('two devices', () {
+    test(
+      'personal sync leaves project rows to the project sync path',
+      () async {
+        const projectId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+        await a.db
+            .into(a.db.appSettings)
+            .insert(
+              AppSettingsCompanion.insert(
+                name: 'project.active',
+                value: projectId,
+              ),
+            );
+        await a.addNote(n1, 'Proje notu', t(0));
+
+        expect((await a.note(n1))!.projectId, projectId);
+        await a.sync();
+
+        expect(remote.rows('notes'), isEmpty);
+        expect((await a.note(n1))!.isDirty, isTrue);
+      },
+    );
+
     test('a new note reaches the other device, clean on both', () async {
       await a.addNote(n1, 'Market', t(0));
 

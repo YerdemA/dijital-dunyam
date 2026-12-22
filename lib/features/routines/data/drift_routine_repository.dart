@@ -10,24 +10,32 @@ import 'package:drift/drift.dart';
 
 /// [RoutineRepository] on Drift.
 class DriftRoutineRepository implements RoutineRepository {
-  const new(this._db);
+  const new(this._db, {this.everyProject = false});
 
   final AppDatabase _db;
+
+  /// Notifications work on everything the device holds, whichever project
+  /// (or the personal space) is open.
+  final bool everyProject;
+
+  Expression<bool> _inScope(Expression<String> projectId) =>
+      everyProject ? const Constant(true) : _db.inActiveProject(projectId);
 
   $RoutinesTable get _routines => _db.routines;
   $RoutineLogsTable get _logs => _db.routineLogs;
 
   SimpleSelectStatement<$RoutinesTable, RoutineRow> _alive() =>
       _db.select(_routines)
-        ..where((r) => r.deletedAt.isNull())
+        ..where((r) => r.deletedAt.isNull() & _inScope(r.projectId))
         ..orderBy([
           (r) => OrderingTerm.asc(r.name),
           (r) => OrderingTerm.asc(r.id),
         ]);
 
   SimpleSelectStatement<$RoutinesTable, RoutineRow> _byId(String id) =>
-      _db.select(_routines)
-        ..where((r) => r.id.equals(id) & r.deletedAt.isNull());
+      _db.select(_routines)..where(
+        (r) => r.id.equals(id) & r.deletedAt.isNull() & _inScope(r.projectId),
+      );
 
   @override
   Stream<List<Routine>> watchRoutines() =>

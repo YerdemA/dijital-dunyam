@@ -7,6 +7,7 @@ import 'package:dijital_dunyam/features/birthdays/presentation/people_providers.
 import 'package:dijital_dunyam/features/diagrams/presentation/diagrams_providers.dart';
 import 'package:dijital_dunyam/features/lists/presentation/lists_providers.dart';
 import 'package:dijital_dunyam/features/notes/presentation/notes_providers.dart';
+import 'package:dijital_dunyam/features/projects/data/projects_providers.dart';
 import 'package:dijital_dunyam/features/tables/presentation/tables_providers.dart';
 import 'package:dijital_dunyam/features/tasks/presentation/tasks_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,8 +30,17 @@ class LibraryPage extends ConsumerWidget {
     final tableCount = ref.watch(gridsProvider).value?.length;
     final taskCount = ref.watch(openTasksProvider).value?.length;
     final diagramCount = ref.watch(diagramsProvider).value?.length;
+    final projectCount = ref.watch(projectsProvider).value?.length ?? 0;
 
     final cards = [
+      _HubCard(
+        key: cardKey('projects'),
+        icon: Icons.workspaces_outline,
+        title: l10n.projectsTitle,
+        subtitle: l10n.projectsCount(projectCount),
+        accent: context.colorScheme.primary,
+        onTap: () => context.go(AppRoutes.projects),
+      ),
       _HubCard(
         key: cardKey('tasks'),
         icon: Icons.task_alt,

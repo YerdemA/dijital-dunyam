@@ -30,7 +30,7 @@ class DriftCollectionRepository implements CollectionRepository {
             ),
           ])
           ..addColumns([itemCount, doneCount])
-          ..where(c.deletedAt.isNull())
+          ..where(c.deletedAt.isNull() & _db.inActiveProject(c.projectId))
           ..groupBy([c.id])
           ..orderBy([OrderingTerm.asc(c.createdAt), OrderingTerm.asc(c.id)]);
     return query.watch().map(
@@ -47,8 +47,12 @@ class DriftCollectionRepository implements CollectionRepository {
 
   @override
   Stream<Collection?> watchCollection(String id) =>
-      (_db.select(_collections)
-            ..where((c) => c.id.equals(id) & c.deletedAt.isNull()))
+      (_db.select(_collections)..where(
+            (c) =>
+                c.id.equals(id) &
+                c.deletedAt.isNull() &
+                _db.inActiveProject(c.projectId),
+          ))
           .watchSingleOrNull()
           .map((row) => row == null ? null : _toCollection(row));
 
@@ -56,7 +60,9 @@ class DriftCollectionRepository implements CollectionRepository {
   Future<List<Collection>> getCollections() async {
     final rows =
         await (_db.select(_collections)
-              ..where((c) => c.deletedAt.isNull())
+              ..where(
+                (c) => c.deletedAt.isNull() & _db.inActiveProject(c.projectId),
+              )
               ..orderBy([
                 (c) => OrderingTerm.asc(c.createdAt),
                 (c) => OrderingTerm.asc(c.id),
@@ -67,9 +73,14 @@ class DriftCollectionRepository implements CollectionRepository {
 
   @override
   Future<Collection?> getCollection(String id) async {
-    final row = await (_db.select(
-      _collections,
-    )..where((c) => c.id.equals(id) & c.deletedAt.isNull())).getSingleOrNull();
+    final row =
+        await (_db.select(_collections)..where(
+              (c) =>
+                  c.id.equals(id) &
+                  c.deletedAt.isNull() &
+                  _db.inActiveProject(c.projectId),
+            ))
+            .getSingleOrNull();
     return row == null ? null : _toCollection(row);
   }
 
@@ -134,7 +145,10 @@ class DriftCollectionRepository implements CollectionRepository {
           i.deletedAt.isNull() &
           existsQuery(
             _db.select(owner)..where(
-              (c) => c.id.equalsExp(i.collectionId) & c.deletedAt.isNull(),
+              (c) =>
+                  c.id.equalsExp(i.collectionId) &
+                  c.deletedAt.isNull() &
+                  _db.inActiveProject(c.projectId),
             ),
           ),
     );

@@ -24,12 +24,13 @@ void main() {
     final enArb = read('app_en.arb');
     final keys = trArb.keys.where((k) => !k.startsWith('@')).toSet();
     expect(enArb.keys.where((k) => !k.startsWith('@')).toSet(), keys);
-    // Simple {name} placeholders (not the words inside plural branches).
+    // Simple {name} placeholders (not the words inside plural and select
+    // branches).
     final placeholder = RegExp(r'\{([a-zA-Z]+)\}');
     for (final k in keys) {
       final t = trArb[k] as String;
       final e = enArb[k] as String;
-      if (!t.contains('plural')) {
+      if (!t.contains('plural') && !t.contains(', select,')) {
         expect(
           placeholder.allMatches(e).map((m) => m[1]).toSet(),
           placeholder.allMatches(t).map((m) => m[1]).toSet(),

@@ -5,15 +5,22 @@ import 'package:dijital_dunyam/core/notifications/notification_bootstrap.dart';
 import 'package:dijital_dunyam/core/notifications/notification_scheduler.dart';
 import 'package:dijital_dunyam/core/notifications/notification_sync_service.dart';
 import 'package:dijital_dunyam/core/platform/app_platform.dart';
-import 'package:dijital_dunyam/features/birthdays/data/birthdays_providers.dart';
-import 'package:dijital_dunyam/features/calendar/data/calendar_providers.dart';
-import 'package:dijital_dunyam/features/routines/data/routines_providers.dart';
-import 'package:dijital_dunyam/features/tasks/data/tasks_providers.dart';
+import 'package:dijital_dunyam/features/birthdays/data/drift_person_repository.dart';
+import 'package:dijital_dunyam/features/calendar/data/drift_event_repository.dart';
+import 'package:dijital_dunyam/features/routines/data/drift_routine_repository.dart';
+import 'package:dijital_dunyam/features/routines/domain/routine_repository.dart';
+import 'package:dijital_dunyam/features/tasks/data/drift_task_repository.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notification_providers.g.dart';
+
+/// Routines of the personal space and of every project: opening a project
+/// must not silence personal reminders (nor the other way around).
+@Riverpod(keepAlive: true)
+RoutineRepository notificationRoutines(Ref ref) =>
+    DriftRoutineRepository(ref.watch(appDatabaseProvider), everyProject: true);
 
 @Riverpod(keepAlive: true)
 NotificationScheduler notificationScheduler(Ref ref) => buildLocalScheduler(
@@ -23,7 +30,7 @@ NotificationScheduler notificationScheduler(Ref ref) => buildLocalScheduler(
   onAction: (action) => unawaited(
     applyNotificationAction(
       action,
-      routines: ref.read(routineRepositoryProvider),
+      routines: ref.read(notificationRoutinesProvider),
     ).catchError((Object e) {
       debugPrint('Notification action failed: $e');
       return false;
@@ -32,16 +39,18 @@ NotificationScheduler notificationScheduler(Ref ref) => buildLocalScheduler(
 );
 
 @Riverpod(keepAlive: true)
-NotificationSyncService notificationSyncService(Ref ref) =>
-    buildNotificationSyncService(
-      reminders: ref.watch(reminderRepositoryProvider),
-      events: ref.watch(eventRepositoryProvider),
-      people: ref.watch(personRepositoryProvider),
-      routines: ref.watch(routineRepositoryProvider),
-      tasks: ref.watch(taskRepositoryProvider),
-      scheduler: ref.watch(notificationSchedulerProvider),
-      l10n: appStringsForNotifications(),
-    );
+NotificationSyncService notificationSyncService(Ref ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return buildNotificationSyncService(
+    reminders: ref.watch(reminderRepositoryProvider),
+    events: DriftEventRepository(db, everyProject: true),
+    people: DriftPersonRepository(db, everyProject: true),
+    routines: ref.watch(notificationRoutinesProvider),
+    tasks: DriftTaskRepository(db, everyProject: true),
+    scheduler: ref.watch(notificationSchedulerProvider),
+    l10n: appStringsForNotifications(),
+  );
+}
 
 /// Keeps OS notifications in sync with the data. Triggers:
 /// (a) any reminder, event, person, routine or routine check change
@@ -101,7 +110,7 @@ class NotificationSyncController extends _$NotificationSyncController {
       if (action == null) return;
       await applyNotificationAction(
         action,
-        routines: ref.read(routineRepositoryProvider),
+        routines: ref.read(notificationRoutinesProvider),
       );
     } on Object catch (e) {
       debugPrint('Launch notification action failed: $e');

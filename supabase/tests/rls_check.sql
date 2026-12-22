@@ -9,13 +9,17 @@ declare
   b constant uuid := '00000000-0000-4000-a000-00000000000b';
   b_note constant uuid := '00000000-0000-4000-b000-000000000001';
   a_note constant uuid := '00000000-0000-4000-b000-000000000002';
+  c constant uuid := '00000000-0000-4000-a000-00000000000c';
+  p constant uuid := '00000000-0000-4000-c000-000000000001';
+  p_note constant uuid := '00000000-0000-4000-b000-000000000003';
   n int;
   checks int := 0;
   blocked boolean;
 begin
   insert into auth.users (id, email, aud, role) values
     (a, 'rls-a@test.invalid', 'authenticated', 'authenticated'),
-    (b, 'rls-b@test.invalid', 'authenticated', 'authenticated');
+    (b, 'rls-b@test.invalid', 'authenticated', 'authenticated'),
+    (c, 'rls-c@test.invalid', 'authenticated', 'authenticated');
 
   -- B writes a note.
   perform set_config('request.jwt.claims',
@@ -96,6 +100,77 @@ begin
 
   if (select row_count from public.user_usage where user_id = a) <> 1 then
     raise exception 'FAILED: the quota counter does not count A''s rows';
+  end if;
+  checks := checks + 1;
+
+  -- Shared projects: A owns one, B edits, C reads.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  perform public.create_project(p, 'Project',
+    encode(extensions.digest('RLSREAD', 'sha256'), 'hex'),
+    encode(extensions.digest('RLSEDIT', 'sha256'), 'hex'), 'A');
+  insert into public.notes (id, title, created_at, updated_at, project_id)
+    values (p_note, 'Shared', now(), now(), p);
+
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', c, 'role', 'authenticated')::text, true);
+  if exists (select 1 from public.notes) then
+    raise exception 'FAILED: an outsider can read a project''s notes';
+  end if;
+  checks := checks + 1;
+
+  blocked := false;
+  begin
+    perform public.rotate_project_code(p, 'editor', repeat('0', 64));
+  exception when others then blocked := true;
+  end;
+  if not blocked then raise exception 'FAILED: an outsider can renew codes'; end if;
+  checks := checks + 1;
+
+  perform public.join_project('RLSREAD', 'C');
+  select count(*) into n from public.notes;
+  if n <> 1 then raise exception 'FAILED: a reader sees % notes', n; end if;
+  checks := checks + 1;
+
+  update public.notes set title = 'reader' where id = p_note;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAILED: a reader can edit'; end if;
+  checks := checks + 1;
+
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform public.join_project('RLSEDIT', 'B');
+  update public.notes set title = 'edited' where id = p_note;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'FAILED: an editor cannot edit'; end if;
+  checks := checks + 1;
+
+  blocked := false;
+  begin
+    update public.notes set project_id = null, user_id = b where id = p_note;
+  exception when others then blocked := true;
+  end;
+  if not blocked and exists (
+    select 1 from public.notes where id = p_note and project_id is null
+  ) then
+    raise exception 'FAILED: an editor can take a record out of the project';
+  end if;
+  checks := checks + 1;
+
+  blocked := false;
+  begin
+    perform 1 from public.project_code_hashes;
+  exception when insufficient_privilege then blocked := true;
+  end;
+  if not blocked then raise exception 'FAILED: code hashes are readable'; end if;
+  checks := checks + 1;
+
+  -- An account with shared records can be deleted; the project keeps them.
+  perform public.delete_account();
+  reset role;
+  if (select user_id from public.notes where id = p_note) <> a then
+    raise exception 'FAILED: the project lost a record with its editor';
   end if;
   checks := checks + 1;
 

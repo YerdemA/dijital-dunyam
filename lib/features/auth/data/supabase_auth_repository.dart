@@ -20,7 +20,9 @@ class SupabaseAuthRepository implements domain.AuthRepository {
   static const String coverBucket = 'covers';
 
   static domain.AuthUser? _toUser(User? user) =>
-      user == null ? null : domain.AuthUser(id: user.id, email: user.email);
+      user == null || user.isAnonymous
+      ? null
+      : domain.AuthUser(id: user.id, email: user.email);
 
   @override
   domain.AuthUser? get currentUser => _toUser(_auth.currentUser);

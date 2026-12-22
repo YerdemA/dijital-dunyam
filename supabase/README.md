@@ -45,6 +45,24 @@ publication so other devices pull right away.
 A device-schema change (Drift `schemaVersion`) that touches a synced table
 needs a matching cloud migration in the same commit.
 
+## Shared projects
+
+Joining needs only a code: a device without an account starts an anonymous
+Supabase Auth session (enable it with `npx supabase config push`).
+`migrations/20261218150000_projects.sql` holds the tables and roles;
+`migrations/20261222120000_projects_hardening.sql` closes its gaps (who may
+renew codes, whose name a record carries, account deletion, the change log).
+Codes are stored only as hashes. Readers read, editors write, the owner also
+renews codes.
+
+`test/e2e/projects_cloud_test.dart` runs three devices against a real
+backend. It creates users and rows, so use a local one only:
+
+```bash
+npx supabase start
+flutter test test/e2e --dart-define=SUPABASE_URL=http://127.0.0.1:54321 --dart-define=SUPABASE_PUBLISHABLE_KEY=<local key>
+```
+
 ## E-mail (SMTP, confirmation, password reset)
 
 - SMTP is the developer's Gmail (app password), entered only in the dashboard

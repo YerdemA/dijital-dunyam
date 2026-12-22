@@ -37,10 +37,10 @@ void backgroundCallbackDispatcher() {
       final l10n = appStringsForNotifications();
       final service = buildNotificationSyncService(
         reminders: DriftReminderRepository(db),
-        events: DriftEventRepository(db),
-        people: DriftPersonRepository(db),
-        routines: DriftRoutineRepository(db),
-        tasks: DriftTaskRepository(db),
+        events: DriftEventRepository(db, everyProject: true),
+        people: DriftPersonRepository(db, everyProject: true),
+        routines: DriftRoutineRepository(db, everyProject: true),
+        tasks: DriftTaskRepository(db, everyProject: true),
         scheduler: buildLocalScheduler(l10n),
         l10n: l10n,
       );

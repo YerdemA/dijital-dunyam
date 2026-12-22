@@ -6,6 +6,7 @@
 -- (see `SyncEngine`), which does not fire the trigger.
 
 import '../reminders/data/reminders_table.dart';
+import '../../features/settings/data/app_settings_table.dart';
 import '../../features/notes/data/notes_tables.dart';
 import '../../features/lists/data/lists_tables.dart';
 import '../../features/calendar/data/events_table.dart';
@@ -97,4 +98,99 @@ CREATE TRIGGER diagrams_mark_dirty AFTER UPDATE OF updated_at ON diagrams
   WHEN NEW.updated_at IS NOT OLD.updated_at
 BEGIN
   UPDATE diagrams SET is_dirty = 1 WHERE id = NEW.id;
+END;
+
+-- New records go to the project that is open (none = personal). Rows that
+-- belong to a record follow it instead: a routine ticked off from a
+-- notification may belong to another space than the open one (schema v14).
+-- Project-linked edits keep their project_id when the user leaves the workspace.
+CREATE TRIGGER reminders_project_scope AFTER INSERT ON reminders
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE reminders SET project_id = CASE
+    WHEN NEW.source_id IS NULL THEN
+      (SELECT value FROM app_settings WHERE name = 'project.active')
+    ELSE COALESCE(
+      (SELECT project_id FROM events WHERE id = NEW.source_id),
+      (SELECT project_id FROM people WHERE id = NEW.source_id),
+      (SELECT project_id FROM tasks WHERE id = NEW.source_id))
+    END WHERE id = NEW.id;
+END;
+CREATE TRIGGER notes_project_scope AFTER INSERT ON notes
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE notes SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER tags_project_scope AFTER INSERT ON tags
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE tags SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER note_tags_project_scope AFTER INSERT ON note_tags
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE note_tags SET project_id = (SELECT project_id FROM notes
+    WHERE id = NEW.note_id) WHERE id = NEW.id;
+END;
+CREATE TRIGGER collections_project_scope AFTER INSERT ON collections
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE collections SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER collection_items_project_scope AFTER INSERT ON collection_items
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE collection_items SET project_id = (SELECT project_id FROM collections
+    WHERE id = NEW.collection_id) WHERE id = NEW.id;
+END;
+CREATE TRIGGER events_project_scope AFTER INSERT ON events
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE events SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER people_project_scope AFTER INSERT ON people
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE people SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER routines_project_scope AFTER INSERT ON routines
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE routines SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER routine_logs_project_scope AFTER INSERT ON routine_logs
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE routine_logs SET project_id = (SELECT project_id FROM routines
+    WHERE id = NEW.routine_id) WHERE id = NEW.id;
+END;
+CREATE TRIGGER grids_project_scope AFTER INSERT ON grids
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE grids SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER grid_cells_project_scope AFTER INSERT ON grid_cells
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE grid_cells SET project_id = (SELECT project_id FROM grids
+    WHERE id = NEW.grid_id) WHERE id = NEW.id;
+END;
+CREATE TRIGGER tasks_project_scope AFTER INSERT ON tasks
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE tasks SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
+END;
+CREATE TRIGGER diagrams_project_scope AFTER INSERT ON diagrams
+  WHEN NEW.project_id IS NULL
+BEGIN
+  UPDATE diagrams SET project_id = (SELECT value FROM app_settings
+    WHERE name = 'project.active') WHERE id = NEW.id;
 END;

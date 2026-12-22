@@ -10,20 +10,29 @@ import 'package:drift/drift.dart';
 
 /// [PersonRepository] on Drift.
 class DriftPersonRepository implements PersonRepository {
-  new(this._db)
+  new(this._db, {this.everyProject = false})
     : _reminders = SourceReminders(_db, ReminderSourceType.birthday);
 
   final AppDatabase _db;
+
+  /// Notifications work on everything the device holds, whichever project
+  /// (or the personal space) is open.
+  final bool everyProject;
+
+  Expression<bool> _inScope(Expression<String> projectId) =>
+      everyProject ? const Constant(true) : _db.inActiveProject(projectId);
   final SourceReminders _reminders;
 
   $PeopleTable get _people => _db.people;
 
   SimpleSelectStatement<$PeopleTable, PersonRow> _alive() => _db.select(_people)
-    ..where((p) => p.deletedAt.isNull())
+    ..where((p) => p.deletedAt.isNull() & _inScope(p.projectId))
     ..orderBy([(p) => OrderingTerm.asc(p.name), (p) => OrderingTerm.asc(p.id)]);
 
   SimpleSelectStatement<$PeopleTable, PersonRow> _byId(String id) =>
-      _db.select(_people)..where((p) => p.id.equals(id) & p.deletedAt.isNull());
+      _db.select(_people)..where(
+        (p) => p.id.equals(id) & p.deletedAt.isNull() & _inScope(p.projectId),
+      );
 
   @override
   Stream<List<Person>> watchPeople() => _alive().watch().asyncMap(_toPeople);

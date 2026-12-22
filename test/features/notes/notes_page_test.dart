@@ -13,6 +13,7 @@ import 'package:dijital_dunyam/features/notes/presentation/widgets/note_card.dar
 import 'package:dijital_dunyam/features/notes/presentation/widgets/note_markdown_view.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -276,6 +277,51 @@ void main() {
 
     final note = (await tester.runAsync(() => repo.watchNotes().first))!.single;
     expect(note.body, '- [ ] süt\n- [ ] ekmek');
+  });
+
+  testWidgets('editor: Ctrl+Z and Ctrl+Shift+Z undo and redo note edits', (
+    tester,
+  ) async {
+    final (_, repo) = await openNotes(
+      tester,
+      seed: (repo) => repo.createNote(title: 'Plan', body: 'İlk metin'),
+    );
+    await tester.tap(find.text('Plan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NoteEditorPage.editKey));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(NoteEditorPage.bodyKey), 'Yeni metin');
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(NoteEditorPage.bodyKey))
+          .controller!
+          .text,
+      'İlk metin',
+    );
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(NoteEditorPage.bodyKey))
+          .controller!
+          .text,
+      'Yeni metin',
+    );
+
+    await back(tester);
+    final note = (await tester.runAsync(() => repo.watchNotes().first))!.single;
+    expect(note.body, 'Yeni metin');
   });
 
   testWidgets('editor: a picture is added below the line and shown', (

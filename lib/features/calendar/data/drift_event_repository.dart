@@ -14,9 +14,17 @@ import 'package:drift/drift.dart';
 
 /// [EventRepository] on Drift.
 class DriftEventRepository implements EventRepository {
-  new(this._db) : _reminders = SourceReminders(_db, ReminderSourceType.event);
+  new(this._db, {this.everyProject = false})
+    : _reminders = SourceReminders(_db, ReminderSourceType.event);
 
   final AppDatabase _db;
+
+  /// Notifications work on everything the device holds, whichever project
+  /// (or the personal space) is open.
+  final bool everyProject;
+
+  Expression<bool> _inScope(Expression<String> projectId) =>
+      everyProject ? const Constant(true) : _db.inActiveProject(projectId);
   final SourceReminders _reminders;
 
   $EventsTable get _events => _db.events;
@@ -35,6 +43,7 @@ class DriftEventRepository implements EventRepository {
       ..where(
         (e) =>
             e.deletedAt.isNull() &
+            _inScope(e.projectId) &
             (e.rrule.isNotNull() |
                 (e.startAt.isSmallerThanValue(to) &
                     e.endAt.isBiggerOrEqualValue(from))),
@@ -43,7 +52,9 @@ class DriftEventRepository implements EventRepository {
   }
 
   SimpleSelectStatement<$EventsTable, EventRow> _byId(String id) =>
-      _db.select(_events)..where((e) => e.id.equals(id) & e.deletedAt.isNull());
+      _db.select(_events)..where(
+        (e) => e.id.equals(id) & e.deletedAt.isNull() & _inScope(e.projectId),
+      );
 
   @override
   Stream<List<Event>> watchEventsBetween(DateTime fromUtc, DateTime toUtc) =>
@@ -60,7 +71,7 @@ class DriftEventRepository implements EventRepository {
     final where = searchFilter(_events.searchText, query);
     if (where == null) return Stream.value(const []);
     return (_db.select(_events)
-          ..where((e) => e.deletedAt.isNull() & where)
+          ..where((e) => e.deletedAt.isNull() & _inScope(e.projectId) & where)
           ..orderBy([
             (e) => OrderingTerm.desc(e.startAt),
             (e) => OrderingTerm.asc(e.id),

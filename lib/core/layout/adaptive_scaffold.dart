@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dijital_dunyam/core/l10n/l10n.dart';
 import 'package:dijital_dunyam/core/layout/breakpoints.dart';
 import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/core/widgets/page_shortcuts.dart';
 import 'package:dijital_dunyam/core/widgets/quick_add_sheet.dart';
 import 'package:dijital_dunyam/core/widgets/search_button.dart';
+import 'package:dijital_dunyam/features/projects/presentation/active_project_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +33,13 @@ class AdaptiveScaffold extends StatelessWidget {
     );
   }
 
+  /// Readers of an open shared project cannot add to it.
+  void _quickAdd(BuildContext context) {
+    if (ActiveProjectFrame.canAdd(context)) {
+      unawaited(showQuickAddSheet(context));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -53,7 +63,7 @@ class AdaptiveScaffold extends StatelessWidget {
     ];
 
     return PageShortcuts(
-      onNew: () => showQuickAddSheet(context),
+      onNew: () => _quickAdd(context),
       onSearch: () => SearchButton.open(context),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -74,24 +84,43 @@ class AdaptiveScaffold extends StatelessWidget {
 
   Widget _buildCompact(BuildContext context, List<_Destination> items) {
     return Scaffold(
-      body: navigationShell,
-      floatingActionButton: FloatingActionButton(
-        key: fabKey,
-        tooltip: context.l10n.quickAddLabel,
-        onPressed: () => showQuickAddSheet(context),
-        child: const Icon(Icons.add),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _onSelect,
-        destinations: [
-          for (final d in items)
-            NavigationDestination(
-              icon: Icon(d.icon),
-              selectedIcon: Icon(d.selectedIcon),
-              label: d.label,
+      body: ActiveProjectFrame(child: navigationShell),
+      bottomNavigationBar: Stack(
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
+        children: [
+          NavigationBar(
+            selectedIndex: navigationShell.currentIndex < 2
+                ? navigationShell.currentIndex
+                : navigationShell.currentIndex + 1,
+            onDestinationSelected: (index) {
+              if (index == 2) return;
+              _onSelect(index < 2 ? index : index - 1);
+            },
+            destinations: [
+              for (var index = 0; index < items.length; index++) ...[
+                if (index == 2)
+                  const NavigationDestination(
+                    icon: SizedBox.shrink(),
+                    label: '',
+                  ),
+                NavigationDestination(
+                  icon: Icon(items[index].icon),
+                  selectedIcon: Icon(items[index].selectedIcon),
+                  label: items[index].label,
+                ),
+              ],
+            ],
+          ),
+          Positioned(
+            top: AppSpacing.sm,
+            child: FloatingActionButton(
+              key: fabKey,
+              tooltip: context.l10n.quickAddLabel,
+              onPressed: () => _quickAdd(context),
+              child: const Icon(Icons.add),
             ),
+          ),
         ],
       ),
     );
@@ -107,7 +136,7 @@ class AdaptiveScaffold extends StatelessWidget {
         ? FloatingActionButton.extended(
             key: fabKey,
             elevation: 0,
-            onPressed: () => showQuickAddSheet(context),
+            onPressed: () => _quickAdd(context),
             icon: const Icon(Icons.add),
             label: Text(l10n.quickAddLabel),
           )
@@ -115,7 +144,7 @@ class AdaptiveScaffold extends StatelessWidget {
             key: fabKey,
             elevation: 0,
             tooltip: l10n.quickAddLabel,
-            onPressed: () => showQuickAddSheet(context),
+            onPressed: () => _quickAdd(context),
             child: const Icon(Icons.add),
           );
 
@@ -146,7 +175,7 @@ class AdaptiveScaffold extends StatelessWidget {
             ),
           ),
           const VerticalDivider(width: 1, thickness: 1),
-          Expanded(child: navigationShell),
+          Expanded(child: ActiveProjectFrame(child: navigationShell)),
         ],
       ),
     );

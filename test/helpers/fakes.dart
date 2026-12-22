@@ -19,6 +19,7 @@ import 'package:dijital_dunyam/features/calendar/domain/device_calendar.dart';
 import 'package:dijital_dunyam/features/home_widgets/data/home_widget_bridge.dart';
 import 'package:dijital_dunyam/features/home_widgets/domain/home_widget_snapshot.dart';
 import 'package:dijital_dunyam/features/lists/data/cover_store.dart';
+import 'package:dijital_dunyam/features/projects/domain/project_cloud.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/domain/settings_repository.dart';
 import 'package:dijital_dunyam/features/sync/domain/sync.dart';
@@ -645,7 +646,11 @@ class FakeSyncRemote implements SyncRemote {
   void announceChange() => _live.add(null);
 
   @override
-  Stream<void> remoteChanges(String userId, List<String> tables) {
+  Stream<void> remoteChanges(
+    String userId,
+    List<String> tables, {
+    String? projectId,
+  }) {
     final entry = (userId, tables);
     late final StreamSubscription<void> sub;
     late final StreamController<void> out;
@@ -710,6 +715,7 @@ class FakeSyncRemote implements SyncRemote {
     String table, {
     required SyncCursor? after,
     required int limit,
+    String? projectId,
   }) async {
     _maybeFail();
     DateTime at(Map<String, Object?> r) =>
@@ -724,6 +730,7 @@ class FakeSyncRemote implements SyncRemote {
     final since = after == null ? null : DateTime.parse(after.at);
     return all
         .where((r) {
+          if (r['project_id'] != projectId) return false;
           if (after == null) return true;
           final t = at(r);
           if (t.isAfter(since!)) return true;
@@ -734,6 +741,13 @@ class FakeSyncRemote implements SyncRemote {
         .take(limit)
         .toList();
   }
+
+  /// project → user ids of its participants.
+  final Map<String, List<String>> members = {};
+
+  @override
+  Future<List<String>> projectMembers(String projectId) async =>
+      members[projectId] ?? const [];
 
   @override
   Future<Map<String, DateTime>> listCovers(String userId) async {
@@ -860,4 +874,70 @@ class FakePhoneContactsSource implements PhoneContactsSource {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+}
+
+/// Shared projects on a pretend server (one user: this device).
+class FakeProjectCloud implements ProjectCloud {
+  final Map<String, ProjectAccess> projects = {};
+
+  /// code → (project, role it gives)
+  final Map<String, (String, ProjectRole)> codes = {};
+  final Set<String> joined = {};
+  final List<ProjectChange> changes = [];
+
+  void add(
+    String id,
+    String name,
+    String readCode,
+    String editCode, {
+    ProjectRole? joined,
+  }) {
+    projects[id] = (id: id, name: name, role: joined ?? ProjectRole.reader);
+    codes[readCode] = (id, ProjectRole.reader);
+    codes[editCode] = (id, ProjectRole.editor);
+    if (joined != null) this.joined.add(id);
+  }
+
+  @override
+  Future<ProjectAccess> create({
+    required String id,
+    required String name,
+    required String displayName,
+    required String readCode,
+    required String editCode,
+  }) async {
+    add(id, name, readCode, editCode, joined: ProjectRole.owner);
+    return projects[id]!;
+  }
+
+  @override
+  Future<ProjectAccess> join({
+    required String code,
+    required String displayName,
+  }) async {
+    final match = codes[code.trim().toUpperCase()];
+    if (match == null) throw const ProjectException(ProjectFailure.invalidCode);
+    final (id, role) = match;
+    joined.add(id);
+    return projects[id] = (id: id, name: projects[id]!.name, role: role);
+  }
+
+  @override
+  Future<List<ProjectAccess>> memberships() async => [
+    for (final id in joined) projects[id]!,
+  ];
+
+  @override
+  Future<List<ProjectChange>> activity(String projectId) async => changes;
+
+  @override
+  Future<void> setCode({
+    required String projectId,
+    required ProjectRole role,
+    required String code,
+  }) async {
+    codes
+      ..removeWhere((_, v) => v == (projectId, role))
+      ..[code] = (projectId, role);
+  }
 }

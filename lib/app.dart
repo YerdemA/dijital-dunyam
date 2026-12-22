@@ -9,6 +9,7 @@ import 'package:dijital_dunyam/core/theme/app_tokens.dart';
 import 'package:dijital_dunyam/features/app_lock/presentation/lock_screen.dart';
 import 'package:dijital_dunyam/features/home_widgets/presentation/home_widget_links.dart';
 import 'package:dijital_dunyam/features/home_widgets/presentation/home_widget_sync.dart';
+import 'package:dijital_dunyam/features/projects/data/projects_providers.dart';
 import 'package:dijital_dunyam/features/settings/domain/appearance_settings.dart';
 import 'package:dijital_dunyam/features/settings/presentation/appearance_controller.dart';
 import 'package:dijital_dunyam/features/settings/presentation/language_controller.dart';
@@ -29,6 +30,8 @@ class DijitalDunyamApp extends ConsumerWidget {
     // rebuilding the app when its state changes.
     ref
       ..listen(notificationSyncControllerProvider, (_, _) {})
+      // The open shared project syncs while the app is open.
+      ..listen(projectSyncControllerProvider, (_, _) {})
       // Home screen widgets follow the data (Android).
       ..listen(homeWidgetSyncProvider, (_, _) {});
 

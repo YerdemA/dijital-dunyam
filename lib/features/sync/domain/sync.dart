@@ -54,11 +54,16 @@ abstract interface class SyncRemote {
 
   /// Rows changed after [after] (all when `null`), oldest first, at most
   /// [limit]. [after] with an empty id means "strictly after that time".
+  /// Rows of the shared project [projectId], or the user's personal ones.
   Future<List<Map<String, Object?>>> changes(
     String table, {
     required SyncCursor? after,
     required int limit,
+    String? projectId,
   });
+
+  /// User ids of a project's participants.
+  Future<List<String>> projectMembers(String projectId);
 
   /// The user's stored cover images: file name → upload time.
   Future<Map<String, DateTime>> listCovers(String userId);
@@ -70,10 +75,15 @@ abstract interface class SyncRemote {
 
   Future<void> deleteCovers(String userId, List<String> names);
 
-  /// Fires when one of [userId]'s rows in [tables] changes in the cloud
+  /// Fires when one of [userId]'s rows — or, with [projectId], any row of
+  /// that shared project — in [tables] changes in the cloud
   /// (live updates; this device's own uploads may fire it too). Never
   /// fires when the cloud cannot push changes; listening is cheap.
-  Stream<void> remoteChanges(String userId, List<String> tables);
+  Stream<void> remoteChanges(
+    String userId,
+    List<String> tables, {
+    String? projectId,
+  });
 }
 
 /// What one sync run moved.

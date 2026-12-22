@@ -26,6 +26,9 @@ mixin SyncColumns on Table {
   DateTimeColumn get updatedAt => dateTime().clientDefault(nowUtc)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
   TextColumn get userId => text().nullable()();
+
+  /// Project this record belongs to, or `null` for personal records.
+  TextColumn get projectId => text().nullable()();
   BoolColumn get isDirty => boolean().withDefault(const Constant(true))();
 
   @override
