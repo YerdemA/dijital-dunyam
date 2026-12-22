@@ -154,6 +154,10 @@
   "@whatsNewAll": {
     "description": "Sheet button: open the full list."
   },
+  "whatsNew030": "Projeler: notlarını, görevlerini, takvimini ve diğer her şeyi kodla paylaş; salt okuma ve düzenleme için ayrı kodlar, hesap gerekmez|Projede kimin neyi değiştirdiğini gösteren geçmiş; değişiklikler diğer cihazlara anında ulaşır|Not düzenlerken geri al ve ileri al|Hızlı ekle düğmesi alt çubuğun ortasında|Başka hesaptan taşınan kayıtlar artık eşitleniyor",
+  "@whatsNew030": {
+    "description": "What's new in 0.3.0; items separated by |."
+  },
   "whatsNew021": "Google ile giriş: tek dokunuşla hesap açma ve giriş|Widget seçicide Bugün ve Rutinler widget'larının örnek görünümü|Uygulama kilidi açıkken son uygulamalar ekranında içerik gizlenir (Android 13 ve üstü)|Daha güvenli yedek: hesap oturumu telefon yedeğine alınmaz, yeni telefonda bir kez giriş yapmanız yeterli",
   "@whatsNew021": {
     "description": "Release notes of 0.2.1; items separated by |."
