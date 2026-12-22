@@ -62,6 +62,10 @@ abstract interface class SyncRemote {
     String? projectId,
   });
 
+  /// Those of [ids] that [userId]'s account has in [table]. Throws when
+  /// another account is signed in.
+  Future<Set<String>> ownIds(String userId, String table, Set<String> ids);
+
   /// User ids of a project's participants.
   Future<List<String>> projectMembers(String projectId);
 

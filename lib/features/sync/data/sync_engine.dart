@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/row_identity.dart';
 import 'package:dijital_dunyam/core/database/row_merge.dart';
 import 'package:dijital_dunyam/core/utils/image_refs.dart';
 import 'package:dijital_dunyam/features/diagrams/data/diagram_codec.dart';
@@ -52,7 +53,7 @@ class SyncEngine {
 
     final remoteCovers = await _remote.listCovers(userId);
     final up = await _uploadCovers(userId, remoteCovers);
-    final pushed = await _push(userId);
+    final pushed = await _pushPersonal(userId);
     final (pulled, skipped) = await _pull();
     final down = await _downloadCovers(userId, remoteCovers);
     await _removeUnusedCovers(userId, remoteCovers);
@@ -290,6 +291,45 @@ class SyncEngine {
       );
     }
     return pushed;
+  }
+
+  /// [_push]; when the cloud refuses, rows whose id belongs to another
+  /// account get a new one and the push is tried once more. Such rows come
+  /// from data moved between accounts or a restored backup: without this,
+  /// they would block the account's sync for good.
+  Future<int> _pushPersonal(String userId) async {
+    try {
+      return await _push(userId);
+    } on SyncException catch (e) {
+      if (e.failure != SyncFailure.auth) rethrow;
+      final refused = await _rowsNotInAccount(userId);
+      if (refused.isEmpty) rethrow;
+      final moved = await _db.moveRowsToAccount(userId, refused);
+      debugPrint('Sync: $moved rows got new ids in this account.');
+      return await _push(userId);
+    }
+  }
+
+  /// Ids waiting for upload that the account does not have in the cloud,
+  /// by table: new rows, and rows another account holds.
+  Future<Map<String, Set<String>>> _rowsNotInAccount(String userId) async {
+    final result = <String, Set<String>>{};
+    for (final table in _db.syncedTables) {
+      final name = table.actualTableName;
+      final rows = await _db
+          .customSelect(
+            'SELECT id FROM "$name" '
+            'WHERE project_id IS NULL AND user_id = ? AND is_dirty = 1',
+            variables: [Variable<String>(userId)],
+            readsFrom: {table},
+          )
+          .get();
+      final ids = {for (final r in rows) r.read<String>('id')};
+      if (ids.isEmpty) continue;
+      ids.removeAll(await _remote.ownIds(userId, name, ids));
+      if (ids.isNotEmpty) result[name] = ids;
+    }
+    return result;
   }
 
   /// Uploads the dirty rows of [table] that match [where] (one `?`:

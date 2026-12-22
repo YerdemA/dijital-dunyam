@@ -1,5 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:dijital_dunyam/core/database/app_database.dart';
+import 'package:dijital_dunyam/core/database/row_identity.dart';
+import 'package:dijital_dunyam/core/reminders/domain/reminder.dart';
 import 'package:dijital_dunyam/features/lists/domain/collection.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_engine.dart';
 import 'package:dijital_dunyam/features/sync/data/sync_state_store.dart';
@@ -75,6 +77,129 @@ void main() {
   tearDown(() async {
     await a.db.close();
     await b.db.close();
+  });
+
+  group('data moved from another account', () {
+    /// A note with a tag and a reminder, synced to the old account and then
+    /// moved to the new one on this device.
+    Future<void> moved(_Device d) async {
+      final db = d.db;
+      await d.addNote(n1, 'Eski', t(0));
+      await db
+          .into(db.tags)
+          .insert(
+            TagsCompanion.insert(
+              id: const Value('tag'),
+              name: 'Ev',
+              nameKey: 'ev',
+              updatedAt: Value(t(0)),
+            ),
+          );
+      await db
+          .into(db.noteTags)
+          .insert(
+            NoteTagsCompanion.insert(
+              id: const Value('note-tag'),
+              noteId: n1,
+              tagId: 'tag',
+              updatedAt: Value(t(0)),
+            ),
+          );
+      await db
+          .into(db.reminders)
+          .insert(
+            RemindersCompanion.insert(
+              id: const Value('reminder'),
+              sourceType: ReminderSourceType.task,
+              sourceId: const Value(n1),
+              updatedAt: Value(t(0)),
+            ),
+          );
+      await db.claimLocalData('old');
+      await db.claimForeignData('new');
+    }
+
+    test('gets new ids, stays linked and syncs', () async {
+      final old = _Device(remote);
+      addTearDown(old.db.close);
+      await moved(a);
+      await old.addNote(n1, 'Eski', t(0));
+      await old.sync('old');
+      remote.visibleTo = 'new';
+
+      await a.sync('new');
+
+      final note = (await a.db.select(a.db.notes).get()).single;
+      final link = (await a.db.select(a.db.noteTags).get()).single;
+      final reminder = (await a.db.select(a.db.reminders).get()).single;
+      expect(note.id, isNot(n1));
+      expect(note.updatedAt, t(0));
+      expect(link.noteId, note.id);
+      expect(reminder.sourceId, note.id);
+      expect(await a.engine.hasDirtyRows('new'), isFalse);
+      // The old account keeps its copy.
+      expect(remote.tables['notes']![n1]!['user_id'], 'old');
+      expect(remote.tables['notes']![note.id]!['user_id'], 'new');
+      expect(remote.rows('note_tags').single['note_id'], note.id);
+      // Nothing moves again.
+      expect((await a.sync('new')).pushed, 0);
+    });
+
+    test('two devices that moved it end up with one copy', () async {
+      remote.put('notes', {
+        'id': n1,
+        'user_id': 'old',
+        'project_id': null,
+        'updated_at': '2026-12-03T09:00:00+00:00',
+      });
+      remote.visibleTo = 'new';
+      await moved(a);
+      await moved(b);
+      await b.editNote(n1, 'Yeni', t(5));
+
+      await a.sync('new');
+      await b.sync('new');
+      await a.sync('new');
+
+      for (final d in [a, b]) {
+        expect((await d.db.select(d.db.notes).get()).single.title, 'Yeni');
+        expect(await d.db.select(d.db.noteTags).get(), hasLength(1));
+        expect(await d.db.select(d.db.tags).get(), hasLength(1));
+        expect(await d.db.select(d.db.reminders).get(), hasLength(1));
+      }
+      expect(remote.rows('notes'), hasLength(2));
+    });
+
+    test('a copy already here is merged, not duplicated', () async {
+      await moved(a);
+      await a.db.moveRowsToAccount('new', {
+        'notes': {n1},
+        'tags': {'tag'},
+        'note_tags': {'note-tag'},
+        'reminders': {'reminder'},
+      });
+      final copy = (await a.db.select(a.db.notes).get()).single.id;
+      // The same data once more, e.g. from an old backup, newer here.
+      await a.addNote(n1, 'Daha yeni', t(9));
+      await a.db.moveRowsToAccount('new', {
+        'notes': {n1},
+      });
+      final note = (await a.db.select(a.db.notes).get()).single;
+      expect((note.id, note.title), (copy, 'Daha yeni'));
+      expect(
+        await a.db.customSelect('PRAGMA foreign_key_check').get(),
+        isEmpty,
+      );
+    });
+
+    test('an expired session changes no ids', () async {
+      await a.addNote(n1, 'Not', t(0));
+      await a.sync();
+      await a.editNote(n1, 'Not 2', t(1));
+      remote.failUpsert = SyncFailure.auth;
+      await expectLater(a.sync(), throwsA(isA<SyncException>()));
+      expect((await a.note(n1))!.title, 'Not 2');
+    });
   });
 
   group('conversion', () {

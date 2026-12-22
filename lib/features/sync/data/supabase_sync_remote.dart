@@ -52,6 +52,28 @@ class SupabaseSyncRemote implements SyncRemote {
   });
 
   @override
+  Future<Set<String>> ownIds(String userId, String table, Set<String> ids) =>
+      _guard(() async {
+        final found = <String>{};
+        // Ids travel in the URL: keep it short.
+        final all = ids.toList();
+        for (var i = 0; i < all.length; i += 100) {
+          // RLS answers for the session: an account switched meanwhile would
+          // make every row look foreign.
+          if (_client.auth.currentUser?.id != userId) {
+            throw const SyncException(SyncFailure.auth, 'account changed');
+          }
+          final rows = await _client
+              .from(table)
+              .select('id')
+              .eq('user_id', userId)
+              .inFilter('id', all.skip(i).take(100).toList());
+          found.addAll([for (final r in rows) r['id']! as String]);
+        }
+        return found;
+      });
+
+  @override
   Future<List<String>> projectMembers(String projectId) => _guard(() async {
     final rows = await _client
         .from('project_members')

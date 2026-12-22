@@ -637,6 +637,12 @@ class FakeSyncRemote implements SyncRemote {
 
   int upsertCalls = 0;
 
+  /// Uploads fail with this once; other calls work.
+  SyncFailure? failUpsert;
+
+  /// Only this account's personal rows are served (RLS); `null` = all.
+  String? visibleTo;
+
   final StreamController<void> _live = StreamController<void>.broadcast();
 
   /// Users and tables currently listening for live changes.
@@ -687,9 +693,22 @@ class FakeSyncRemote implements SyncRemote {
   @override
   Future<void> upsert(String table, List<Map<String, Object?>> rows) async {
     _maybeFail();
+    if (failUpsert case final failure?) {
+      failUpsert = null;
+      throw SyncException(failure, 'fake');
+    }
     upsertCalls++;
     final at = pgTime(_tick());
     final stored = tables.putIfAbsent(table, () => {});
+    // RLS: a personal row of another account cannot be overwritten.
+    for (final row in rows) {
+      final old = stored[row['id']];
+      if (old != null &&
+          old['project_id'] == null &&
+          old['user_id'] != row['user_id']) {
+        throw const SyncException(SyncFailure.auth, '42501: row security');
+      }
+    }
     for (final row in rows) {
       final id = row['id']! as String;
       final old = stored[id];
@@ -731,6 +750,11 @@ class FakeSyncRemote implements SyncRemote {
     return all
         .where((r) {
           if (r['project_id'] != projectId) return false;
+          if (projectId == null &&
+              visibleTo != null &&
+              r['user_id'] != visibleTo) {
+            return false;
+          }
           if (after == null) return true;
           final t = at(r);
           if (t.isAfter(since!)) return true;
@@ -740,6 +764,19 @@ class FakeSyncRemote implements SyncRemote {
         })
         .take(limit)
         .toList();
+  }
+
+  @override
+  Future<Set<String>> ownIds(
+    String userId,
+    String table,
+    Set<String> ids,
+  ) async {
+    _maybeFail();
+    return {
+      for (final r in rows(table))
+        if (r['user_id'] == userId && ids.contains(r['id'])) r['id']! as String,
+    };
   }
 
   /// project → user ids of its participants.
